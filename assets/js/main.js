@@ -322,3 +322,7 @@ async function loadInstagramFeed() {
 }
 
 loadInstagramFeed();
+
+// Footer year: the HTML has a fallback for no-JS; keep it current otherwise.
+const footerYear = document.getElementById('footer-year');
+if (footerYear) footerYear.textContent = String(new Date().getFullYear());
