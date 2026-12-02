@@ -32,7 +32,10 @@ const closeBtn     = document.querySelector('.lightbox-close');
 const prevBtn      = document.querySelector('.lightbox-prev');
 const nextBtn      = document.querySelector('.lightbox-next');
 
-const sources = galleryItems.map(el => el.querySelector('img').src);
+const sources = galleryItems.map(el => {
+  const img = el.querySelector('img');
+  return img.dataset.full || img.src;
+});
 let current = 0;
 
 function show(index) {
