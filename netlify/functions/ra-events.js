@@ -50,23 +50,22 @@ exports.handler = async event => {
     if (!res.ok) throw new Error(`RA responded with HTTP ${res.status}`);
 
     const { data, errors } = await res.json();
+    const hasErrors = errors?.length > 0;
+    if (hasErrors) console.error('ra-events: RA GraphQL errors:', errors.map(e => e.message).join('; '));
+
     const artist = data?.artist;
     if (!artist) throw new Error('RA response did not include artist data');
 
-    // GraphQL can return partial data alongside errors: serve what's usable, but don't cache it.
-    const hasErrors = errors?.length > 0;
-    if (hasErrors) {
-      console.error('ra-events: RA GraphQL errors:', errors.map(e => e.message).join('; '));
-      if (!Array.isArray(artist.upcoming) && !Array.isArray(artist.past)) {
-        throw new Error('RA returned errors and no event lists');
-      }
+    // GraphQL can return partial data alongside errors: serve what's usable, cached only briefly.
+    if (hasErrors && !Array.isArray(artist.upcoming) && !Array.isArray(artist.past)) {
+      throw new Error('RA returned errors and no event lists');
     }
 
     const usable = list => (Array.isArray(list) ? list.filter(ev => ev && ev.id && isValidDate(ev.date)) : []);
     return json(
       200,
       { upcoming: usable(artist.upcoming), past: usable(artist.past) },
-      { 'Cache-Control': hasErrors ? 'no-store' : 'public, max-age=0, s-maxage=3600' },
+      { 'Cache-Control': hasErrors ? 'public, max-age=0, s-maxage=60' : 'public, max-age=0, s-maxage=3600' },
     );
   } catch (err) {
     console.error('ra-events:', err);
