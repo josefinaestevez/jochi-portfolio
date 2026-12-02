@@ -94,12 +94,12 @@ function fmtDate(str) {
   });
 }
 
-// RA dates are zone-less venue-local dates; compare calendar days in the venue's zone
-// so tonight's gig stays "upcoming" until midnight there, wherever the visitor is.
-const EVENT_TIME_ZONE = 'Europe/Madrid';
+// RA dates are zone-less venue-local dates. An event counts as past only once its
+// calendar day has ended in every time zone (UTC-12), so it never flips early.
+const LATEST_UTC_OFFSET_MS = 12 * 60 * 60 * 1000;
 
 function todayInEventZone(now = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: EVENT_TIME_ZONE }).format(now);
+  return new Date(now.getTime() - LATEST_UTC_OFFSET_MS).toISOString().slice(0, 10);
 }
 
 function isPastEvent(ev, today = todayInEventZone()) {
