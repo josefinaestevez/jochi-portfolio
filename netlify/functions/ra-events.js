@@ -25,6 +25,9 @@ const QUERY = `
   }
 `;
 
+const isValidDate = date =>
+  typeof date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(date) && !Number.isNaN(Date.parse(date));
+
 function json(statusCode, body, headers = {}) {
   return {
     statusCode,
@@ -57,7 +60,7 @@ exports.handler = async () => {
       }
     }
 
-    const usable = list => (Array.isArray(list) ? list.filter(ev => ev && ev.id && ev.date) : []);
+    const usable = list => (Array.isArray(list) ? list.filter(ev => ev && ev.id && isValidDate(ev.date)) : []);
     return json(
       200,
       { upcoming: usable(artist.upcoming), past: usable(artist.past) },
