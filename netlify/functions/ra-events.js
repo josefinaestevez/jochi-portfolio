@@ -36,7 +36,9 @@ function json(statusCode, body, headers = {}) {
   };
 }
 
-exports.handler = async () => {
+exports.handler = async event => {
+  if (event.rawQuery) return json(400, { error: 'Query parameters are not supported' });
+
   try {
     const res = await fetch(RA_GRAPHQL_URL, {
       method: 'POST',

@@ -20,8 +20,9 @@ from Resident Advisor (RA).
 RA has no public API, so `netlify/functions/ra-events.js` queries the same
 GraphQL endpoint the ra.co website uses. It runs a fixed query for the
 artist's upcoming and past events and returns `{ upcoming, past }`. The
-function takes no input, so it can't be used as a general proxy to RA, and
-successful responses are cached at Netlify's CDN for an hour.
+function takes no input (requests with a query string get a 400), so it
+can't be used as a general proxy to RA. Complete responses are cached at
+Netlify's CDN for an hour; partial ones (RA returned errors) are not cached.
 
 This endpoint is **undocumented and unofficial**: it can change or break
 without notice. If it fails, the page falls back to a link to the RA profile.
