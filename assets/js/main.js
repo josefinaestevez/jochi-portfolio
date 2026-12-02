@@ -41,6 +41,9 @@ let current = 0;
 function show(index) {
   current = (index + sources.length) % sources.length;
   lightboxImg.src = sources[current];
+  for (const offset of [-1, 1]) {
+    new Image().src = sources[(current + offset + sources.length) % sources.length];
+  }
 }
 
 function openLightbox(index) {
