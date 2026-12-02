@@ -7,7 +7,7 @@ Portfolio and booking site for JOCHI, a DJ and producer based in Barcelona.
 ## Stack
 
 - Plain HTML, CSS and JavaScript — no framework, no build step
-- Self-hosted fonts (Instrument Serif, Manrope)
+- Self-hosted fonts (Instrument Serif, Manrope); Space Mono from Google Fonts
 - SoundCloud embeds for mixes
 - One [Netlify Function](https://docs.netlify.com/functions/overview/) for event listings
 - Hosted on Netlify
