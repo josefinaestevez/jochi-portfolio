@@ -45,12 +45,17 @@ exports.handler = async () => {
     if (!res.ok) throw new Error(`RA responded with HTTP ${res.status}`);
 
     const { data, errors } = await res.json();
-    if (errors?.length) throw new Error(`RA GraphQL errors: ${errors.map(e => e.message).join('; ')}`);
+    if (errors?.length) {
+      // GraphQL can return partial data alongside errors; log them and keep the usable data.
+      console.error('ra-events: RA GraphQL errors:', errors.map(e => e.message).join('; '));
+    }
 
     const artist = data?.artist;
+
+    const usable = list => (Array.isArray(list) ? list.filter(ev => ev && ev.id && ev.date) : []);
     return json(
       200,
-      { upcoming: artist?.upcoming ?? [], past: artist?.past ?? [] },
+      { upcoming: usable(artist?.upcoming), past: usable(artist?.past) },
       { 'Cache-Control': 'public, max-age=0, s-maxage=3600' },
     );
   } catch (err) {
