@@ -94,12 +94,16 @@ function fmtDate(str) {
   });
 }
 
-// An event only counts as past once its calendar day has ended (local time),
-// so tonight's gig stays "upcoming" until midnight.
-function isPastEvent(ev, now = new Date()) {
-  const d = new Date(ev.date);
-  const endOfDay = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
-  return endOfDay <= now;
+// RA dates are zone-less venue-local dates; compare calendar days in the venue's zone
+// so tonight's gig stays "upcoming" until midnight there, wherever the visitor is.
+const EVENT_TIME_ZONE = 'Europe/Madrid';
+
+function todayInEventZone(now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: EVENT_TIME_ZONE }).format(now);
+}
+
+function isPastEvent(ev, today = todayInEventZone()) {
+  return ev.date.slice(0, 10) < today;
 }
 
 const RA_ORIGIN  = 'https://ra.co';
@@ -128,7 +132,7 @@ function renderEventList(events, container) {
     container.innerHTML = '<p class="events-empty">No events to show.</p>';
     return;
   }
-  const now = new Date();
+  const today = todayInEventZone();
   const rows = events.map(ev => {
     const venue   = ev.venue?.name ?? '';
     const city    = ev.venue?.area?.name ?? '';
@@ -137,7 +141,7 @@ function renderEventList(events, container) {
 
     const row = document.createElement('a');
     row.className = 'event-row';
-    row.classList.toggle('is-past', isPastEvent(ev, now));
+    row.classList.toggle('is-past', isPastEvent(ev, today));
     row.href   = eventUrl(ev.contentUrl);
     row.target = '_blank';
     row.rel    = 'noopener';
@@ -177,9 +181,9 @@ async function initEvents() {
       return true;
     });
 
-    const now = new Date();
-    const future = all.filter(ev => !isPastEvent(ev, now)).sort((a, b) => new Date(a.date) - new Date(b.date));
-    const done   = all.filter(ev =>  isPastEvent(ev, now)).sort((a, b) => new Date(b.date) - new Date(a.date));
+    const today = todayInEventZone();
+    const future = all.filter(ev => !isPastEvent(ev, today)).sort((a, b) => new Date(a.date) - new Date(b.date));
+    const done   = all.filter(ev =>  isPastEvent(ev, today)).sort((a, b) => new Date(b.date) - new Date(a.date));
 
     renderEventList([...future, ...done], list);
   } catch (err) {
