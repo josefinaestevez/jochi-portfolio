@@ -155,7 +155,7 @@ function renderEventList(events, container) {
 function renderError(container) {
   container.innerHTML = `<p class="events-empty">
     Couldn't load events.
-    <a href="https://ra.co/dj/jochi" target="_blank" rel="noopener">View on Resident Advisor →</a>
+    <a href="${RA_PROFILE}" target="_blank" rel="noopener">View on Resident Advisor →</a>
   </p>`;
 }
 
