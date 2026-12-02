@@ -88,32 +88,57 @@ function fmtDate(str) {
   });
 }
 
+const RA_ORIGIN  = 'https://ra.co';
+const RA_PROFILE = `${RA_ORIGIN}/dj/jochi`;
+
+// Only link to event pages on ra.co; anything else falls back to the profile.
+function eventUrl(contentUrl) {
+  if (!contentUrl) return RA_PROFILE;
+  try {
+    const url = new URL(contentUrl, RA_ORIGIN);
+    return url.origin === RA_ORIGIN ? url.href : RA_PROFILE;
+  } catch {
+    return RA_PROFILE;
+  }
+}
+
+function span(className, text) {
+  const el = document.createElement('span');
+  el.className = className;
+  el.textContent = text;
+  return el;
+}
+
 function renderEventList(events, container) {
   if (!events.length) {
     container.innerHTML = '<p class="events-empty">No events to show.</p>';
     return;
   }
   const now = new Date();
-  container.innerHTML = events.map(ev => {
+  const rows = events.map(ev => {
     const venue   = ev.venue?.name ?? '';
     const city    = ev.venue?.area?.name ?? '';
     const country = ev.venue?.area?.country?.name ?? '';
     const loc     = [city, country].filter(Boolean).join(', ');
-    const href    = ev.contentUrl ? `https://ra.co${ev.contentUrl}` : 'https://ra.co/dj/jochi';
-    const name    = ev.title || venue || '—';
-    const venueHtml  = venue ? `<span class="event-sep">/</span><span class="event-venue">${venue}</span>` : '';
-    const locHtml    = loc   ? `<span class="event-sep">/</span><span class="event-location">${loc}</span>` : '';
-    const isPast     = new Date(ev.date) < now;
-    return `
-      <a class="event-row${isPast ? ' is-past' : ''}" href="${href}" target="_blank" rel="noopener">
-        <span class="event-date">${fmtDate(ev.date)}</span>
-        <span class="event-sep">/</span>
-        <span class="event-name">${name}</span>
-        ${venueHtml}
-        ${locHtml}
-        <span class="event-arrow">↗</span>
-      </a>`;
-  }).join('');
+
+    const row = document.createElement('a');
+    row.className = 'event-row';
+    row.classList.toggle('is-past', new Date(ev.date) < now);
+    row.href   = eventUrl(ev.contentUrl);
+    row.target = '_blank';
+    row.rel    = 'noopener';
+
+    row.append(
+      span('event-date', fmtDate(ev.date)),
+      span('event-sep', '/'),
+      span('event-name', ev.title || venue || '—'),
+    );
+    if (venue) row.append(span('event-sep', '/'), span('event-venue', venue));
+    if (loc)   row.append(span('event-sep', '/'), span('event-location', loc));
+    row.append(span('event-arrow', '↗'));
+    return row;
+  });
+  container.replaceChildren(...rows);
 }
 
 function renderError(container) {
