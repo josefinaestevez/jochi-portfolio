@@ -32,12 +32,18 @@ const closeBtn     = document.querySelector('.lightbox-close');
 const prevBtn      = document.querySelector('.lightbox-prev');
 const nextBtn      = document.querySelector('.lightbox-next');
 
-const sources = galleryItems.map(el => el.querySelector('img').src);
+const sources = galleryItems.map(el => {
+  const img = el.querySelector('img');
+  return img.dataset.full || img.src;
+});
 let current = 0;
 
 function show(index) {
   current = (index + sources.length) % sources.length;
   lightboxImg.src = sources[current];
+  for (const offset of [-1, 1]) {
+    new Image().src = sources[(current + offset + sources.length) % sources.length];
+  }
 }
 
 function openLightbox(index) {
@@ -74,11 +80,11 @@ document.addEventListener('keydown', e => {
 });
 
 // ===== RA EVENTS =====
-async function fetchEvents(type) {
-  const res = await fetch(`/.netlify/functions/ra-events?type=${type}`);
+async function fetchEvents() {
+  const res = await fetch('/.netlify/functions/ra-events');
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const json = await res.json();
-  return json?.data?.artist?.events ?? [];
+  const { upcoming = [], past = [] } = await res.json();
+  return { upcoming, past };
 }
 
 function fmtDate(str) {
@@ -88,38 +94,75 @@ function fmtDate(str) {
   });
 }
 
+// RA dates are zone-less venue-local dates; compare calendar days in the venue's zone
+// so tonight's gig stays "upcoming" until midnight there, wherever the visitor is.
+const EVENT_TIME_ZONE = 'Europe/Madrid';
+
+function todayInEventZone(now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: EVENT_TIME_ZONE }).format(now);
+}
+
+function isPastEvent(ev, today = todayInEventZone()) {
+  return ev.date.slice(0, 10) < today;
+}
+
+const RA_ORIGIN  = 'https://ra.co';
+const RA_PROFILE = `${RA_ORIGIN}/dj/jochi`;
+
+// Only link to event pages on ra.co; anything else falls back to the profile.
+function eventUrl(contentUrl) {
+  if (!contentUrl) return RA_PROFILE;
+  try {
+    const url = new URL(contentUrl, RA_ORIGIN);
+    return url.origin === RA_ORIGIN ? url.href : RA_PROFILE;
+  } catch {
+    return RA_PROFILE;
+  }
+}
+
+function span(className, text) {
+  const el = document.createElement('span');
+  el.className = className;
+  el.textContent = text;
+  return el;
+}
+
 function renderEventList(events, container) {
   if (!events.length) {
     container.innerHTML = '<p class="events-empty">No events to show.</p>';
     return;
   }
-  const now = new Date();
-  container.innerHTML = events.map(ev => {
+  const today = todayInEventZone();
+  const rows = events.map(ev => {
     const venue   = ev.venue?.name ?? '';
     const city    = ev.venue?.area?.name ?? '';
     const country = ev.venue?.area?.country?.name ?? '';
     const loc     = [city, country].filter(Boolean).join(', ');
-    const href    = ev.contentUrl ? `https://ra.co${ev.contentUrl}` : 'https://ra.co/dj/jochi';
-    const name    = ev.title || venue || '—';
-    const venueHtml  = venue ? `<span class="event-sep">/</span><span class="event-venue">${venue}</span>` : '';
-    const locHtml    = loc   ? `<span class="event-sep">/</span><span class="event-location">${loc}</span>` : '';
-    const isPast     = new Date(ev.date) < now;
-    return `
-      <a class="event-row${isPast ? ' is-past' : ''}" href="${href}" target="_blank" rel="noopener">
-        <span class="event-date">${fmtDate(ev.date)}</span>
-        <span class="event-sep">/</span>
-        <span class="event-name">${name}</span>
-        ${venueHtml}
-        ${locHtml}
-        <span class="event-arrow">↗</span>
-      </a>`;
-  }).join('');
+
+    const row = document.createElement('a');
+    row.className = 'event-row';
+    row.classList.toggle('is-past', isPastEvent(ev, today));
+    row.href   = eventUrl(ev.contentUrl);
+    row.target = '_blank';
+    row.rel    = 'noopener';
+
+    row.append(
+      span('event-date', fmtDate(ev.date)),
+      span('event-sep', '/'),
+      span('event-name', ev.title || venue || '—'),
+    );
+    if (venue) row.append(span('event-sep', '/'), span('event-venue', venue));
+    if (loc)   row.append(span('event-sep', '/'), span('event-location', loc));
+    row.append(span('event-arrow', '↗'));
+    return row;
+  });
+  container.replaceChildren(...rows);
 }
 
 function renderError(container) {
   container.innerHTML = `<p class="events-empty">
     Couldn't load events.
-    <a href="https://ra.co/dj/jochi" target="_blank" rel="noopener">View on Resident Advisor →</a>
+    <a href="${RA_PROFILE}" target="_blank" rel="noopener">View on Resident Advisor →</a>
   </p>`;
 }
 
@@ -128,10 +171,7 @@ async function initEvents() {
   if (!list) return;
 
   try {
-    const [upcoming, past] = await Promise.all([
-      fetchEvents('FROMDATE'),
-      fetchEvents('PREVIOUS'),
-    ]);
+    const { upcoming, past } = await fetchEvents();
 
     // deduplicate by id
     const seen = new Set();
@@ -141,9 +181,9 @@ async function initEvents() {
       return true;
     });
 
-    const now = new Date();
-    const future = all.filter(ev => new Date(ev.date) >= now).sort((a, b) => new Date(a.date) - new Date(b.date));
-    const done   = all.filter(ev => new Date(ev.date) <  now).sort((a, b) => new Date(b.date) - new Date(a.date));
+    const today = todayInEventZone();
+    const future = all.filter(ev => !isPastEvent(ev, today)).sort((a, b) => new Date(a.date) - new Date(b.date));
+    const done   = all.filter(ev =>  isPastEvent(ev, today)).sort((a, b) => new Date(b.date) - new Date(a.date));
 
     renderEventList([...future, ...done], list);
   } catch (err) {
