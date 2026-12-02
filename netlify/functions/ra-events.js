@@ -1,49 +1,60 @@
-const RA_SLUG = 'jochi';
+// Fetches JOCHI's upcoming and past events from Resident Advisor.
+// RA's GraphQL API is undocumented and unofficial; it may change without notice.
 
-function eventsQuery(type) {
-  return JSON.stringify({
-    query: `{
-      artist(slug: "${RA_SLUG}") {
-        events(type: ${type}, limit: 20) {
-          id
-          title
-          date
-          contentUrl
-          venue {
-            name
-            area { name country { name } }
-          }
-        }
-      }
-    }`
-  });
+const RA_GRAPHQL_URL = 'https://ra.co/graphql';
+const RA_SLUG = 'jochi';
+const TIMEOUT_MS = 8000;
+
+const EVENT_FIELDS = `
+  id
+  title
+  date
+  contentUrl
+  venue {
+    name
+    area { name country { name } }
+  }
+`;
+
+const QUERY = `
+  query ArtistEvents($slug: String!) {
+    artist(slug: $slug) {
+      upcoming: events(type: FROMDATE, limit: 20) { ${EVENT_FIELDS} }
+      past: events(type: PREVIOUS, limit: 20) { ${EVENT_FIELDS} }
+    }
+  }
+`;
+
+function json(statusCode, body, headers = {}) {
+  return {
+    statusCode,
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+  };
 }
 
-exports.handler = async (event) => {
-  const type = event.queryStringParameters?.type || 'FROMDATE';
-
+exports.handler = async () => {
   try {
-    const res = await fetch('https://ra.co/graphql', {
+    const res = await fetch(RA_GRAPHQL_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Referer': 'https://ra.co/',
-      },
-      body: eventsQuery(type),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: QUERY, variables: { slug: RA_SLUG } }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    if (!res.ok) throw new Error(`RA responded with HTTP ${res.status}`);
 
-    return {
-      statusCode: 200,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    };
+    const { data, errors } = await res.json();
+    if (errors?.length) throw new Error(`RA GraphQL errors: ${errors.map(e => e.message).join('; ')}`);
+
+    const artist = data?.artist;
+    return json(
+      200,
+      { upcoming: artist?.upcoming ?? [], past: artist?.past ?? [] },
+      { 'Cache-Control': 'public, max-age=0, s-maxage=3600' },
+    );
   } catch (err) {
-    return {
-      statusCode: 500,
-      body: JSON.stringify({ error: err.message }),
-    };
+    console.error('ra-events:', err);
+    return json(502, { error: 'Failed to fetch events' });
   }
 };

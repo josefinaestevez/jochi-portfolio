@@ -74,11 +74,11 @@ document.addEventListener('keydown', e => {
 });
 
 // ===== RA EVENTS =====
-async function fetchEvents(type) {
-  const res = await fetch(`/.netlify/functions/ra-events?type=${type}`);
+async function fetchEvents() {
+  const res = await fetch('/.netlify/functions/ra-events');
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const json = await res.json();
-  return json?.data?.artist?.events ?? [];
+  const { upcoming = [], past = [] } = await res.json();
+  return { upcoming, past };
 }
 
 function fmtDate(str) {
@@ -128,10 +128,7 @@ async function initEvents() {
   if (!list) return;
 
   try {
-    const [upcoming, past] = await Promise.all([
-      fetchEvents('FROMDATE'),
-      fetchEvents('PREVIOUS'),
-    ]);
+    const { upcoming, past } = await fetchEvents();
 
     // deduplicate by id
     const seen = new Set();
