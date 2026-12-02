@@ -91,6 +91,14 @@ function fmtDate(str) {
   });
 }
 
+// An event only counts as past once its calendar day has ended (local time),
+// so tonight's gig stays "upcoming" until midnight.
+function isPastEvent(ev, now = new Date()) {
+  const d = new Date(ev.date);
+  const endOfDay = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+  return endOfDay <= now;
+}
+
 const RA_ORIGIN  = 'https://ra.co';
 const RA_PROFILE = `${RA_ORIGIN}/dj/jochi`;
 
@@ -126,7 +134,7 @@ function renderEventList(events, container) {
 
     const row = document.createElement('a');
     row.className = 'event-row';
-    row.classList.toggle('is-past', new Date(ev.date) < now);
+    row.classList.toggle('is-past', isPastEvent(ev, now));
     row.href   = eventUrl(ev.contentUrl);
     row.target = '_blank';
     row.rel    = 'noopener';
@@ -167,8 +175,8 @@ async function initEvents() {
     });
 
     const now = new Date();
-    const future = all.filter(ev => new Date(ev.date) >= now).sort((a, b) => new Date(a.date) - new Date(b.date));
-    const done   = all.filter(ev => new Date(ev.date) <  now).sort((a, b) => new Date(b.date) - new Date(a.date));
+    const future = all.filter(ev => !isPastEvent(ev, now)).sort((a, b) => new Date(a.date) - new Date(b.date));
+    const done   = all.filter(ev =>  isPastEvent(ev, now)).sort((a, b) => new Date(b.date) - new Date(a.date));
 
     renderEventList([...future, ...done], list);
   } catch (err) {
