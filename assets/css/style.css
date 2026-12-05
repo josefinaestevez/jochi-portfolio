@@ -1,7 +1,7 @@
 /* ===== FONTS ===== */
 @font-face {
   font-family: 'Instrument Serif';
-  src: url('../fonts/InstrumentSerif-Regular.ttf') format('truetype');
+  src: url('../fonts/InstrumentSerif-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -9,7 +9,7 @@
 
 @font-face {
   font-family: 'Instrument Serif';
-  src: url('../fonts/InstrumentSerif-Italic.ttf') format('truetype');
+  src: url('../fonts/InstrumentSerif-Italic.woff2') format('woff2');
   font-weight: 400;
   font-style: italic;
   font-display: swap;
@@ -17,8 +17,25 @@
 
 @font-face {
   font-family: 'Manrope';
-  src: url('../fonts/Manrope-VariableFont_wght.ttf') format('truetype');
+  src: url('../fonts/Manrope-VariableFont_wght.woff2') format('woff2');
   font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Space Mono (latin subset), from Google Fonts. */
+@font-face {
+  font-family: 'Space Mono';
+  src: url('../fonts/SpaceMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  src: url('../fonts/SpaceMono-Bold.woff2') format('woff2');
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
@@ -38,7 +55,7 @@
   --border-purple: rgba(157, 135, 200, 0.2);
 
   --text:         #f4f2ec;
-  --text-muted:   #525050;
+  --text-muted:   #868484;
   --text-dim:     rgba(244, 242, 236, 0.55);
 
   --purple:       #9d87c8;
@@ -514,8 +531,7 @@ a {
   flex-shrink: 0;
 }
 
-.events-loading,
-.events-empty {
+.events-status {
   padding: 48px 0 24px;
   font-family: var(--font-mono);
   font-size: 0.62rem;
@@ -523,7 +539,7 @@ a {
   color: var(--text-muted);
 }
 
-.events-empty a {
+.events-status a {
   color: var(--purple-pale);
   border-bottom: 1px solid var(--border-purple);
 }
@@ -757,6 +773,7 @@ a {
 
 .gallery-credit a {
   color: var(--text-muted);
+  border-bottom: 1px solid var(--border-purple);
   transition: color 0.2s;
 }
 
@@ -810,14 +827,14 @@ a {
   inset: 0;
   background: rgba(4, 3, 8, 0.97);
   z-index: 200;
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
 }
 
-.lightbox.active {
-  display: flex;
+.lightbox[hidden] {
+  display: none;
 }
 
 .lightbox #lightbox-img {
@@ -858,8 +875,31 @@ a {
 
 .lightbox-close:hover,
 .lightbox-prev:hover,
-.lightbox-next:hover {
+.lightbox-next:hover,
+.lightbox-close:focus-visible,
+.lightbox-prev:focus-visible,
+.lightbox-next:focus-visible {
   color: var(--purple-pale);
+}
+
+.lightbox-close:focus-visible,
+.lightbox-prev:focus-visible,
+.lightbox-next:focus-visible,
+.gallery-item:focus-visible {
+  outline: 2px solid var(--purple-pale);
+  outline-offset: -2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ===== INSTAGRAM ===== */
@@ -958,6 +998,7 @@ a {
 
 .presskit-offer a {
   color: var(--purple-pale);
+  border-bottom: 1px solid var(--border-purple);
   transition: color 0.2s;
 }
 

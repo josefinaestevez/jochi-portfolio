@@ -16,9 +16,6 @@
   <meta property="og:description" content="Minimal · Deep Tech · Underground Tech House — Barcelona">
   <meta property="og:image" content="https://jochimusica.netlify.app/assets/images/3.jpg">
   <title>JOCHI — DJ & Producer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -26,7 +23,7 @@
   <!-- Navigation -->
   <nav id="nav">
     <a href="#hero" class="nav-logo">
-      <img src="assets/images/logo.png" alt="JOCHI" class="nav-logo-img" />
+      <img src="assets/images/logo.webp" alt="JOCHI" class="nav-logo-img" width="1200" height="365" />
     </a>
     <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
       <span></span>
@@ -44,15 +41,15 @@
   <!-- Hero -->
   <section id="hero">
     <div class="hero-bg">
-      <img src="assets/images/hero-1280.webp" srcset="assets/images/hero-1280.webp 1280w, assets/images/hero-2400.webp 2400w" sizes="max(100vw, 66svh, 424px)" alt="JOCHI" width="1280" height="1933" fetchpriority="high" />
+      <img src="assets/images/hero-1280.webp" srcset="assets/images/hero-960.webp 960w, assets/images/hero-1280.webp 1280w, assets/images/hero-2400.webp 2400w" sizes="max(100vw, 66svh, 424px)" alt="JOCHI" width="1280" height="1933" fetchpriority="high" />
     </div>
     <div class="hero-overlay"></div>
     <div class="hero-content">
       <p class="hero-label">DJ &amp; Producer &nbsp;/&nbsp; Barcelona</p>
       <h1 class="hero-title">
-        <img src="assets/images/logo.png" alt="JOCHI" class="hero-logo-img" />
+        <img src="assets/images/logo.webp" alt="JOCHI" class="hero-logo-img" width="1200" height="365" fetchpriority="high" />
       </h1>
-      <img src="assets/images/lunas.png" alt="" class="hero-moon-img" aria-hidden="true" />
+      <img src="assets/images/lunas.webp" alt="" class="hero-moon-img" width="160" height="121" aria-hidden="true" />
       <p class="hero-sub">Minimal Deep Tech &nbsp;&middot;&nbsp; Underground Tech House</p>
     </div>
     <a href="#about" class="scroll-hint" aria-label="Scroll down">
@@ -98,7 +95,7 @@
       <span class="section-label">Live</span>
       <h2 class="section-title">Events</h2>
       <div id="events-list">
-        <p class="events-loading">Loading events…</p>
+        <p id="events-status" class="events-status" role="status">Loading events…</p>
       </div>
       <a href="https://ra.co/dj/jochi" target="_blank" rel="noopener" class="events-ra-link">
         Full profile on Resident Advisor &rarr;
@@ -136,11 +133,12 @@
   </section>
 
   <!-- Lightbox -->
-  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
-    <button class="lightbox-close" aria-label="Close">&times;</button>
-    <button class="lightbox-prev" aria-label="Previous photo">&#8592;</button>
-    <button class="lightbox-next" aria-label="Next photo">&#8594;</button>
-    <img src="" alt="JOCHI" id="lightbox-img" />
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-describedby="lightbox-counter" hidden>
+    <button type="button" class="lightbox-close" aria-label="Close photo viewer">&times;</button>
+    <button type="button" class="lightbox-prev" aria-label="Previous photo">&#8592;</button>
+    <button type="button" class="lightbox-next" aria-label="Next photo">&#8594;</button>
+    <img alt="" id="lightbox-img" />
+    <p id="lightbox-counter" class="visually-hidden" aria-live="polite"></p>
   </div>
 
   <!-- Instagram (uncomment once INSTAGRAM_TOKEN is set in assets/js/main.js)
@@ -181,8 +179,8 @@
 
   <footer>
     <div class="container footer-inner">
-      <img src="assets/images/logo.png" alt="JOCHI" class="footer-logo-img" />
-      <img src="assets/images/lunas.png" alt="" class="footer-moon-img" aria-hidden="true" />
+      <img src="assets/images/logo.webp" alt="JOCHI" class="footer-logo-img" width="1200" height="365" loading="lazy" />
+      <img src="assets/images/lunas.webp" alt="" class="footer-moon-img" width="160" height="121" loading="lazy" aria-hidden="true" />
       <span class="footer-copy">&copy; <span id="footer-year">2026</span></span>
     </div>
   </footer>
@@ -198,7 +196,7 @@
       <button id="mix-player-close" class="mix-player-close" aria-label="Close player">×</button>
     </div>
     <div class="mix-player-embed">
-      <iframe id="mix-player-iframe" frameborder="no" scrolling="no" allow="autoplay" width="100%" height="166" src=""></iframe>
+      <iframe id="mix-player-iframe" title="SoundCloud player" frameborder="no" scrolling="no" allow="autoplay" width="100%" height="166" src=""></iframe>
     </div>
   </div>
 
