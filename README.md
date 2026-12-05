@@ -31,8 +31,10 @@ or under a subpath like `/jochi-portfolio/`.
 Both workflows can also be run by hand (see [Manual updates](#manual-updates)).
 They share a concurrency group (`data-update`), so they never push to `main`
 at the same time, and both push straight to `main` with the default
-`GITHUB_TOKEN`. If branch protection is ever turned on for `main`, allow
-GitHub Actions to push or the data stops updating.
+`GITHUB_TOKEN`, without rebasing or forcing. If a PR is merged into `main`
+while a data run is between checkout and push, that run's push is rejected
+and it fails; the next run catches up. If branch protection is ever turned
+on for `main`, allow GitHub Actions to push or the data stops updating.
 
 ## Events
 
@@ -48,7 +50,10 @@ This endpoint is **undocumented and unofficial**: it can change or break
 without notice. When the request fails, returns GraphQL errors or an
 unexpected shape, the run **fails** (GitHub emails a failure notice) and the
 file is left as it is. When RA returns no events at all, the run warns and
-also keeps the file, so a bad response never wipes the list.
+also keeps the file, so a bad response never wipes the list. When RA returns
+both lists along with GraphQL errors (partial data, e.g. one event it can't
+resolve), the run warns and writes the usable events only if there are at
+least as many as in the current file; otherwise it keeps the file.
 
 The browser decides which events are upcoming and which are past from the
 current date, so the split stays right even though the file can be up to a
@@ -127,7 +132,13 @@ It runs:
 - by hand from **Actions > Deploy to GitHub Pages > Run workflow**.
 
 It always publishes the head of `main`, and only deploys from `main`. On pull
-requests it only builds the artifact, as a check. Deploys run one at a time.
+requests it only builds the artifact, as a check. Deploys run one at a time
+(checkout, build and deploy are a single job in the `pages` concurrency
+group), so an older version can't be published over a newer one.
+
+If a deploy called by a data workflow fails, the next data runs won't retry
+it, because the data is already committed and doesn't change again. Run
+**Deploy to GitHub Pages** by hand after fixing the cause.
 
 GitHub Pages serves every file with `Cache-Control: max-age=600`, so a
 change can take up to 10 minutes to show for returning visitors. There are
@@ -143,7 +154,8 @@ relative paths.
 
 To refresh the data now instead of waiting for the schedule, open
 **Actions**, pick **Events** or **Instagram feed**, and click
-**Run workflow** (on `main`). The site is redeployed if the data changed.
+**Run workflow** with the branch set to `main` (runs started from other
+branches do nothing). The site is redeployed if the data changed.
 To redeploy without new data, run **Deploy to GitHub Pages** the same way.
 
 In a public repository, GitHub **disables scheduled workflows after 60 days

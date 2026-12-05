@@ -6,10 +6,12 @@
 // uses, which is undocumented and unofficial: it can change or break without
 // notice. When the request fails or the response is empty or unexpected, the
 // existing file is left as it is, so the site keeps the last good list.
+// Partial data (GraphQL errors alongside both lists) is written, with a
+// warning, only if it doesn't have fewer events than the current file.
 
-import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const RA_GRAPHQL_URL = 'https://ra.co/graphql';
 const RA_ORIGIN = 'https://ra.co';
@@ -17,7 +19,9 @@ const RA_SLUG = 'jochi';
 const LIMIT = 20;
 const TIMEOUT_MS = 15000;
 const MAX_TEXT = 200;
-const OUTPUT = 'assets/data/events.json';
+const OUTPUT_NAME = 'assets/data/events.json';
+// Resolved from this file, so the script works from any working directory.
+const OUTPUT = fileURLToPath(new URL(`../../${OUTPUT_NAME}`, import.meta.url));
 
 const EVENT_FIELDS = `
   id
@@ -123,17 +127,15 @@ async function fetchArtist() {
   const body = await res.json().catch(() => null);
   if (!body || typeof body !== 'object') throw new Error('RA returned a response that is not JSON');
 
-  // GraphQL can return partial data with errors. Partial data could drop
-  // events that are still valid, so it is not used.
-  if (Array.isArray(body.errors) && body.errors.length) {
-    const messages = body.errors
-      .map(e => (typeof e?.message === 'string' ? e.message : ''))
-      .filter(Boolean)
-      .join('; ')
-      .slice(0, 300);
-    throw new Error(`RA returned GraphQL errors${messages ? `: ${messages}` : ''}`);
-  }
-  return body.data?.artist;
+  // GraphQL can return partial data with errors, e.g. when one event has a
+  // field RA can't resolve. main() decides whether it is safe to use.
+  const errors = Array.isArray(body.errors) ? body.errors : [];
+  const messages = errors
+    .map(e => (typeof e?.message === 'string' ? e.message : ''))
+    .filter(Boolean)
+    .join('; ')
+    .slice(0, 300);
+  return { artist: body.data?.artist, errors: errors.length ? `RA returned GraphQL errors${messages ? `: ${messages}` : ''}` : '' };
 }
 
 function summary(line) {
@@ -150,25 +152,53 @@ function annotate(level, message) {
   summary(`- **${level}**: ${message}`);
 }
 
+function currentEventCount() {
+  try {
+    const { events } = JSON.parse(readFileSync(OUTPUT, 'utf8'));
+    return Array.isArray(events) ? events.length : 0;
+  } catch {
+    return 0;
+  }
+}
+
 async function main() {
   let events;
+  let errors = '';
   try {
-    events = sanitizeEvents(await fetchArtist());
+    const result = await fetchArtist();
+    errors = result.errors;
+    events = sanitizeEvents(result.artist);
   } catch (err) {
-    annotate('error', `Could not fetch events from Resident Advisor: ${err.message}. Keeping the current ${OUTPUT}.`);
+    const detail = errors ? `${err.message} (${errors})` : err.message;
+    annotate('error', `Could not fetch events from Resident Advisor: ${detail}. Keeping the current ${OUTPUT_NAME}.`);
     process.exitCode = 1;
     return;
   }
 
   if (!events.length) {
-    annotate('warning', `Resident Advisor returned no usable events. Keeping the current ${OUTPUT}.`);
+    const detail = errors ? ` ${errors}.` : '';
+    annotate('warning', `Resident Advisor returned no usable events.${detail} Keeping the current ${OUTPUT_NAME}.`);
     return;
+  }
+  if (errors) {
+    // Partial data is used only if it has at least as many events as the
+    // current file, so a broken response can't shrink the list. Otherwise a
+    // persistent error on one event would block every later update.
+    const current = currentEventCount();
+    if (events.length < current) {
+      annotate(
+        'warning',
+        `${errors}. Only ${events.length} usable event(s) came back (the file has ${current}). Keeping the current ${OUTPUT_NAME}.`,
+      );
+      return;
+    }
+    annotate('warning', `${errors}. Wrote the ${events.length} usable event(s) that came back.`);
   }
 
   mkdirSync(dirname(OUTPUT), { recursive: true });
   writeFileSync(OUTPUT, `${JSON.stringify({ events }, null, 2)}\n`);
-  summary(`- Wrote ${events.length} event(s) to \`${OUTPUT}\`.`);
-  console.log(`Wrote ${events.length} event(s) to ${OUTPUT}`);
+  summary(`- Wrote ${events.length} event(s) to \`${OUTPUT_NAME}\`.`);
+  console.log(`Wrote ${events.length} event(s) to ${OUTPUT_NAME}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

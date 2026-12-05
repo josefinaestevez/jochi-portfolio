@@ -13,6 +13,9 @@ permissions: {}
 
 jobs:
   update:
+    # Only from main: the deploy it triggers only runs for main, so a run
+    # started from another branch would commit data that never gets published.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -27,8 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The head of main, not the triggering commit, so a queued run
-          # commits on top of the previous run's commit, and a manual run
-          # started from another branch or tag still updates main.
+          # commits on top of the previous run's commit.
           ref: main
 
       - name: Fetch posts
@@ -57,7 +59,9 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
   # Commits pushed with GITHUB_TOKEN don't trigger other workflows, so the
-  # deploy is called here instead of relying on the push event.
+  # deploy is called here instead of relying on the push event. If it fails,
+  # later runs won't retry it (the data is already committed): run
+  # "Deploy to GitHub Pages" by hand.
   deploy:
     needs: update
     if: needs.update.outputs.changed == 'true'
