@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Validate HTML
+        run: npx --yes html-validate@11.25.0 index.html
+
+      # Offline: only local files, #anchors and CSS url() paths are checked.
+      # External links are skipped.
+      - name: Check internal links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --include-fragments --no-progress index.html assets/css/style.css
+          jobSummary: false
+
+      # lychee doesn't read data-full attributes or paths built in JS.
+      - name: Check asset paths in data attributes and JS
+        run: |
+          set -euo pipefail
+          missing=0
+          for f in $(grep -ohE "assets/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+" index.html assets/js/main.js | sort -u); do
+            if [ ! -f "$f" ]; then
+              echo "::error::Missing file: $f"
+              missing=1
+            fi
+          done
+          exit "$missing"
