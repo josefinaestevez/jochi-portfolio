@@ -1,5 +1,3 @@
-import { eventUrl, fmtDate, isPastEvent, orderEvents, todayInEventZone, validEvents } from './events.js';
-
 // Nav: scrolled state
 const nav = document.getElementById('nav');
 window.addEventListener('scroll', () => {
@@ -134,13 +132,15 @@ document.addEventListener('keydown', e => {
 });
 
 // ===== RA EVENTS =====
-// The date, ordering and link rules live in events.js (see there).
+// The date, ordering and link rules live in events.js (see there). It is
+// imported on demand, so if it fails to load only the events list shows its
+// error state; the rest of this file keeps working.
 async function fetchEvents() {
   const res = await fetch('assets/data/events.json');
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const { events } = await res.json();
   if (!Array.isArray(events)) throw new Error('Unexpected events file');
-  return validEvents(events);
+  return events;
 }
 
 function textOf(value) {
@@ -154,7 +154,7 @@ function span(className, text) {
   return el;
 }
 
-function eventRow(ev, today) {
+function eventRow(ev, today, { eventUrl, fmtDate, isPastEvent }) {
   const venue = textOf(ev.venue);
   const loc   = [textOf(ev.city), textOf(ev.country)].filter(Boolean).join(', ');
 
@@ -184,15 +184,14 @@ function setEventsStatus(status, message) {
   status.hidden = !message;
 }
 
-function renderEventList(events, list, status) {
+function renderEventList(rows, list, status) {
   list.querySelectorAll('.event-row').forEach(row => row.remove());
-  if (!events.length) {
+  if (!rows.length) {
     setEventsStatus(status, 'No events to show right now. See the full list on Resident Advisor below.');
     return;
   }
-  const today = todayInEventZone();
   setEventsStatus(status, '');
-  list.append(...events.map(ev => eventRow(ev, today)));
+  list.append(...rows);
 }
 
 function renderError(list, status) {
@@ -206,8 +205,11 @@ async function initEvents() {
   if (!list || !status) return;
 
   try {
-    const events = await fetchEvents();
-    renderEventList(orderEvents(events), list, status);
+    const [helpers, data] = await Promise.all([import('./events.js'), fetchEvents()]);
+    // One "today" for both the order and the past style, so they always agree.
+    const today  = helpers.todayInEventZone();
+    const events = helpers.orderEvents(helpers.validEvents(data), today);
+    renderEventList(events.map(ev => eventRow(ev, today, helpers)), list, status);
   } catch (err) {
     console.warn('Events failed to load:', err.message);
     renderError(list, status);
