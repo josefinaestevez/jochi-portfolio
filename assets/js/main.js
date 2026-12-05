@@ -28,40 +28,57 @@ navLinks?.querySelectorAll('a').forEach(link => {
 const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
 const lightbox     = document.getElementById('lightbox');
 const lightboxImg  = document.getElementById('lightbox-img');
+const counter      = document.getElementById('lightbox-counter');
 const closeBtn     = document.querySelector('.lightbox-close');
 const prevBtn      = document.querySelector('.lightbox-prev');
 const nextBtn      = document.querySelector('.lightbox-next');
 
-const sources = galleryItems.map(el => {
+const photos = galleryItems.map(el => {
   const img = el.querySelector('img');
-  return img.dataset.full || img.src;
+  return { src: img.dataset.full || img.src, alt: img.alt };
 });
 let current = 0;
+let opener  = null;
+
+function photoLabel(index) {
+  return `Photo ${index + 1} of ${photos.length}`;
+}
 
 function show(index) {
-  current = (index + sources.length) % sources.length;
-  lightboxImg.src = sources[current];
+  current = (index + photos.length) % photos.length;
+  lightboxImg.src = photos[current].src;
+  lightboxImg.alt = photos[current].alt;
+  counter.textContent = photoLabel(current);
   for (const offset of [-1, 1]) {
-    new Image().src = sources[(current + offset + sources.length) % sources.length];
+    new Image().src = photos[(current + offset + photos.length) % photos.length].src;
   }
 }
 
+function isLightboxOpen() {
+  return lightbox && !lightbox.hidden;
+}
+
 function openLightbox(index) {
+  opener = galleryItems[index];
   show(index);
-  lightbox.classList.add('active');
+  lightbox.hidden = false;
   document.body.style.overflow = 'hidden';
   closeBtn.focus();
 }
 
 function closeLightbox() {
-  lightbox.classList.remove('active');
+  lightbox.hidden = true;
   document.body.style.overflow = '';
-  galleryItems[current]?.focus();
+  opener?.focus();
+  opener = null;
 }
 
 galleryItems.forEach((item, i) => {
-  item.addEventListener('click', () => openLightbox(i));
+  item.setAttribute('role', 'button');
   item.setAttribute('tabindex', '0');
+  item.setAttribute('aria-haspopup', 'dialog');
+  item.setAttribute('aria-label', `Open ${photoLabel(i).toLowerCase()}`);
+  item.addEventListener('click', () => openLightbox(i));
   item.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(i); }
   });
@@ -72,11 +89,29 @@ prevBtn?.addEventListener('click', () => show(current - 1));
 nextBtn?.addEventListener('click', () => show(current + 1));
 lightbox?.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
 
+// Keep Tab inside the dialog while it is open.
+function trapFocus(e) {
+  const focusable = [closeBtn, prevBtn, nextBtn].filter(Boolean);
+  const first = focusable[0];
+  const last  = focusable[focusable.length - 1];
+  if (!lightbox.contains(document.activeElement)) {
+    e.preventDefault();
+    first.focus();
+  } else if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
 document.addEventListener('keydown', e => {
-  if (!lightbox?.classList.contains('active')) return;
-  if (e.key === 'Escape')     closeLightbox();
-  if (e.key === 'ArrowLeft')  show(current - 1);
-  if (e.key === 'ArrowRight') show(current + 1);
+  if (!isLightboxOpen()) return;
+  if (e.key === 'Tab')        trapFocus(e);
+  if (e.key === 'Escape')     { e.preventDefault(); closeLightbox(); }
+  if (e.key === 'ArrowLeft')  { e.preventDefault(); show(current - 1); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1); }
 });
 
 // ===== RA EVENTS =====
@@ -127,48 +162,65 @@ function span(className, text) {
   return el;
 }
 
-function renderEventList(events, container) {
+function eventRow(ev, today) {
+  const venue   = ev.venue?.name ?? '';
+  const city    = ev.venue?.area?.name ?? '';
+  const country = ev.venue?.area?.country?.name ?? '';
+  const loc     = [city, country].filter(Boolean).join(', ');
+
+  const row = document.createElement('a');
+  row.className = 'event-row';
+  row.classList.toggle('is-past', isPastEvent(ev, today));
+  row.href   = eventUrl(ev.contentUrl);
+  row.target = '_blank';
+  row.rel    = 'noopener';
+
+  row.append(
+    span('event-date', fmtDate(ev.date)),
+    span('event-sep', '/'),
+    span('event-name', ev.title || venue || '—'),
+  );
+  if (venue) row.append(span('event-sep', '/'), span('event-venue', venue));
+  if (loc)   row.append(span('event-sep', '/'), span('event-location', loc));
+  row.append(span('event-arrow', '↗'));
+  return row;
+}
+
+// #events-status is a live region that stays in the DOM, so screen readers
+// announce the loading, empty and error messages when its text changes.
+function setEventsStatus(status, message) {
+  status.replaceChildren();
+  status.hidden = !message;
+  if (!message) return;
+  status.append(message, ' ');
+  const link = document.createElement('a');
+  link.href   = RA_PROFILE;
+  link.target = '_blank';
+  link.rel    = 'noopener';
+  link.textContent = 'View on Resident Advisor →';
+  status.append(link);
+}
+
+function renderEventList(events, list, status) {
   if (!events.length) {
-    container.innerHTML = '<p class="events-empty">No events to show.</p>';
+    setEventsStatus(status, 'No events to show right now.');
+    list.replaceChildren(status);
     return;
   }
   const today = todayInEventZone();
-  const rows = events.map(ev => {
-    const venue   = ev.venue?.name ?? '';
-    const city    = ev.venue?.area?.name ?? '';
-    const country = ev.venue?.area?.country?.name ?? '';
-    const loc     = [city, country].filter(Boolean).join(', ');
-
-    const row = document.createElement('a');
-    row.className = 'event-row';
-    row.classList.toggle('is-past', isPastEvent(ev, today));
-    row.href   = eventUrl(ev.contentUrl);
-    row.target = '_blank';
-    row.rel    = 'noopener';
-
-    row.append(
-      span('event-date', fmtDate(ev.date)),
-      span('event-sep', '/'),
-      span('event-name', ev.title || venue || '—'),
-    );
-    if (venue) row.append(span('event-sep', '/'), span('event-venue', venue));
-    if (loc)   row.append(span('event-sep', '/'), span('event-location', loc));
-    row.append(span('event-arrow', '↗'));
-    return row;
-  });
-  container.replaceChildren(...rows);
+  setEventsStatus(status, '');
+  list.replaceChildren(status, ...events.map(ev => eventRow(ev, today)));
 }
 
-function renderError(container) {
-  container.innerHTML = `<p class="events-empty">
-    Couldn't load events.
-    <a href="${RA_PROFILE}" target="_blank" rel="noopener">View on Resident Advisor →</a>
-  </p>`;
+function renderError(list, status) {
+  setEventsStatus(status, 'Couldn\'t load events.');
+  list.replaceChildren(status);
 }
 
 async function initEvents() {
-  const list = document.getElementById('events-list');
-  if (!list) return;
+  const list   = document.getElementById('events-list');
+  const status = document.getElementById('events-status');
+  if (!list || !status) return;
 
   try {
     const { upcoming, past } = await fetchEvents();
@@ -185,10 +237,10 @@ async function initEvents() {
     const future = all.filter(ev => !isPastEvent(ev, today)).sort((a, b) => new Date(a.date) - new Date(b.date));
     const done   = all.filter(ev =>  isPastEvent(ev, today)).sort((a, b) => new Date(b.date) - new Date(a.date));
 
-    renderEventList([...future, ...done], list);
+    renderEventList([...future, ...done], list, status);
   } catch (err) {
     console.warn('RA events fetch failed:', err.message);
-    renderError(list);
+    renderError(list, status);
   }
 }
 
