@@ -1,0 +1,42 @@
+name: Instagram feed
+
+# Refreshes assets/data/instagram.json with the latest posts once a day.
+# Needs the INSTAGRAM_TOKEN repository secret; without it the run is skipped.
+# See "Instagram feed" in the README.
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: instagram-feed
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch posts
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+        run: node .github/scripts/instagram-feed.mjs
+
+      - name: Commit changes
+        run: |
+          if git diff --quiet -- assets/data/instagram.json; then
+            echo "No changes to the Instagram feed."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/data/instagram.json
+          git commit -m 'Update Instagram feed'
+          git push
