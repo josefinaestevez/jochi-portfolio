@@ -1,3 +1,5 @@
+import { eventUrl, fmtDate, isPastEvent, orderEvents, todayInEventZone, validEvents } from './events.js';
+
 // Nav: scrolled state
 const nav = document.getElementById('nav');
 window.addEventListener('scroll', () => {
@@ -132,55 +134,13 @@ document.addEventListener('keydown', e => {
 });
 
 // ===== RA EVENTS =====
-// Events come from a static file that a scheduled GitHub Actions workflow
-// updates once a day from Resident Advisor (.github/workflows/events.yml).
-// Each event has id, date (YYYY-MM-DD), title, venue, city, country and an
-// optional ra.co url. Whether an event is upcoming or past is worked out here
-// from today's date, since the file can be up to a day old.
-const EVENT_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
+// The date, ordering and link rules live in events.js (see there).
 async function fetchEvents() {
   const res = await fetch('assets/data/events.json');
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const { events } = await res.json();
   if (!Array.isArray(events)) throw new Error('Unexpected events file');
-  return events.filter(ev =>
-    ev && typeof ev === 'object' && typeof ev.id === 'string' &&
-    typeof ev.date === 'string' && EVENT_DATE.test(ev.date));
-}
-
-// Dates are calendar days, so they are shown as is, not shifted to the visitor's time zone.
-function fmtDate(str) {
-  const [y, m, d] = str.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('en-GB', {
-    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
-  });
-}
-
-// RA dates are zone-less venue-local dates. An event counts as past only once its
-// calendar day has ended in every time zone (UTC-12), so it never flips early.
-const LATEST_UTC_OFFSET_MS = 12 * 60 * 60 * 1000;
-
-function todayInEventZone(now = new Date()) {
-  return new Date(now.getTime() - LATEST_UTC_OFFSET_MS).toISOString().slice(0, 10);
-}
-
-function isPastEvent(ev, today = todayInEventZone()) {
-  return ev.date < today;
-}
-
-const RA_ORIGIN  = 'https://ra.co';
-const RA_PROFILE = `${RA_ORIGIN}/dj/jochi`;
-
-// Only link to event pages on ra.co; anything else falls back to the profile.
-function eventUrl(value) {
-  if (typeof value !== 'string' || !value) return RA_PROFILE;
-  try {
-    const url = new URL(value);
-    return url.origin === RA_ORIGIN ? url.href : RA_PROFILE;
-  } catch {
-    return RA_PROFILE;
-  }
+  return validEvents(events);
 }
 
 function textOf(value) {
@@ -247,12 +207,7 @@ async function initEvents() {
 
   try {
     const events = await fetchEvents();
-
-    const today  = todayInEventZone();
-    const future = events.filter(ev => !isPastEvent(ev, today)).sort((a, b) => a.date.localeCompare(b.date));
-    const done   = events.filter(ev =>  isPastEvent(ev, today)).sort((a, b) => b.date.localeCompare(a.date));
-
-    renderEventList([...future, ...done], list, status);
+    renderEventList(orderEvents(events), list, status);
   } catch (err) {
     console.warn('Events failed to load:', err.message);
     renderError(list, status);

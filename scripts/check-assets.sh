@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Check that every assets/ path in index.html and main.js exists.
+# Check that every assets/ path in index.html and main.js exists, and that
+# every relative import in assets/js/ points to an existing file.
 # Covers data-full attributes and paths in JS, which lychee doesn't read.
 # Paths built at runtime (e.g. template literals) show up as missing on purpose.
 set -euo pipefail
@@ -19,4 +20,13 @@ while IFS= read -r f; do
     missing=1
   fi
 done <<< "$paths"
+
+# Relative ES module imports (`from './events.js'`), resolved from assets/js/.
+imports=$(grep -ohE "from '\./[^']+'" assets/js/*.js | sed -E "s#from '\./(.*)'#assets/js/\1#" | sort -u || true)
+while IFS= read -r f; do
+  if [ -n "$f" ] && [ ! -f "$f" ]; then
+    echo "::error::Missing module: $f"
+    missing=1
+  fi
+done <<< "$imports"
 exit "$missing"
