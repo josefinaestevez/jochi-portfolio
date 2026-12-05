@@ -404,7 +404,8 @@ function renderMixes() {
     const platform = el('span', 'mix-platform', `SoundCloud · ${m.num}`);
     platform.setAttribute('aria-hidden', 'true');
     const title = el('span', 'mix-title');
-    title.append(el('span', 'visually-hidden', 'Play '), m.title);
+    // The space sits outside the hidden span, where it can't be dropped from the name.
+    title.append(el('span', 'visually-hidden', 'Play'), ' ', m.title);
 
     const info = el('span', 'mix-info');
     info.append(platform, title);

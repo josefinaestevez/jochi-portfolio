@@ -623,7 +623,8 @@ a {
   margin-bottom: 40px;
 }
 
-/* 4 mixes: 4 columns on wide screens, 2 on tablets, 1 on phones, never one left alone. */
+/* Sized for the current 4 mixes: one row of 4 on wide screens, 2x2 on tablets, 1 column on
+   phones. Revisit the column counts if the number of mixes changes. */
 .mixes-list {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -646,9 +647,14 @@ a {
   position: relative;
 }
 
-/* The ring is drawn on the cover (see .mix-cover-overlay), like the gallery photos. */
+/* The ring is drawn on the cover, like the gallery photos (.gallery-item:focus-visible). */
 .mix-row:focus-visible {
   outline: none;
+}
+
+.mix-row:focus-visible .mix-cover-overlay {
+  outline: 2px solid var(--purple-pale);
+  outline-offset: -2px;
 }
 
 .mix-cover-wrap {
@@ -904,8 +910,7 @@ a {
 .lightbox-close:focus-visible,
 .lightbox-prev:focus-visible,
 .lightbox-next:focus-visible,
-.gallery-item:focus-visible,
-.mix-row:focus-visible .mix-cover-overlay {
+.gallery-item:focus-visible {
   outline: 2px solid var(--purple-pale);
   outline-offset: -2px;
 }
