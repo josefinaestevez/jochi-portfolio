@@ -1,0 +1,68 @@
+name: Deploy to GitHub Pages
+
+# Publishes the site to GitHub Pages. Only the site files are uploaded
+# (index.html and assets/), not the repo's tooling, docs or workflows.
+#
+# Runs on pushes to main, on demand, and when called by the data workflows
+# (events.yml, instagram.yml) after they commit new data: their commits are
+# pushed with GITHUB_TOKEN, which does not trigger a push event, so they call
+# this workflow directly. On pull requests it only builds the artifact.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Outside pull requests, publish the head of main. A data workflow
+          # calls this after pushing a commit that its own triggering SHA does
+          # not include. On pull requests, the default (the PR's merge commit).
+          ref: ${{ github.event_name != 'pull_request' && 'main' || '' }}
+
+      - name: Collect site files
+        run: |
+          mkdir _site
+          cp index.html _site/
+          cp -R assets _site/
+
+      - name: Configure Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site/
+
+  deploy:
+    # Only from main: never from pull requests or other branches.
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    # One deploy at a time. A deploy already running is not cancelled; a newer
+    # one waits and publishes the latest main.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -2,7 +2,7 @@ name: Instagram feed
 
 # Refreshes assets/data/instagram.json with the latest posts once a day.
 # Needs the INSTAGRAM_TOKEN repository secret; without it the run is skipped.
-# See "Instagram feed" in the README.
+# Redeploys the site when the file changed. See "Instagram feed" in the README.
 
 on:
   schedule:
@@ -11,16 +11,18 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: instagram-feed
-  cancel-in-progress: false
-
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
+    # Shared with events.yml so the two never push to main at the same time.
+    concurrency:
+      group: data-update
+      cancel-in-progress: false
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,17 +37,32 @@ jobs:
         run: node .github/scripts/instagram-feed.mjs
 
       - name: Commit changes
+        id: commit
         run: |
           if [ ! -f assets/data/instagram.json ]; then
             echo "assets/data/instagram.json does not exist. Nothing to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git add assets/data/instagram.json
           if git diff --cached --quiet; then
             echo "No changes to the Instagram feed."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Update Instagram feed'
           git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  # Commits pushed with GITHUB_TOKEN don't trigger other workflows, so the
+  # deploy is called here instead of relying on the push event.
+  deploy:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

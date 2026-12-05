@@ -24,7 +24,7 @@ jobs:
           node-version: 22
 
       # Serves the repo as static files and checks the scores in lighthouserc.json.
-      # The RA Netlify function isn't available here, so the events fallback is audited.
+      # Events and Instagram posts come from the committed files in assets/data/.
       - name: Run Lighthouse CI
         run: npx --yes @lhci/cli@0.16.1 autorun
 
