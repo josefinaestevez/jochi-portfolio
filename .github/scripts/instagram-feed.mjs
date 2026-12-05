@@ -9,7 +9,9 @@ import { pathToFileURL } from 'node:url';
 
 const API = 'https://graph.instagram.com';
 const API_VERSION = 'v27.0';
-const FIELDS = 'id,media_type,media_url,thumbnail_url,permalink,timestamp';
+// For albums, media_url is the first item's file, which may be a video, so
+// the children are requested too to find a still image.
+const FIELDS = 'id,media_type,media_url,thumbnail_url,permalink,children{media_type,media_url,thumbnail_url}';
 const MAX_POSTS = 9;
 const OUTPUT = 'assets/data/instagram.json';
 
@@ -33,6 +35,23 @@ function instagramPermalink(value) {
   return host === 'instagram.com' || host === 'www.instagram.com' ? href : null;
 }
 
+// Returns an https still image for a post or album item, or null.
+function stillImage(item) {
+  if (!item || typeof item !== 'object') return null;
+  if (item.media_type === 'VIDEO') return httpsUrl(item.thumbnail_url);
+  if (item.media_type === 'IMAGE') return httpsUrl(item.media_url);
+  return null;
+}
+
+function albumImage(item) {
+  const children = Array.isArray(item.children?.data) ? item.children.data : [];
+  for (const child of children) {
+    const image = stillImage(child);
+    if (image) return image;
+  }
+  return null;
+}
+
 // Keeps only the fields the grid needs, and only https URLs.
 export function sanitizePosts(data) {
   if (!Array.isArray(data)) throw new Error('Unexpected response: "data" is not an array');
@@ -43,9 +62,7 @@ export function sanitizePosts(data) {
     if (typeof item.id !== 'string' || !/^\d+$/.test(item.id)) continue;
 
     const isVideo = item.media_type === 'VIDEO';
-    if (!isVideo && item.media_type !== 'IMAGE' && item.media_type !== 'CAROUSEL_ALBUM') continue;
-
-    const image = httpsUrl(isVideo ? item.thumbnail_url : item.media_url);
+    const image = item.media_type === 'CAROUSEL_ALBUM' ? albumImage(item) : stillImage(item);
     const permalink = instagramPermalink(item.permalink);
     if (!image || !permalink) continue;
 
@@ -87,8 +104,13 @@ function summary(line) {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${line}\n`);
 }
 
+// Escapes text for a workflow command so it can't end the line or start another command.
+function escapeCommand(text) {
+  return text.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+}
+
 function annotate(level, message) {
-  console.log(`::${level}::${message}`);
+  console.log(`::${level}::${escapeCommand(message)}`);
   summary(`- **${level}**: ${message}`);
 }
 
@@ -103,7 +125,13 @@ async function refreshToken(token) {
   try {
     body = await getJson('/refresh_access_token', { grant_type: 'ig_refresh_token', access_token: token });
   } catch (err) {
-    annotate('warning', `Could not refresh the token (${err.message}). It still works until it expires.`);
+    // An invalid or expired token is reported by the media request below.
+    if (err.code !== TOKEN_ERROR_CODE) {
+      annotate(
+        'warning',
+        `Could not refresh the token (${err.message}). Instagram only refreshes tokens that are at least 24 hours old.`,
+      );
+    }
     return token;
   }
 
@@ -160,12 +188,16 @@ async function main() {
   }
 
   const posts = sanitizePosts(body.data);
+  if (!posts.length && body.data.length) {
+    annotate('warning', `None of the ${body.data.length} posts returned had usable URLs. Keeping the current ${OUTPUT}.`);
+    return;
+  }
   writeFileSync(OUTPUT, `${JSON.stringify({ posts }, null, 2)}\n`);
   summary(`- Wrote ${posts.length} post(s) to \`${OUTPUT}\`.`);
   console.log(`Wrote ${posts.length} post(s) to ${OUTPUT}`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch(err => {
     annotate('error', `Unexpected failure: ${err.message}`);
     process.exitCode = 1;

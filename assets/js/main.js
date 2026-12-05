@@ -317,10 +317,10 @@ function createInstagramItem(post) {
   link.setAttribute('aria-label', post.video ? 'Video on Instagram' : 'Post on Instagram');
 
   const img = document.createElement('img');
-  img.src = src;
-  img.alt = '';
   img.loading = 'lazy';
   img.decoding = 'async';
+  img.alt = '';
+  img.src = src;
   // Instagram image URLs expire; drop posts whose image no longer loads.
   img.addEventListener('error', () => {
     const grid = link.parentElement;
