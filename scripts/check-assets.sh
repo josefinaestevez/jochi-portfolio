@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check that every assets/ path in index.html and assets/js/*.js exists, and
+# Check that every assets/ path in index.html, 404.html and assets/js/*.js exists, and
 # that every relative import in assets/js/*.js points to an existing file.
 # Covers data-full attributes and paths in JS, which lychee doesn't read.
 # Paths built at runtime (e.g. template literals) show up as missing on purpose.
@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # Query strings and fragments are dropped; percent-encoded names are not decoded.
-paths=$(grep -ohE "assets/[^\"'\`)?#[:space:]]+" index.html assets/js/*.js | sort -u)
+paths=$(grep -ohE "assets/[^\"'\`)?#[:space:]]+" index.html 404.html assets/js/*.js | sort -u)
 if [ -z "$paths" ]; then
   echo "::error::No assets/ paths found"
   exit 1

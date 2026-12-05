@@ -69,10 +69,22 @@ function photoLabel(index) {
   return `Photo ${index + 1} of ${photos.length}`;
 }
 
+// While a full-size photo loads, the previous one stays on screen: the
+// is-loading class dims it and shows a spinner (see the CSS).
+function setLoading(loading) {
+  lightbox.classList.toggle('is-loading', loading);
+  lightbox.setAttribute('aria-busy', String(loading));
+}
+
+lightboxImg?.addEventListener('load', () => setLoading(false));
+lightboxImg?.addEventListener('error', () => setLoading(false));
+
 function show(index) {
   current = (index + photos.length) % photos.length;
   lightboxImg.src = photos[current].src;
   lightboxImg.alt = photos[current].alt;
+  // Already decoded (cached or preloaded): no load state.
+  setLoading(!lightboxImg.complete);
   if (counter) counter.textContent = photoLabel(current);
   for (const offset of [-1, 1]) {
     new Image().src = photos[(current + offset + photos.length) % photos.length].src;
@@ -129,7 +141,55 @@ galleryItems.forEach((item, i) => {
 closeBtn?.addEventListener('click', closeLightbox);
 prevBtn?.addEventListener('click', () => show(current - 1));
 nextBtn?.addEventListener('click', () => show(current + 1));
-lightbox?.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+lightbox?.addEventListener('click', e => {
+  if (e.target === lightbox && !justSwiped()) closeLightbox();
+});
+
+// Swipe left or right on touch screens to change photo. The listeners are
+// passive and never cancel anything, so pinch-zoom and scrolling work as
+// usual. Gestures with more than one finger, mostly vertical ones and those
+// made while the page is pinch-zoomed in (where one finger pans) are ignored.
+const SWIPE_MIN_X = 50;   // px
+const SWIPE_MAX_MS = 800;
+let swipe = null;
+let swipedAt = 0;
+
+function justSwiped() {
+  return Date.now() - swipedAt < 400;
+}
+
+function isZoomedIn() {
+  return (window.visualViewport?.scale ?? 1) > 1.01;
+}
+
+lightbox?.addEventListener('touchstart', e => {
+  if (e.touches.length !== 1 || isZoomedIn()) {
+    swipe = null;
+    return;
+  }
+  const t = e.touches[0];
+  swipe = { x: t.clientX, y: t.clientY, time: Date.now() };
+}, { passive: true });
+
+lightbox?.addEventListener('touchmove', e => {
+  if (e.touches.length > 1) swipe = null;
+}, { passive: true });
+
+lightbox?.addEventListener('touchcancel', () => { swipe = null; }, { passive: true });
+
+lightbox?.addEventListener('touchend', e => {
+  const start = swipe;
+  swipe = null;
+  if (!start || e.touches.length || isZoomedIn()) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - start.x;
+  const dy = t.clientY - start.y;
+  if (Math.abs(dx) < SWIPE_MIN_X || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  if (Date.now() - start.time > SWIPE_MAX_MS) return;
+  swipedAt = Date.now();
+  // Like a carousel: swiping left brings the next photo.
+  show(current + (dx < 0 ? 1 : -1));
+}, { passive: true });
 
 // Keep Tab inside the dialog while it is open.
 function trapFocus(e) {

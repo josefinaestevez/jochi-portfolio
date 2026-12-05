@@ -24,7 +24,7 @@ jobs:
         run: node --test 'tests/*.test.mjs'
 
       - name: Validate HTML
-        run: npx --yes html-validate@11.25.0 index.html
+        run: npx --yes html-validate@11.25.0 index.html 404.html
 
       # Offline: only local files, #anchors and CSS url() paths are checked.
       # External links are skipped.
