@@ -2,7 +2,7 @@ name: Instagram feed
 
 # Refreshes assets/data/instagram.json with the latest posts once a day.
 # Needs the INSTAGRAM_TOKEN repository secret; without it the run is skipped.
-# See "Instagram feed" in the README.
+# Redeploys the site when the file changed. See "Instagram feed" in the README.
 
 on:
   schedule:
@@ -11,22 +11,28 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: instagram-feed
-  cancel-in-progress: false
-
 jobs:
   update:
+    # Only from main: the deploy it triggers only runs for main, so a run
+    # started from another branch would commit data that never gets published.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
+    # One run of this workflow at a time. events.yml and instagram.yml use
+    # separate groups (a shared one would let one cancel the other's pending
+    # run); a push that loses a race with the other is retried below.
+    concurrency:
+      group: instagram-feed
+      cancel-in-progress: false
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The head of main, not the triggering commit, so a queued run
-          # commits on top of the previous run's commit, and a manual run
-          # started from another branch or tag still updates main.
+          # commits on top of the previous run's commit.
           ref: main
 
       - name: Fetch posts
@@ -35,17 +41,58 @@ jobs:
         run: node .github/scripts/instagram-feed.mjs
 
       - name: Commit changes
+        id: commit
         run: |
+          set -euo pipefail
+          file=assets/data/instagram.json
           if [ ! -f assets/data/instagram.json ]; then
             echo "assets/data/instagram.json does not exist. Nothing to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git add assets/data/instagram.json
+          git add "$file"
           if git diff --cached --quiet; then
             echo "No changes to the Instagram feed."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Update Instagram feed'
-          git push
+          cp "$file" "$RUNNER_TEMP/data.json"
+          # If main moved since checkout (a merged PR, or the other data
+          # workflow), the push is rejected. Then the new file is committed
+          # again on top of the new head of main and pushed: never a rebase
+          # or a force push.
+          for attempt in 1 2 3; do
+            git commit -q -m 'Update Instagram feed'
+            if git push origin HEAD:main; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::warning::Push rejected (attempt $attempt). Retrying on the new head of main."
+            sleep $((attempt * 5))
+            git fetch origin main
+            git reset -q --hard FETCH_HEAD
+            cp "$RUNNER_TEMP/data.json" "$file"
+            git add "$file"
+            if git diff --cached --quiet; then
+              echo "main already has this data."
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "::error::Could not push to main after 3 attempts."
+          exit 1
+
+  # Commits pushed with GITHUB_TOKEN don't trigger other workflows, so the
+  # deploy is called here instead of relying on the push event. If it fails,
+  # later runs won't retry it (the data is already committed): run
+  # "Deploy to GitHub Pages" by hand.
+  deploy:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
