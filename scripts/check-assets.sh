@@ -23,8 +23,11 @@ done <<< "$paths"
 
 # Relative ES module imports (static `import ... from './x.js'`, side-effect
 # `import './x.js'` and dynamic `import('./x.js')`), resolved from assets/js/.
-imports=$(grep -ohE "(from|import)[[:space:]]*\(?[[:space:]]*[\"'][.]{1,2}/[^\"']+[\"']" assets/js/*.js \
-  | sed -E "s#.*[\"'](\.{1,2}/[^\"']+)[\"']#assets/js/\1#" | sort -u || true)
+# Comment lines are skipped; query strings and fragments are dropped.
+imports=$(grep -hE "(from|import)[[:space:]]*\(?[[:space:]]*[\"'][.]{1,2}/" assets/js/*.js \
+  | grep -vE '^[[:space:]]*(//|/?\*)' \
+  | grep -oE "(from|import)[[:space:]]*\(?[[:space:]]*[\"'][.]{1,2}/[^\"'?#]+" \
+  | sed -E "s#.*[\"']#assets/js/#" | sort -u || true)
 while IFS= read -r f; do
   if [ -n "$f" ] && [ ! -f "$f" ]; then
     echo "::error::Missing module: $f"
