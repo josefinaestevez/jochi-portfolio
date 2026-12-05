@@ -157,8 +157,9 @@ function escapeCommand(value) {
 }
 
 // Escapes text for the Markdown step summary, so RA's error messages can't add markup or links.
+// Line breaks become spaces, so the message stays on its list item's line.
 function escapeMarkdown(value) {
-  return value.replace(/[&<>[\]()`*_\\|#!]/g, ch => `&#${ch.charCodeAt(0)};`);
+  return value.replace(/\s+/g, ' ').replace(/[&<>[\]()`*_\\|#!]/g, ch => `&#${ch.charCodeAt(0)};`);
 }
 
 function annotate(level, message) {
@@ -166,16 +167,17 @@ function annotate(level, message) {
   summary(`- **${level}**: ${escapeMarkdown(message)}`);
 }
 
-function currentEventCount() {
+function currentEventCount(output) {
   try {
-    const { events } = JSON.parse(readFileSync(OUTPUT, 'utf8'));
+    const { events } = JSON.parse(readFileSync(output, 'utf8'));
     return Array.isArray(events) ? events.length : 0;
   } catch {
     return 0;
   }
 }
 
-async function main() {
+// Returns the exit code. `output` is only overridden by the tests.
+export async function main({ output = OUTPUT } = {}) {
   let events;
   let rawCount;
   let errors = '';
@@ -186,8 +188,7 @@ async function main() {
   } catch (err) {
     const detail = errors ? `${err.message} (${errors})` : err.message;
     annotate('error', `Could not fetch events from Resident Advisor: ${detail}. Keeping the current ${OUTPUT_NAME}.`);
-    process.exitCode = 1;
-    return;
+    return 1;
   }
 
   // RA sent events but none passed the checks: its data format probably
@@ -197,39 +198,41 @@ async function main() {
       'error',
       `None of the ${rawCount} events from Resident Advisor had the expected fields (the API may have changed). Keeping the current ${OUTPUT_NAME}.`,
     );
-    process.exitCode = 1;
-    return;
+    return 1;
   }
   if (!events.length) {
     const detail = errors ? ` ${errors}.` : '';
     annotate('warning', `Resident Advisor returned no events.${detail} Keeping the current ${OUTPUT_NAME}.`);
-    return;
+    return 0;
   }
   if (errors) {
     // Partial data is used only if it has at least as many events as the
     // current file, so a broken response can't shrink the list. When it is
     // rejected the run fails, so a persistent error doesn't go unnoticed.
-    const current = currentEventCount();
+    const current = currentEventCount(output);
     if (events.length < current) {
       annotate(
         'error',
         `${errors}. Only ${events.length} usable event(s) came back (the file has ${current}). Keeping the current ${OUTPUT_NAME}.`,
       );
-      process.exitCode = 1;
-      return;
+      return 1;
     }
     annotate('warning', `${errors}. Wrote the ${events.length} usable event(s) that came back.`);
   }
 
-  mkdirSync(dirname(OUTPUT), { recursive: true });
-  writeFileSync(OUTPUT, `${JSON.stringify({ events }, null, 2)}\n`);
+  mkdirSync(dirname(output), { recursive: true });
+  writeFileSync(output, `${JSON.stringify({ events }, null, 2)}\n`);
   summary(`- Wrote ${events.length} event(s) to \`${OUTPUT_NAME}\`.`);
   console.log(`Wrote ${events.length} event(s) to ${OUTPUT_NAME}`);
+  return 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch(err => {
-    annotate('error', `Unexpected failure: ${err.message}`);
-    process.exitCode = 1;
-  });
+  main().then(
+    code => { process.exitCode = code; },
+    err => {
+      annotate('error', `Unexpected failure: ${err.message}`);
+      process.exitCode = 1;
+    },
+  );
 }
