@@ -38,7 +38,7 @@
     <a href="#hero" class="nav-logo">
       <img src="assets/images/logo.webp" alt="JOCHI" class="nav-logo-img" width="1200" height="365" />
     </a>
-    <button type="button" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+    <button type="button" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
       <span></span>
       <span></span>
     </button>
@@ -50,6 +50,8 @@
       <li><a href="#contact">Contact</a></li>
     </ul>
   </nav>
+
+  <main>
 
   <!-- Hero -->
   <section id="hero">
@@ -145,15 +147,6 @@
     </div>
   </section>
 
-  <!-- Lightbox -->
-  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
-    <button type="button" class="lightbox-close" aria-label="Close photo viewer">&times;</button>
-    <button type="button" class="lightbox-prev" aria-label="Previous photo">&#8592;</button>
-    <button type="button" class="lightbox-next" aria-label="Next photo">&#8594;</button>
-    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" id="lightbox-img" />
-    <p id="lightbox-counter" class="visually-hidden" aria-live="polite"></p>
-  </div>
-
   <!-- Contact -->
   <section id="contact">
     <div class="container">
@@ -175,6 +168,8 @@
     </div>
   </section>
 
+  </main>
+
   <footer>
     <div class="container footer-inner">
       <img src="assets/images/logo.webp" alt="JOCHI" class="footer-logo-img" width="1200" height="365" loading="lazy" />
@@ -182,6 +177,15 @@
       <span class="footer-copy">&copy; <span id="footer-year">2026</span></span>
     </div>
   </footer>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+    <button type="button" class="lightbox-close" aria-label="Close photo viewer">&times;</button>
+    <button type="button" class="lightbox-prev" aria-label="Previous photo">&#8592;</button>
+    <button type="button" class="lightbox-next" aria-label="Next photo">&#8594;</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" id="lightbox-img" />
+    <p id="lightbox-counter" class="visually-hidden" aria-live="polite"></p>
+  </div>
 
   <!-- Floating mix player -->
   <section id="mix-player" class="mix-player" aria-label="Now playing">
