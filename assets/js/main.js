@@ -16,7 +16,8 @@ function setMenuOpen(open) {
   navLinks?.classList.toggle('open', open);
   nav.classList.toggle('menu-open', open);
   toggle?.setAttribute('aria-expanded', String(open));
-  document.body.style.overflow = open ? 'hidden' : '';
+  // The lightbox locks scrolling too; leave it locked while that is open.
+  document.body.style.overflow = open || isLightboxOpen() ? 'hidden' : '';
 }
 
 toggle?.addEventListener('click', () => setMenuOpen(!isMenuOpen()));
@@ -41,9 +42,12 @@ document.addEventListener('keydown', e => {
 // window (or rotating a phone) past that while it is open hides it but would
 // leave the page scroll-locked.
 const mobileNav = window.matchMedia('(max-width: 600px)');
-mobileNav.addEventListener('change', () => {
+const onNavBreakpoint = () => {
   if (!mobileNav.matches && isMenuOpen()) setMenuOpen(false);
-});
+};
+// Safari before 14 only has the older addListener.
+if (mobileNav.addEventListener) mobileNav.addEventListener('change', onNavBreakpoint);
+else mobileNav.addListener(onNavBreakpoint);
 
 // Gallery lightbox
 const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
@@ -106,7 +110,7 @@ function openLightbox(index) {
 function closeLightbox() {
   lightbox.hidden = true;
   setBackgroundInert(false);
-  document.body.style.overflow = '';
+  document.body.style.overflow = isMenuOpen() ? 'hidden' : '';
   opener?.focus();
   opener = null;
 }
@@ -223,7 +227,10 @@ function renderError(list, status) {
 async function initEvents() {
   const list   = document.getElementById('events-list');
   const status = document.getElementById('events-status');
-  if (!list || !status) return;
+  if (!list || !status) {
+    stopWatchingHash();
+    return;
+  }
 
   try {
     const [helpers, data] = await Promise.all([import('./events.js'), fetchEvents()]);
@@ -243,15 +250,23 @@ async function initEvents() {
 // The rows then push everything below the list (Gallery, Contact) further
 // down, out of view. Once the list is in, go back to the target, unless the
 // visitor has since scrolled, pressed a key, tapped, clicked or moved focus.
-// Following the hash a nav link set (hashchange) resumes it. Reloads and
-// back/forward start without it: there the browser restores the visitor's own
-// position, which may not be the #fragment.
-let followHash = !['reload', 'back_forward'].includes(performance.getEntriesByType?.('navigation')[0]?.type);
+// Following an in-page link resumes it. Reloads and history moves don't:
+// there the browser restores the visitor's own position, which may not be the
+// #fragment.
+const navEntry = performance.getEntriesByType?.('navigation')[0];
+// Safari before 15 has no navigation entry: fall back to the older API (1 reload, 2 back/forward).
+const restoresScroll = navEntry
+  ? ['reload', 'back_forward'].includes(navEntry.type)
+  : [1, 2].includes(performance.navigation?.type);
+let followHash = !restoresScroll;
 const stopFollowingHash = () => { followHash = false; };
-const followNewHash = () => { followHash = true; };
+const followNewHash = e => {
+  if (e.target.closest?.('a[href^="#"]')) followHash = true;
+};
 const userMoves = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'focusin'];
 userMoves.forEach(type => window.addEventListener(type, stopFollowingHash, { capture: true, passive: true }));
-window.addEventListener('hashchange', followNewHash);
+// A link's click comes after its pointerdown, focusin or keydown, so it wins.
+window.addEventListener('click', followNewHash, { capture: true });
 
 function hashTarget() {
   try {
@@ -273,7 +288,7 @@ function jumpTo(target) {
 function stopWatchingHash() {
   followHash = false;
   userMoves.forEach(type => window.removeEventListener(type, stopFollowingHash, { capture: true }));
-  window.removeEventListener('hashchange', followNewHash);
+  window.removeEventListener('click', followNewHash, { capture: true });
 }
 
 function returnToHashTarget() {
