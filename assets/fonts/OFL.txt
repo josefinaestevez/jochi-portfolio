@@ -6,7 +6,8 @@ Instrument Serif (InstrumentSerif-*.woff2):
 Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
 
 Manrope (Manrope-VariableFont_wght.woff2):
-Copyright 2019 The Manrope Project Authors (https://github.com/sharanda/manrope)
+Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+(The font file's own metadata reads: Copyright 2019 The Manrope Project Authors (https://github.com/sharanda/manrope))
 
 Space Mono (SpaceMono-*.woff2):
 Copyright 2016 The Space Mono Project Authors (https://github.com/googlefonts/spacemono)

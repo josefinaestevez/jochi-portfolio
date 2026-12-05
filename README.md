@@ -217,7 +217,7 @@ lighthouserc.json               Lighthouse CI settings and minimum scores
 Photos by [@i_ulius](https://www.instagram.com/i_ulius/).
 
 Fonts: [Instrument Serif](https://github.com/Instrument/instrument-serif),
-[Manrope](https://github.com/sharanda/manrope) and
+[Manrope](https://github.com/googlefonts/manrope) and
 [Space Mono](https://github.com/googlefonts/spacemono), under the
 [SIL Open Font License 1.1](assets/fonts/OFL.txt).
 
