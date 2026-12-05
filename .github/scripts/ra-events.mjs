@@ -6,8 +6,8 @@
 // uses, which is undocumented and unofficial: it can change or break without
 // notice. When the request fails or the response is empty or unexpected, the
 // existing file is left as it is, so the site keeps the last good list.
-// Partial data (GraphQL errors alongside both lists) is written, with a
-// warning, only if it doesn't have fewer events than the current file.
+// Partial data (GraphQL errors alongside at least one list) is written, with
+// a warning, only if it doesn't have fewer events than the current file.
 
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -58,7 +58,8 @@ function eventDate(value) {
 function text(value) {
   if (typeof value !== 'string') return '';
   // Collapse whitespace (including line breaks) and cap the length.
-  return value.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
+  // Cut by code points, not UTF-16 units, so an emoji is never split.
+  return Array.from(value.replace(/\s+/g, ' ').trim()).slice(0, MAX_TEXT).join('');
 }
 
 // Event pages on ra.co only, always https. Anything else is dropped and the
@@ -96,18 +97,26 @@ function sanitizeEvent(ev) {
 // Keeps only the fields the site needs, drops duplicates (an event can be in
 // both lists) and sorts newest first so the file only changes when the data does.
 // The upcoming/past split is done in the browser from the current date.
-export function sanitizeEvents(artist) {
+//
+// Both lists are required unless `partial` is set (RA returned GraphQL
+// errors): then one list may be missing, since an error on one event can null
+// its whole list. Returns the events and how many raw entries RA sent.
+export function sanitizeEvents(artist, { partial = false } = {}) {
   if (!artist || typeof artist !== 'object') throw new Error('RA response did not include artist data');
-  if (!Array.isArray(artist.upcoming) || !Array.isArray(artist.past)) {
-    throw new Error('RA response did not include both event lists');
+  const upcoming = Array.isArray(artist.upcoming) ? artist.upcoming : null;
+  const past = Array.isArray(artist.past) ? artist.past : null;
+  if (partial ? !upcoming && !past : !upcoming || !past) {
+    throw new Error(`RA response did not include ${partial ? 'any event list' : 'both event lists'}`);
   }
 
+  const raw = [...(upcoming ?? []), ...(past ?? [])];
   const byId = new Map();
-  for (const raw of [...artist.upcoming, ...artist.past]) {
-    const event = sanitizeEvent(raw);
+  for (const item of raw) {
+    const event = sanitizeEvent(item);
     if (event && !byId.has(event.id)) byId.set(event.id, event);
   }
-  return [...byId.values()].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  const events = [...byId.values()].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  return { events, rawCount: raw.length };
 }
 
 async function fetchArtist() {
@@ -147,9 +156,14 @@ function escapeCommand(value) {
   return value.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 }
 
+// Escapes text for the Markdown step summary, so RA's error messages can't add markup or links.
+function escapeMarkdown(value) {
+  return value.replace(/[&<>[\]()`*_\\|#!]/g, ch => `&#${ch.charCodeAt(0)};`);
+}
+
 function annotate(level, message) {
   console.log(`::${level}::${escapeCommand(message)}`);
-  summary(`- **${level}**: ${message}`);
+  summary(`- **${level}**: ${escapeMarkdown(message)}`);
 }
 
 function currentEventCount() {
@@ -163,11 +177,12 @@ function currentEventCount() {
 
 async function main() {
   let events;
+  let rawCount;
   let errors = '';
   try {
     const result = await fetchArtist();
     errors = result.errors;
-    events = sanitizeEvents(result.artist);
+    ({ events, rawCount } = sanitizeEvents(result.artist, { partial: Boolean(errors) }));
   } catch (err) {
     const detail = errors ? `${err.message} (${errors})` : err.message;
     annotate('error', `Could not fetch events from Resident Advisor: ${detail}. Keeping the current ${OUTPUT_NAME}.`);
@@ -175,21 +190,32 @@ async function main() {
     return;
   }
 
+  // RA sent events but none passed the checks: its data format probably
+  // changed. Fail so it gets noticed instead of quietly going stale.
+  if (!events.length && rawCount) {
+    annotate(
+      'error',
+      `None of the ${rawCount} events from Resident Advisor had the expected fields (the API may have changed). Keeping the current ${OUTPUT_NAME}.`,
+    );
+    process.exitCode = 1;
+    return;
+  }
   if (!events.length) {
     const detail = errors ? ` ${errors}.` : '';
-    annotate('warning', `Resident Advisor returned no usable events.${detail} Keeping the current ${OUTPUT_NAME}.`);
+    annotate('warning', `Resident Advisor returned no events.${detail} Keeping the current ${OUTPUT_NAME}.`);
     return;
   }
   if (errors) {
     // Partial data is used only if it has at least as many events as the
-    // current file, so a broken response can't shrink the list. Otherwise a
-    // persistent error on one event would block every later update.
+    // current file, so a broken response can't shrink the list. When it is
+    // rejected the run fails, so a persistent error doesn't go unnoticed.
     const current = currentEventCount();
     if (events.length < current) {
       annotate(
-        'warning',
+        'error',
         `${errors}. Only ${events.length} usable event(s) came back (the file has ${current}). Keeping the current ${OUTPUT_NAME}.`,
       );
+      process.exitCode = 1;
       return;
     }
     annotate('warning', `${errors}. Wrote the ${events.length} usable event(s) that came back.`);

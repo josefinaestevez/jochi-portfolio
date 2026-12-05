@@ -29,11 +29,12 @@ or under a subpath like `/jochi-portfolio/`.
 | `assets/data/instagram.json` | `.github/workflows/instagram.yml` | daily at 06:17      |
 
 Both workflows can also be run by hand (see [Manual updates](#manual-updates)).
-They share a concurrency group (`data-update`), so they never push to `main`
-at the same time, and both push straight to `main` with the default
-`GITHUB_TOKEN`, without rebasing or forcing. If a PR is merged into `main`
-while a data run is between checkout and push, that run's push is rejected
-and it fails; the next run catches up. If branch protection is ever turned
+Each runs one at a time (its own concurrency group), and both push straight
+to `main` with the default `GITHUB_TOKEN`, without rebasing or forcing. If
+`main` moved between checkout and push (a merged PR, or the other data
+workflow pushing first), the push is rejected; the workflow then commits the
+new file again on top of the new head of `main` and retries, up to three
+times. If branch protection is ever turned
 on for `main`, allow GitHub Actions to push or the data stops updating.
 
 ## Events
@@ -47,13 +48,17 @@ only), drops duplicates, sorts by date, and writes
 `{ "events": [...] }`. The file is committed only when it changed.
 
 This endpoint is **undocumented and unofficial**: it can change or break
-without notice. When the request fails, returns GraphQL errors or an
-unexpected shape, the run **fails** (GitHub emails a failure notice) and the
-file is left as it is. When RA returns no events at all, the run warns and
-also keeps the file, so a bad response never wipes the list. When RA returns
-both lists along with GraphQL errors (partial data, e.g. one event it can't
-resolve), the run warns and writes the usable events only if there are at
-least as many as in the current file; otherwise it keeps the file.
+without notice. The file is never overwritten with worse data:
+
+- The request fails, or the response is missing the event lists: the run
+  **fails** (GitHub emails a failure notice) and the file is kept.
+- RA sends events but none has the expected fields (its format probably
+  changed): the run fails and the file is kept.
+- RA returns no events at all: the run warns and the file is kept.
+- RA returns GraphQL errors alongside at least one list (partial data, e.g.
+  one event it can't resolve): if there are at least as many usable events
+  as in the current file, they are written and the run warns; otherwise the
+  run fails and the file is kept.
 
 The browser decides which events are upcoming and which are past from the
 current date, so the split stays right even though the file can be up to a
@@ -130,6 +135,10 @@ It runs:
   fires for them; instead each data workflow calls `deploy.yml` as a
   reusable workflow after it commits;
 - by hand from **Actions > Deploy to GitHub Pages > Run workflow**.
+
+Before the first deploy, **Settings > Pages > Build and deployment > Source**
+must be set to **GitHub Actions** (a one-time step; until then deploys fail
+in `configure-pages`).
 
 It always publishes the head of `main`, and only deploys from `main`. On pull
 requests it only builds the artifact, as a check. Deploys run one at a time

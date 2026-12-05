@@ -20,9 +20,11 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
-    # Shared with events.yml so the two never push to main at the same time.
+    # One run of this workflow at a time. events.yml and instagram.yml use
+    # separate groups (a shared one would let one cancel the other's pending
+    # run); a push that loses a race with the other is retried below.
     concurrency:
-      group: data-update
+      group: instagram-feed
       cancel-in-progress: false
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
@@ -41,12 +43,14 @@ jobs:
       - name: Commit changes
         id: commit
         run: |
+          set -euo pipefail
+          file=assets/data/instagram.json
           if [ ! -f assets/data/instagram.json ]; then
             echo "assets/data/instagram.json does not exist. Nothing to commit."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git add assets/data/instagram.json
+          git add "$file"
           if git diff --cached --quiet; then
             echo "No changes to the Instagram feed."
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -54,9 +58,31 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Update Instagram feed'
-          git push
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+          cp "$file" "$RUNNER_TEMP/data.json"
+          # If main moved since checkout (a merged PR, or the other data
+          # workflow), the push is rejected. Then the new file is committed
+          # again on top of the new head of main and pushed: never a rebase
+          # or a force push.
+          for attempt in 1 2 3; do
+            git commit -q -m 'Update Instagram feed'
+            if git push origin HEAD:main; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::warning::Push rejected (attempt $attempt). Retrying on the new head of main."
+            sleep $((attempt * 5))
+            git fetch origin main
+            git reset -q --hard FETCH_HEAD
+            cp "$RUNNER_TEMP/data.json" "$file"
+            git add "$file"
+            if git diff --cached --quiet; then
+              echo "main already has this data."
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "::error::Could not push to main after 3 attempts."
+          exit 1
 
   # Commits pushed with GITHUB_TOKEN don't trigger other workflows, so the
   # deploy is called here instead of relying on the push event. If it fails,
