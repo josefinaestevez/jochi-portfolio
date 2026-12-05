@@ -4,7 +4,8 @@
 // The token comes from the INSTAGRAM_TOKEN environment variable (a repository
 // secret). It is never written to the output file or printed.
 
-import { appendFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const API = 'https://graph.instagram.com';
@@ -13,6 +14,8 @@ const API_VERSION = 'v27.0';
 // the children are requested too to find a still image.
 const FIELDS = 'id,media_type,media_url,thumbnail_url,permalink,children{media_type,media_url,thumbnail_url}';
 const MAX_POSTS = 9;
+// Ask for extra posts in case some have no usable image.
+const FETCH_LIMIT = MAX_POSTS * 2;
 const OUTPUT = 'assets/data/instagram.json';
 
 // OAuthException code 190 means the token is invalid or expired.
@@ -129,7 +132,7 @@ async function refreshToken(token) {
     if (err.code !== TOKEN_ERROR_CODE) {
       annotate(
         'warning',
-        `Could not refresh the token (${err.message}). Instagram only refreshes tokens that are at least 24 hours old.`,
+        `Could not refresh the token (${err.message}). This is expected if the token is less than 24 hours old.`,
       );
     }
     return token;
@@ -171,7 +174,7 @@ async function main() {
   try {
     body = await getJson(`/${API_VERSION}/me/media`, {
       fields: FIELDS,
-      limit: String(MAX_POSTS),
+      limit: String(FETCH_LIMIT),
       access_token: activeToken,
     });
   } catch (err) {
@@ -192,6 +195,7 @@ async function main() {
     annotate('warning', `None of the ${body.data.length} posts returned had usable URLs. Keeping the current ${OUTPUT}.`);
     return;
   }
+  mkdirSync(dirname(OUTPUT), { recursive: true });
   writeFileSync(OUTPUT, `${JSON.stringify({ posts }, null, 2)}\n`);
   summary(`- Wrote ${posts.length} post(s) to \`${OUTPUT}\`.`);
   console.log(`Wrote ${posts.length} post(s) to ${OUTPUT}`);

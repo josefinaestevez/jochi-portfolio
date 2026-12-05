@@ -41,6 +41,9 @@ with the token stored in the `INSTAGRAM_TOKEN` repository secret, keeps only
 the fields the grid needs (post id, image URL, permalink, whether it is a
 video) and only `https:` URLs, and commits the file when it changed.
 Instagram image URLs expire after a while, so expect a commit most days.
+The workflow pushes straight to `main` with the default `GITHUB_TOKEN`; if
+branch protection is ever turned on for `main`, allow GitHub Actions to push
+or the feed stops updating.
 
 If the secret is not set, the workflow skips the update and leaves the file
 as it is. If the file has no posts (as committed), the page shows only the
