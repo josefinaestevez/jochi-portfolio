@@ -67,8 +67,8 @@ points to the RA profile link right below the list.
 
 `.github/workflows/deploy.yml` publishes the site to GitHub Pages with the
 official actions (`configure-pages`, `upload-pages-artifact`,
-`deploy-pages`). It copies only the site files (`index.html` and `assets/`)
-into the artifact, so the workflows, docs, scripts and config in the repo are
+`deploy-pages`). It copies only the site files (`index.html`, `404.html` and
+`assets/`) into the artifact, so the workflows, docs, scripts and config in the repo are
 not published.
 
 It runs:
@@ -101,7 +101,9 @@ workflow uploads the files.
 
 The Open Graph image (`og:image` in `index.html`) has to be an absolute URL;
 change it if the site moves to a custom domain. Everything else uses
-relative paths.
+relative paths, except that `404.html` sets `<base href="/jochi-portfolio/">`:
+Pages serves it for any unknown path at any depth (`/jochi-portfolio/a/b/c`),
+where relative paths would break. Change the base too if the site moves.
 
 ## Manual updates
 
@@ -125,7 +127,10 @@ Any static file server works, for example:
 python3 -m http.server
 ```
 
-then open http://localhost:8000. Opening `index.html` straight from disk
+then open http://localhost:8000. To see `404.html` styled, serve the
+parent directory instead and open
+http://localhost:8000/jochi-portfolio/404.html (its base is
+`/jochi-portfolio/`). Opening `index.html` straight from disk
 (`file://`) doesn't work: `main.js` is an ES module and the events are fetched.
 The events come from
 the committed JSON file. To refresh `assets/data/events.json` locally, run
@@ -134,14 +139,14 @@ the committed JSON file. To refresh `assets/data/events.json` locally, run
 ## Checks
 
 CI (`.github/workflows/ci.yml`) runs on every pull request and on pushes to
-`main`. It runs the unit tests in `tests/`, validates `index.html` with [html-validate](https://html-validate.org/)
+`main`. It runs the unit tests in `tests/`, validates `index.html` and `404.html` with [html-validate](https://html-validate.org/)
 (rules in `.htmlvalidate.json`) and checks internal links, `#anchors` and asset
 paths offline with [lychee](https://lychee.cli.rs/). External links are not
 checked. To run the same checks locally:
 
 ```sh
 node --test 'tests/*.test.mjs'
-npx html-validate@11.25.0 index.html
+npx html-validate@11.25.0 index.html 404.html
 lychee --offline --include-fragments index.html assets/css/style.css
 scripts/check-assets.sh
 ```
@@ -188,7 +193,11 @@ Reports are written to `.lighthouseci/` (git-ignored).
 
 - Gallery photos open a modal lightbox with Enter or Space. Inside it,
   the arrow keys change photo, Escape closes it, Tab stays within its
-  buttons, and focus returns to the photo that opened it.
+  buttons, and focus returns to the photo that opened it. On touch screens
+  a horizontal swipe changes photo too (ignored while pinch-zoomed in or
+  with two fingers). While a full-size photo loads, the previous one is
+  dimmed, a spinner shows (a still ring with reduced motion) and the dialog
+  has `aria-busy="true"`.
 - The mobile menu closes with Escape (focus returns to the menu button),
   when a link or the logo is used, and when the window gets wider than the
   mobile breakpoint.
@@ -205,6 +214,7 @@ Reports are written to `.lighthouseci/` (git-ignored).
 
 ```
 index.html                      Single page
+404.html                        Not-found page (served by Pages for unknown paths)
 assets/css/style.css            Styles
 assets/js/main.js               Navigation, gallery lightbox, mixes, events (ES module)
 assets/js/events.js             Event helpers: upcoming/past split, dates, order, links
@@ -215,7 +225,7 @@ assets/press/                   Downloadable press photos
 .github/workflows/deploy.yml    GitHub Pages deploy (also called by the Events workflow)
 .github/workflows/events.yml    Daily events update
 .github/scripts/ra-events.mjs   Fetches and sanitizes the RA events
-scripts/check-assets.sh         CI check that assets/ paths and JS imports exist
+scripts/check-assets.sh         CI check that assets/ paths (index.html, 404.html, JS) and JS imports exist
 tests/                          Unit tests (node --test), not deployed
 lighthouserc.json               Lighthouse CI settings and minimum scores
 .github/workflows/lighthouse.yml  Lighthouse CI workflow
