@@ -58,16 +58,25 @@ function isLightboxOpen() {
   return lightbox && !lightbox.hidden;
 }
 
+// Everything outside the dialog is made inert while it is open.
+function setBackgroundInert(inert) {
+  for (const el of document.body.children) {
+    if (el !== lightbox && el.tagName !== 'SCRIPT') el.inert = inert;
+  }
+}
+
 function openLightbox(index) {
   opener = galleryItems[index];
   show(index);
   lightbox.hidden = false;
+  setBackgroundInert(true);
   document.body.style.overflow = 'hidden';
   closeBtn.focus();
 }
 
 function closeLightbox() {
   lightbox.hidden = true;
+  setBackgroundInert(false);
   document.body.style.overflow = '';
   opener?.focus();
   opener = null;
@@ -96,7 +105,7 @@ function trapFocus(e) {
   const last  = focusable[focusable.length - 1];
   if (!lightbox.contains(document.activeElement)) {
     e.preventDefault();
-    first.focus();
+    (e.shiftKey ? last : first).focus();
   } else if (e.shiftKey && document.activeElement === first) {
     e.preventDefault();
     last.focus();
@@ -186,35 +195,28 @@ function eventRow(ev, today) {
   return row;
 }
 
-// #events-status is a live region that stays in the DOM, so screen readers
+// #events-status is a live region that stays in place, so screen readers
 // announce the loading, empty and error messages when its text changes.
+// The Resident Advisor link right after #events-list is the way forward.
 function setEventsStatus(status, message) {
-  status.replaceChildren();
+  status.textContent = message;
   status.hidden = !message;
-  if (!message) return;
-  status.append(message, ' ');
-  const link = document.createElement('a');
-  link.href   = RA_PROFILE;
-  link.target = '_blank';
-  link.rel    = 'noopener';
-  link.textContent = 'View on Resident Advisor →';
-  status.append(link);
 }
 
 function renderEventList(events, list, status) {
+  list.querySelectorAll('.event-row').forEach(row => row.remove());
   if (!events.length) {
-    setEventsStatus(status, 'No events to show right now.');
-    list.replaceChildren(status);
+    setEventsStatus(status, 'No events to show right now. See the full list on Resident Advisor below.');
     return;
   }
   const today = todayInEventZone();
   setEventsStatus(status, '');
-  list.replaceChildren(status, ...events.map(ev => eventRow(ev, today)));
+  list.append(...events.map(ev => eventRow(ev, today)));
 }
 
 function renderError(list, status) {
-  setEventsStatus(status, 'Couldn\'t load events.');
-  list.replaceChildren(status);
+  list.querySelectorAll('.event-row').forEach(row => row.remove());
+  setEventsStatus(status, 'Couldn\'t load events. See them on Resident Advisor below.');
 }
 
 async function initEvents() {
