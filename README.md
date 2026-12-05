@@ -189,6 +189,15 @@ Reports are written to `.lighthouseci/` (git-ignored).
 - Gallery photos open a modal lightbox with Enter or Space. Inside it,
   the arrow keys change photo, Escape closes it, Tab stays within its
   buttons, and focus returns to the photo that opened it.
+- The mobile menu closes with Escape (focus returns to the menu button),
+  when a link or the logo is used, and when the window gets wider than the
+  mobile breakpoint.
+- Page content sits in `<main>`. The lightbox is outside it, so making the
+  rest of the page `inert` while it is open never disables the lightbox.
+- A shared link to a section below the events (for example `#contact`)
+  lands on it even though the events list renders after the browser has
+  scrolled: once the list is in, the page goes back to the target, unless
+  the visitor has already scrolled, clicked, tapped or pressed a key.
 - Muted text (`--text-muted`) meets WCAG AA contrast (4.5:1) on the page
   backgrounds. Keep it that way when changing colours.
 

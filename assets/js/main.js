@@ -8,20 +8,39 @@ window.addEventListener('scroll', () => {
 const toggle = document.querySelector('.nav-toggle');
 const navLinks = document.getElementById('nav-links');
 
-toggle?.addEventListener('click', () => {
-  const open = navLinks.classList.toggle('open');
-  toggle.setAttribute('aria-expanded', open);
+function isMenuOpen() {
+  return navLinks?.classList.contains('open') ?? false;
+}
+
+function setMenuOpen(open) {
+  navLinks?.classList.toggle('open', open);
   nav.classList.toggle('menu-open', open);
+  toggle?.setAttribute('aria-expanded', String(open));
   document.body.style.overflow = open ? 'hidden' : '';
+}
+
+toggle?.addEventListener('click', () => setMenuOpen(!isMenuOpen()));
+
+// Every link in the nav (the logo and the menu links) scrolls the page, so
+// the menu gets out of the way.
+nav.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', () => {
+    if (isMenuOpen()) setMenuOpen(false);
+  });
 });
 
-navLinks?.querySelectorAll('a').forEach(link => {
-  link.addEventListener('click', () => {
-    navLinks.classList.remove('open');
-    nav.classList.remove('menu-open');
-    toggle?.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !isMenuOpen()) return;
+  e.preventDefault();
+  setMenuOpen(false);
+  toggle?.focus();
+});
+
+// The menu only exists up to 600px. Widening the window (or rotating a phone)
+// past that while it is open hides it but would leave the page scroll-locked.
+const wideNav = window.matchMedia('(min-width: 601px)');
+wideNav.addEventListener('change', () => {
+  if (wideNav.matches && isMenuOpen()) setMenuOpen(false);
 });
 
 // Gallery lightbox
@@ -209,11 +228,49 @@ async function initEvents() {
     // One "today" for both the order and the past style, so they always agree.
     const today  = helpers.todayInEventZone();
     const events = helpers.orderEvents(helpers.validEvents(data), today);
-    renderEventList(events.map(ev => eventRow(ev, today, helpers)), list, status);
+    const rows   = events.map(ev => eventRow(ev, today, helpers));
+    keepScrollPlace(() => renderEventList(rows, list, status));
   } catch (err) {
     console.warn('Events failed to load:', err.message);
-    renderError(list, status);
+    keepScrollPlace(() => renderError(list, status));
   }
+}
+
+// ===== SCROLL POSITION WHILE EVENTS LOAD =====
+// On a fresh load, the browser scrolls to the #fragment before the events list
+// has rendered. The rows then push everything below the list (Gallery,
+// Contact) further down, out of view. Unless the visitor has already scrolled,
+// tapped, clicked or pressed a key, go back to the target once the list is in.
+// Reloads and back/forward are left alone: there the browser restores the
+// visitor's own position, which may not be the #fragment.
+let followHash = !['reload', 'back_forward'].includes(performance.getEntriesByType?.('navigation')[0]?.type);
+const stopFollowingHash = () => { followHash = false; };
+for (const type of ['wheel', 'touchstart', 'mousedown', 'keydown', 'hashchange']) {
+  window.addEventListener(type, stopFollowingHash, { capture: true, passive: true, once: true });
+}
+
+function hashTarget() {
+  try {
+    return location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  } catch {
+    return null; // malformed %-escape
+  }
+}
+
+function keepScrollPlace(render) {
+  render();
+  const target = followHash ? hashTarget() : null;
+  if (!target) {
+    followHash = false;
+    return;
+  }
+  target.scrollIntoView({ behavior: 'instant' });
+  // Chromium can apply one more frame of its smooth scroll to the fragment
+  // after the jump, which leaves the target a few dozen pixels off. Repeat it.
+  requestAnimationFrame(() => {
+    if (followHash) target.scrollIntoView({ behavior: 'instant' });
+    followHash = false;
+  });
 }
 
 initEvents();
