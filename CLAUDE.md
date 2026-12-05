@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+Portfolio and booking site for JOCHI (DJ and producer). Live at https://jochimusica.netlify.app/. See `README.md`.
+
+## Stack
+
+- Plain HTML, CSS and JavaScript. No framework, no build step, no `package.json`.
+- One Netlify Function (`netlify/functions/ra-events.js`, CommonJS) that proxies the unofficial Resident Advisor GraphQL endpoint for the events list.
+- Hosted on Netlify. Google Analytics and Google Fonts (Space Mono) are loaded in `index.html`.
+
+## Run, test, build
+
+- Run: `npx netlify-cli dev` serves the site and the function at http://localhost:8888 (Node.js 18+). Any static server works, but the events list then shows its fallback.
+- Test: no automated tests or linter are set up.
+- Build: none. The files are deployed as they are. TODO: confirm the Netlify deploy settings (there is no `netlify.toml`).
+
+## Structure
+
+```
+index.html                      Single page, sections linked by #anchors
+assets/css/style.css            All styles
+assets/js/main.js               Navigation, gallery lightbox, mixes, events
+assets/images/                  Photos (.webp, plus "-full" variants for the lightbox)
+assets/fonts/                   Self-hosted fonts
+assets/press/                   Downloadable press photos
+netlify/functions/ra-events.js  Resident Advisor events proxy
+```
+
+## Conventions
+
+- CSS: one stylesheet, kebab-case class names grouped by section (`.hero-*`, `.event-*`, `.gallery-*`), sections marked with `/* ===== NAME ===== */` comments.
+- JS: vanilla DOM code in a single script, no modules; single quotes and semicolons.
+- The RA function takes no input and rejects query strings with a 400. Keep it that way so it can't be used as a general proxy.
+- Commit messages: short imperative sentences ("Keep the footer year current"); changes go through PRs into `main`.
+
+## Workflow
+
+Claude Code commands live in `.claude/commands/`:
+
+- `/qa-feature <description>`: run before every deploy.
+- `/qa-app`: full QA pass before releases or sharing the project.
+- `/code-review [path]`: periodic code-quality review.
+
+Reports are saved in `docs/code-review.md` and `docs/qa/`.
