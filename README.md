@@ -117,7 +117,7 @@ scripts/check-assets.sh
 
 `.github/workflows/lighthouse.yml` runs [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci)
 on every pull request and push to `main`. It serves the repo as static files
-(not the Netlify deploy) and fails if the median of three runs scores below:
+(not the Netlify deploy) and fails if the median of five runs scores below:
 
 | Category       | Minimum |
 | -------------- | ------- |

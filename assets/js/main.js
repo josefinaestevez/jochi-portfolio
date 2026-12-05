@@ -256,7 +256,7 @@ const MIXES = [
     meta: 'Born2B · Jun \'26',
     url: 'https://soundcloud.com/jochimusica/trencadisc-born2b',
     trackId: '2381227773',
-    cover: 'assets/images/trencadisc-born2b.jpg',
+    cover: 'assets/images/trencadisc-born2b.webp',
   },
   {
     num: '03',
@@ -264,7 +264,7 @@ const MIXES = [
     meta: 'Macarena · Jan \'25 · 1h30',
     url: 'https://soundcloud.com/jochimusica/moonrise-sessions-vol-3',
     trackId: '2245589858',
-    cover: 'assets/images/moonrise-3.jpg',
+    cover: 'assets/images/moonrise-3.webp',
   },
   {
     num: '02',
@@ -272,7 +272,7 @@ const MIXES = [
     meta: 'Minimal Deep Tech · 1h',
     url: 'https://soundcloud.com/jochimusica/moonrise-sessions-vol-2',
     trackId: '2152516557',
-    cover: 'assets/images/moonrise-2.jpg',
+    cover: 'assets/images/moonrise-2.webp',
   },
   {
     num: '01',
@@ -280,7 +280,7 @@ const MIXES = [
     meta: 'Sin Sync · Rouge Cocktail Club',
     url: 'https://soundcloud.com/jochimusica/moonrise-sessions-vol-1',
     trackId: '2113815915',
-    cover: 'assets/images/moonrise-1.jpg',
+    cover: 'assets/images/moonrise-1.webp',
   },
 ];
 
