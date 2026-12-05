@@ -200,6 +200,9 @@
     </div>
   </section>
 
-  <script src="assets/js/main.js"></script>
+  <!-- Low priority: module scripts default to high, which competes with the hero
+       images and costs Lighthouse performance (a classic script here was medium).
+       events.js is not preloaded for the same reason; main.js imports it on demand. -->
+  <script type="module" src="assets/js/main.js" fetchpriority="low"></script>
 </body>
 </html>

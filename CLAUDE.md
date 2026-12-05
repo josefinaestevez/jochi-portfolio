@@ -13,7 +13,8 @@ Portfolio and booking site for JOCHI (DJ and producer). Live at https://josefina
 ## Run, test, build
 
 - Run: any static server, e.g. `python3 -m http.server`. Events come from the committed JSON. `node .github/scripts/ra-events.mjs` refreshes `assets/data/events.json` locally (Node.js 18+).
-- Test: CI (`.github/workflows/ci.yml`) runs on PRs and pushes to `main`: `html-validate` on `index.html` (config in `.htmlvalidate.json`), an offline `lychee` check of internal links, `#anchors` and CSS asset paths, and a check that `assets/` paths in `index.html` and `main.js` exist. Run locally with `npx html-validate@11.25.0 index.html`, `lychee --offline --include-fragments index.html assets/css/style.css` and `scripts/check-assets.sh`. No unit tests.
+- Test: CI (`.github/workflows/ci.yml`) runs on PRs and pushes to `main`: `html-validate` on `index.html` (config in `.htmlvalidate.json`), an offline `lychee` check of internal links, `#anchors` and CSS asset paths, a check that `assets/` paths in `index.html` and `assets/js/*.js` and relative imports in `assets/js/*.js` exist, and the unit tests. Run locally with `node --test 'tests/*.test.mjs'` (Node 22, built-ins only: `node:test`, `node:assert`, `mock`), `npx html-validate@11.25.0 index.html`, `lychee --offline --include-fragments index.html assets/css/style.css` and `scripts/check-assets.sh`.
+- Unit tests live in `tests/` (not deployed). `tests/ra-events.test.mjs` imports `main` and `sanitizeEvents` from `ra-events.mjs`, fakes `fetch` with `mock.method(globalThis, 'fetch', ...)` and writes to a temp dir via `main({ output })`; the script only runs `main()` when executed directly. `tests/events.test.mjs` imports `assets/js/events.js`.
 - Lighthouse CI (`.github/workflows/lighthouse.yml`, thresholds in `lighthouserc.json`) also runs on PRs and pushes to `main` against the static files and fails below performance 85, accessibility 95, best practices 95 or SEO 95. Run it locally with `npx @lhci/cli@0.16.1 autorun` (needs Chrome).
 - Build: none. `.github/workflows/deploy.yml` copies `index.html` and `assets/` into the Pages artifact as they are; anything else in the repo is not published. It deploys on pushes to `main`, when called by the Events workflow, and on demand; on PRs it only builds the artifact. Needs Settings > Pages > Source: GitHub Actions. Manual data updates: Actions > Events > Run workflow. In a public repo, scheduled workflows are disabled after 60 days without activity; re-enable them from the Actions tab.
 
@@ -22,7 +23,8 @@ Portfolio and booking site for JOCHI (DJ and producer). Live at https://josefina
 ```
 index.html                      Single page, sections linked by #anchors
 assets/css/style.css            All styles
-assets/js/main.js               Navigation, gallery lightbox, mixes, events
+assets/js/main.js               Navigation, gallery lightbox, mixes, events (loaded as `type="module"`)
+assets/js/events.js             Pure event helpers (no DOM), imported by main.js and the tests
 assets/data/events.json         RA events, written by the Events workflow (commit it as `{ "events": [] }` if reset)
 assets/images/                  Photos (.webp, plus "-full" variants for the lightbox)
 assets/fonts/                   Self-hosted fonts
@@ -30,14 +32,15 @@ assets/press/                   Downloadable press photos
 .github/workflows/deploy.yml        GitHub Pages deploy (reusable)
 .github/workflows/events.yml        Daily RA events update
 .github/scripts/ra-events.mjs       Fetches and sanitizes the RA events
-scripts/check-assets.sh         CI check that assets/ paths exist
+scripts/check-assets.sh         CI check that assets/ paths and relative JS imports exist
+tests/                          Unit tests (`node --test`), not deployed
 lighthouserc.json               Lighthouse CI settings and minimum scores
 ```
 
 ## Conventions
 
 - CSS: one stylesheet, kebab-case class names grouped by section (`.hero-*`, `.event-*`, `.gallery-*`), sections marked with `/* ===== NAME ===== */` comments.
-- JS: vanilla DOM code in a single script, no modules; single quotes and semicolons.
+- JS: vanilla DOM code, no build step. `main.js` is an ES module (`<script type="module">`, deferred, nothing global) that loads `events.js` with a dynamic `import('./events.js')` inside `initEvents`, so if it fails only the events list shows its error state . Keep `fetchpriority="low"` on the module script and don't add a `modulepreload` for `events.js`: both put high-priority requests next to the hero images and cost Lighthouse performance (measured: LCP 3.4 s to 4.2 s in some runs); keep pure, testable logic in `events.js` (no DOM) and DOM code in `main.js`. Single quotes and semicolons.
 - Accessibility: the gallery lightbox is a modal dialog (focus moved in, trapped, and returned to the opening photo; Escape and arrow keys work). Events loading, empty and error messages go through the `#events-status` live region, not by replacing it. Keep `--text-muted` at 4.5:1 contrast or better.
 - Images: serve WebP with `width`/`height` set; the hero logo is the LCP element on mobile, so keep it small and `fetchpriority="high"`.
 - Never put tokens or secrets in files served to the browser. Remote data is rendered with DOM APIs (`createElement`, `textContent`, attribute setters), never `innerHTML`; event links are allowed only if they point to `https://ra.co`.

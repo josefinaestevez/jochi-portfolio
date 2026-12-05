@@ -18,6 +18,11 @@ jobs:
         with:
           node-version: 22
 
+      # Unit tests (node:test, no dependencies) for the RA events script and
+      # the event helpers in assets/js/events.js.
+      - name: Run unit tests
+        run: node --test 'tests/*.test.mjs'
+
       - name: Validate HTML
         run: npx --yes html-validate@11.25.0 index.html
 
