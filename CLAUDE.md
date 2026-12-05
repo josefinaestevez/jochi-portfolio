@@ -6,12 +6,12 @@ Portfolio and booking site for JOCHI (DJ and producer). Live at https://jochimus
 
 - Plain HTML, CSS and JavaScript. No framework, no build step, no `package.json`.
 - One Netlify Function (`netlify/functions/ra-events.js`, CommonJS) that proxies the unofficial Resident Advisor GraphQL endpoint for the events list.
-- Hosted on Netlify. Google Analytics and Google Fonts (Space Mono) are loaded in `index.html`.
+- Hosted on Netlify. Google Analytics is loaded in `index.html`. All fonts are self-hosted WOFF2 files in `assets/fonts/`.
 
 ## Run, test, build
 
 - Run: `npx netlify-cli dev` serves the site and the function at http://localhost:8888 (Node.js 18+). Any static server works, but the events list then shows its fallback.
-- Test: no automated tests or linter are set up.
+- Test: Lighthouse CI (`.github/workflows/lighthouse.yml`, thresholds in `lighthouserc.json`) runs on every PR against the static files and fails below performance 85, accessibility 95, best practices 95 or SEO 95. Run it locally with `npx @lhci/cli@0.16.1 autorun` (needs Chrome). No unit tests or linter.
 - Build: none. The files are deployed as they are. TODO: confirm the Netlify deploy settings (there is no `netlify.toml`).
 
 ## Structure
@@ -24,12 +24,15 @@ assets/images/                  Photos (.webp, plus "-full" variants for the lig
 assets/fonts/                   Self-hosted fonts
 assets/press/                   Downloadable press photos
 netlify/functions/ra-events.js  Resident Advisor events proxy
+lighthouserc.json               Lighthouse CI settings and minimum scores
 ```
 
 ## Conventions
 
 - CSS: one stylesheet, kebab-case class names grouped by section (`.hero-*`, `.event-*`, `.gallery-*`), sections marked with `/* ===== NAME ===== */` comments.
 - JS: vanilla DOM code in a single script, no modules; single quotes and semicolons.
+- Accessibility: the gallery lightbox is a modal dialog (focus moved in, trapped, and returned to the opening photo; Escape and arrow keys work). Events loading, empty and error messages go through the `#events-status` live region, not by replacing it. Keep `--text-muted` at 4.5:1 contrast or better.
+- Images: serve WebP with `width`/`height` set; the hero logo is the LCP element on mobile, so keep it small and `fetchpriority="high"`.
 - The RA function takes no input and rejects query strings with a 400. Keep it that way so it can't be used as a general proxy.
 - Commit messages: short imperative sentences ("Keep the footer year current"); changes go through PRs into `main`.
 
