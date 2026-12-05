@@ -5,11 +5,18 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Query strings and fragments are dropped; percent-encoded names are not decoded.
+paths=$(grep -ohE "assets/[^\"'\`)?#[:space:]]+" index.html assets/js/main.js | sort -u)
+if [ -z "$paths" ]; then
+  echo "::error::No assets/ paths found"
+  exit 1
+fi
+
 missing=0
 while IFS= read -r f; do
   if [ ! -f "$f" ]; then
     echo "::error::Missing file: $f"
     missing=1
   fi
-done < <(grep -ohE "assets/[^\"'\`)[:space:]]+" index.html assets/js/main.js | sort -u)
+done <<< "$paths"
 exit "$missing"
