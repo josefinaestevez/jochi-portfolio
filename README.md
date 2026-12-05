@@ -201,7 +201,7 @@ assets/js/main.js               Navigation, gallery lightbox, mixes, events (ES 
 assets/js/events.js             Event helpers: upcoming/past split, dates, order, links
 assets/data/events.json         RA events (written by the Events workflow)
 assets/images/                  Photos, logo, mix covers
-assets/fonts/                   Self-hosted fonts (WOFF2)
+assets/fonts/                   Self-hosted fonts (WOFF2) and their license (OFL.txt)
 assets/press/                   Downloadable press photos
 .github/workflows/deploy.yml    GitHub Pages deploy (also called by the Events workflow)
 .github/workflows/events.yml    Daily events update
@@ -216,11 +216,19 @@ lighthouserc.json               Lighthouse CI settings and minimum scores
 
 Photos by [@i_ulius](https://www.instagram.com/i_ulius/).
 
+Fonts: [Instrument Serif](https://github.com/Instrument/instrument-serif),
+[Manrope](https://github.com/googlefonts/manrope) and
+[Space Mono](https://github.com/googlefonts/spacemono), under the
+[SIL Open Font License 1.1](assets/fonts/OFL.txt).
+
 Built with AI assistance (Claude Code).
 
 ## License
 
 The source code is released under the [MIT License](LICENSE).
+
+The fonts in `assets/fonts/` keep their own license, the
+[SIL Open Font License 1.1](assets/fonts/OFL.txt).
 
 Photos, music, logos and other branding are **not** covered by the license.
 They are © JOCHI / their respective owners, all rights reserved.

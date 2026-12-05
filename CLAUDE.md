@@ -8,7 +8,7 @@ Portfolio and booking site for JOCHI (DJ and producer). Live at https://josefina
 - Fully static and host-agnostic: no server code or serverless functions. Remote data lives in `assets/data/*.json`, refreshed by a scheduled workflow; the browser reads it with relative paths.
 - Events: `.github/workflows/events.yml` runs `.github/scripts/ra-events.mjs` (Node, ES module, no dependencies) daily. It queries the unofficial Resident Advisor GraphQL endpoint, sanitizes the result and commits `assets/data/events.json` when it changed. On failure, an empty response, or partial data with fewer events than the file, it keeps the existing file. See "Events" in `README.md`.
 - The Events workflow runs one at a time (its own concurrency group), retries a rejected push by recommitting on the new head of `main` (no rebase, no force), and, when it commits, calls `.github/workflows/deploy.yml` as a reusable workflow (commits pushed with `GITHUB_TOKEN` don't trigger the push event).
-- Hosted on GitHub Pages at a subpath (`/jochi-portfolio/`), so every URL in the site must be relative (`assets/...`, never `/assets/...`). The only absolute URL is `og:image`, which must be absolute. Google Analytics is set up in `index.html`; `gtag.js` is loaded after the `load` event (or 3 s, whichever is first) so it does not delay first paint. All fonts are self-hosted WOFF2 files in `assets/fonts/`.
+- Hosted on GitHub Pages at a subpath (`/jochi-portfolio/`), so every URL in the site must be relative (`assets/...`, never `/assets/...`). The only absolute URL is `og:image`, which must be absolute. Google Analytics is set up in `index.html`; `gtag.js` is loaded after the `load` event (or 3 s, whichever is first) so it does not delay first paint. All fonts are self-hosted WOFF2 files in `assets/fonts/`, under the SIL Open Font License: `assets/fonts/OFL.txt` (deployed with the site) holds each font's copyright line and the license text; add the copyright line there when adding a font.
 
 ## Run, test, build
 
@@ -27,7 +27,7 @@ assets/js/main.js               Navigation, gallery lightbox, mixes, events (loa
 assets/js/events.js             Pure event helpers (no DOM), imported by main.js and the tests
 assets/data/events.json         RA events, written by the Events workflow (commit it as `{ "events": [] }` if reset)
 assets/images/                  Photos (.webp, plus "-full" variants for the lightbox)
-assets/fonts/                   Self-hosted fonts
+assets/fonts/                   Self-hosted fonts and their license (OFL.txt)
 assets/press/                   Downloadable press photos
 .github/workflows/deploy.yml        GitHub Pages deploy (reusable)
 .github/workflows/events.yml        Daily RA events update
