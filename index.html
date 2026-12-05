@@ -3,19 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Google Analytics. gtag.js is loaded after the page's load event so it
-       doesn't hold up first paint; calls made before that are queued. -->
+  <!-- Google Analytics. gtag.js is loaded after the page's load event (or
+       after 3 s, whichever comes first) so it doesn't hold up first paint;
+       calls made before that are queued. -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-109D6R17FP');
-    window.addEventListener('load', function () {
+    var gtagLoaded = false;
+    function loadGtag() {
+      if (gtagLoaded) return;
+      gtagLoaded = true;
       var tag = document.createElement('script');
       tag.async = true;
       tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-109D6R17FP';
       document.head.appendChild(tag);
-    });
+    }
+    window.addEventListener('load', loadGtag);
+    setTimeout(loadGtag, 3000);
   </script>
   <meta name="description" content="JOCHI — Argentinian DJ and emerging producer based in Barcelona. Minimal deep tech and underground tech house.">
   <meta property="og:title" content="JOCHI — DJ & Producer">

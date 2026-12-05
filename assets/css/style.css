@@ -483,8 +483,8 @@ a {
   border-top: 1px solid var(--border);
 }
 
-.event-row:hover {
-  opacity: 0.7;
+.event-row:hover .event-name {
+  color: var(--purple-pale);
 }
 
 .event-row:hover .event-arrow {
@@ -534,11 +534,10 @@ a {
   white-space: nowrap;
 }
 
-/* Past rows are dimmed with colour, not opacity, so their text keeps 4.5:1 contrast. */
-.event-row.is-past,
-.event-row.is-past .event-date,
-.event-row.is-past .event-venue {
+/* Past rows are dimmed with colour and an italic name, not opacity, so their text keeps 4.5:1 contrast. */
+.event-row.is-past .event-name {
   color: var(--text-muted);
+  font-style: italic;
 }
 
 .event-arrow {
@@ -556,11 +555,6 @@ a {
   font-size: 0.62rem;
   letter-spacing: 0.14em;
   color: var(--text-muted);
-}
-
-.events-status a {
-  color: var(--purple-pale);
-  border-bottom: 1px solid var(--border-purple);
 }
 
 .events-ra-link {

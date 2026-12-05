@@ -7,7 +7,7 @@ Portfolio and booking site for JOCHI (DJ and producer). Live at https://jochimus
 - Plain HTML, CSS and JavaScript. No framework, no build step, no `package.json`.
 - One Netlify Function (`netlify/functions/ra-events.js`, CommonJS) that proxies the unofficial Resident Advisor GraphQL endpoint for the events list.
 - Instagram feed: `.github/workflows/instagram.yml` runs `.github/scripts/instagram-feed.mjs` (Node, ES module, no dependencies) daily with the `INSTAGRAM_TOKEN` repository secret and commits `assets/data/instagram.json`. Don't depend on Netlify for it (the site may move to GitHub Pages). See "Instagram feed" in `README.md` for setup and token renewal.
-- Hosted on Netlify. Google Analytics is set up in `index.html`; `gtag.js` is loaded after the `load` event so it does not delay first paint. All fonts are self-hosted WOFF2 files in `assets/fonts/`.
+- Hosted on Netlify. Google Analytics is set up in `index.html`; `gtag.js` is loaded after the `load` event (or 3 s, whichever is first) so it does not delay first paint. All fonts are self-hosted WOFF2 files in `assets/fonts/`.
 
 ## Run, test, build
 

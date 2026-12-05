@@ -48,7 +48,7 @@ function show(index) {
   current = (index + photos.length) % photos.length;
   lightboxImg.src = photos[current].src;
   lightboxImg.alt = photos[current].alt;
-  counter.textContent = photoLabel(current);
+  if (counter) counter.textContent = photoLabel(current);
   for (const offset of [-1, 1]) {
     new Image().src = photos[(current + offset + photos.length) % photos.length].src;
   }
@@ -59,9 +59,17 @@ function isLightboxOpen() {
 }
 
 // Everything outside the dialog is made inert while it is open.
+// Only elements that weren't inert already are touched, and only they are restored.
+let inertedByLightbox = [];
+
 function setBackgroundInert(inert) {
-  for (const el of document.body.children) {
-    if (el !== lightbox && el.tagName !== 'SCRIPT') el.inert = inert;
+  if (inert) {
+    inertedByLightbox = Array.from(document.body.children)
+      .filter(el => el !== lightbox && el.tagName !== 'SCRIPT' && !el.inert);
+    inertedByLightbox.forEach(el => { el.inert = true; });
+  } else {
+    inertedByLightbox.forEach(el => { el.inert = false; });
+    inertedByLightbox = [];
   }
 }
 
@@ -71,7 +79,7 @@ function openLightbox(index) {
   lightbox.hidden = false;
   setBackgroundInert(true);
   document.body.style.overflow = 'hidden';
-  closeBtn.focus();
+  closeBtn?.focus();
 }
 
 function closeLightbox() {
