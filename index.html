@@ -198,7 +198,9 @@
       <button type="button" id="mix-player-close" class="mix-player-close" aria-label="Close player">×</button>
     </div>
     <div class="mix-player-embed">
-      <iframe id="mix-player-iframe" title="SoundCloud player" allow="autoplay" height="166"></iframe>
+      <!-- scrolling is deprecated but still the only way to stop scrollbars in a cross-origin iframe -->
+      <!-- html-validate-disable-next no-deprecated-attr -->
+      <iframe id="mix-player-iframe" title="SoundCloud player" scrolling="no" allow="autoplay" height="166"></iframe>
     </div>
   </section>
 

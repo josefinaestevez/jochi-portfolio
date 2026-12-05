@@ -29,15 +29,5 @@ jobs:
           args: --offline --include-fragments --no-progress index.html assets/css/style.css
           jobSummary: false
 
-      # lychee doesn't read data-full attributes or paths built in JS.
       - name: Check asset paths in data attributes and JS
-        run: |
-          set -euo pipefail
-          missing=0
-          for f in $(grep -ohE "assets/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+" index.html assets/js/main.js | sort -u); do
-            if [ ! -f "$f" ]; then
-              echo "::error::Missing file: $f"
-              missing=1
-            fi
-          done
-          exit "$missing"
+        run: scripts/check-assets.sh

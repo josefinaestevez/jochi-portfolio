@@ -48,8 +48,9 @@ paths offline with [lychee](https://lychee.cli.rs/). External links are not
 checked. To run the same checks locally:
 
 ```sh
-npx html-validate index.html
+npx html-validate@11.25.0 index.html
 lychee --offline --include-fragments index.html assets/css/style.css
+scripts/check-assets.sh
 ```
 
 ## Project structure
@@ -62,6 +63,7 @@ assets/images/                  Photos, logo, mix covers
 assets/fonts/                   Self-hosted fonts
 assets/press/                   Downloadable press photos
 netlify/functions/ra-events.js  Resident Advisor events proxy
+scripts/check-assets.sh         CI check that assets/ paths exist
 ```
 
 ## Credits
