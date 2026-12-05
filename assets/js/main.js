@@ -300,30 +300,71 @@ playerClose?.addEventListener('click', () => {
 renderMixes();
 
 // ===== INSTAGRAM FEED =====
-const INSTAGRAM_TOKEN = ''; // Paste your long-lived access token here
+// Posts come from a static file that a scheduled GitHub Actions workflow
+// updates (.github/workflows/instagram.yml). If it is missing or empty, the
+// grid stays hidden and only the "Follow on Instagram" link shows.
+function safeHttpsUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function createInstagramItem(post) {
+  const href = safeHttpsUrl(post.permalink);
+  const src = safeHttpsUrl(post.image);
+  if (!href || !src) return null;
+
+  const link = document.createElement('a');
+  link.className = 'instagram-item';
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.setAttribute('aria-label', post.video ? 'Video on Instagram' : 'Post on Instagram');
+
+  const img = document.createElement('img');
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.alt = '';
+  img.src = src;
+  // Instagram image URLs expire; drop posts whose image no longer loads.
+  img.addEventListener('error', () => {
+    const grid = link.parentElement;
+    link.remove();
+    if (grid && !grid.children.length) grid.hidden = true;
+  });
+  link.append(img);
+
+  if (post.video) {
+    const badge = document.createElement('span');
+    badge.className = 'instagram-video-badge';
+    badge.setAttribute('aria-hidden', 'true');
+    badge.textContent = '\u25B6';
+    link.append(badge);
+  }
+  return link;
+}
 
 async function loadInstagramFeed() {
   const grid = document.getElementById('instagram-grid');
-  if (!grid || !INSTAGRAM_TOKEN) return;
+  if (!grid) return;
 
   try {
-    const res = await fetch(
-      `https://graph.instagram.com/me/media?fields=id,media_type,media_url,thumbnail_url,permalink&limit=9&access_token=${INSTAGRAM_TOKEN}`
-    );
+    const res = await fetch('assets/data/instagram.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const { data } = await res.json();
+    const { posts } = await res.json();
+    if (!Array.isArray(posts)) return;
 
-    grid.innerHTML = data
+    const items = posts
       .slice(0, 9)
-      .map(post => {
-        const src = post.media_type === 'VIDEO' ? post.thumbnail_url : post.media_url;
-        const badge = post.media_type === 'VIDEO' ? '<span class="instagram-video-badge">▶</span>' : '';
-        return `<a href="${post.permalink}" target="_blank" rel="noopener" class="instagram-item">
-          <img src="${src}" alt="JOCHI on Instagram" loading="lazy" />
-          ${badge}
-        </a>`;
-      })
-      .join('');
+      .map(post => (post && typeof post === 'object' ? createInstagramItem(post) : null))
+      .filter(Boolean);
+    if (!items.length) return;
+
+    grid.replaceChildren(...items);
+    grid.hidden = false;
   } catch (err) {
     console.warn('Instagram feed failed:', err.message);
   }

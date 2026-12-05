@@ -10,12 +10,14 @@ Portfolio and booking site for JOCHI, a DJ and producer based in Barcelona.
 - Self-hosted fonts (Instrument Serif, Manrope); Space Mono from Google Fonts
 - SoundCloud embeds for mixes
 - One [Netlify Function](https://docs.netlify.com/functions/overview/) for event listings
+- A scheduled GitHub Actions workflow for the Instagram feed
 - Hosted on Netlify
 
 ## Architecture
 
-The site is static. The only dynamic part is the events list, which comes
-from Resident Advisor (RA).
+The site is static. The dynamic parts are the events list, which comes
+from Resident Advisor (RA), and the Instagram grid (see
+[Instagram feed](#instagram-feed)).
 
 RA has no public API, so `netlify/functions/ra-events.js` queries the same
 GraphQL endpoint the ra.co website uses. It runs a fixed query for the
@@ -26,6 +28,62 @@ Netlify's CDN for an hour; partial ones (RA returned errors) are not cached.
 
 This endpoint is **undocumented and unofficial**: it can change or break
 without notice. If it fails, the page falls back to a link to the RA profile.
+
+## Instagram feed
+
+The Instagram grid is built from a static file, `assets/data/instagram.json`.
+No token is ever sent to the browser.
+
+`.github/workflows/instagram.yml` runs once a day (and on demand from the
+Actions tab). It calls the
+[Instagram API with Instagram Login](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login)
+with the token stored in the `INSTAGRAM_TOKEN` repository secret, keeps only
+the fields the grid needs (post id, image URL, permalink, whether it is a
+video) and only `https:` URLs, and commits the file when it changed.
+Instagram image URLs expire after a while, so expect a commit most days.
+The workflow pushes straight to `main` with the default `GITHUB_TOKEN`; if
+branch protection is ever turned on for `main`, allow GitHub Actions to push
+or the feed stops updating.
+
+If the secret is not set, the workflow skips the update and leaves the file
+as it is. If the file has no posts (as committed), the page shows only the
+"Follow on Instagram" link.
+
+### Setup
+
+The account must be an Instagram **professional** account (Business or
+Creator); personal accounts are not supported by the API.
+
+1. In the [Meta App Dashboard](https://developers.facebook.com/apps/), create
+   an app with the Instagram use case ("Instagram API with Instagram login").
+2. Under **Instagram > API setup with Instagram business login**, add the
+   account (it must be public, and added as an Instagram tester under
+   **App roles** if asked), then click **Generate token** next to it and log in.
+   This gives a long-lived token (valid for 60 days) with the
+   `instagram_business_basic` permission.
+3. In GitHub, go to **Settings > Secrets and variables > Actions** and add a
+   repository secret named `INSTAGRAM_TOKEN` with that token.
+4. Run the workflow once from **Actions > Instagram feed > Run workflow** and
+   check the run summary.
+
+### Token renewal
+
+Long-lived tokens expire 60 days after they are created or last refreshed.
+Each run calls Instagram's `refresh_access_token` endpoint (it only works
+once the token is at least 24 hours old):
+
+- If Instagram extends the same token, it keeps working for as long as the
+  workflow runs at least once every 60 days. The run summary shows the new
+  expiry date.
+- If Instagram returns a different token, the workflow can't save it (a
+  workflow can't update its own secrets), so the run shows a warning.
+  Generate a new token before the stored one is 60 days old.
+
+When the token is expired or invalid, the run **fails** with a message, and
+GitHub emails a failure notice. To renew: repeat step 2 to generate a new
+token, replace the `INSTAGRAM_TOKEN` secret (step 3) and run the workflow
+again. Until then, the site keeps the last posts; any whose images no longer
+load are hidden.
 
 ## Running locally
 
@@ -58,11 +116,14 @@ scripts/check-assets.sh
 ```
 index.html                      Single page
 assets/css/style.css            Styles
-assets/js/main.js               Navigation, gallery lightbox, mixes, events
+assets/js/main.js               Navigation, gallery lightbox, mixes, events, Instagram
+assets/data/instagram.json      Instagram posts (written by the workflow)
 assets/images/                  Photos, logo, mix covers
 assets/fonts/                   Self-hosted fonts
 assets/press/                   Downloadable press photos
 netlify/functions/ra-events.js  Resident Advisor events proxy
+.github/workflows/instagram.yml Daily Instagram feed update
+.github/scripts/instagram-feed.mjs  Fetches and sanitizes the Instagram posts
 scripts/check-assets.sh         CI check that assets/ paths exist
 ```
 

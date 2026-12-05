@@ -879,6 +879,10 @@ a {
   padding: 0 var(--gap);
 }
 
+.instagram-grid[hidden] {
+  display: none;
+}
+
 .instagram-item {
   display: block;
   overflow: hidden;
