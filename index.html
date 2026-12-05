@@ -15,7 +15,7 @@
   <meta property="og:title" content="JOCHI — DJ & Producer">
   <meta property="og:description" content="Minimal · Deep Tech · Underground Tech House — Barcelona">
   <meta property="og:image" content="https://jochimusica.netlify.app/assets/images/3.jpg">
-  <title>JOCHI — DJ & Producer</title>
+  <title>JOCHI — DJ &amp; Producer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -24,11 +24,11 @@
 <body>
 
   <!-- Navigation -->
-  <nav id="nav">
+  <nav id="nav" aria-label="Main">
     <a href="#hero" class="nav-logo">
       <img src="assets/images/logo.png" alt="JOCHI" class="nav-logo-img" />
     </a>
-    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+    <button type="button" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
       <span></span>
       <span></span>
     </button>
@@ -137,10 +137,10 @@
 
   <!-- Lightbox -->
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
-    <button class="lightbox-close" aria-label="Close">&times;</button>
-    <button class="lightbox-prev" aria-label="Previous photo">&#8592;</button>
-    <button class="lightbox-next" aria-label="Next photo">&#8594;</button>
-    <img src="" alt="JOCHI" id="lightbox-img" />
+    <button type="button" class="lightbox-close" aria-label="Close">&times;</button>
+    <button type="button" class="lightbox-prev" aria-label="Previous photo">&#8592;</button>
+    <button type="button" class="lightbox-next" aria-label="Next photo">&#8594;</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="JOCHI" id="lightbox-img" />
   </div>
 
   <!-- Instagram: posts load from assets/data/instagram.json (see README) -->
@@ -187,19 +187,21 @@
   </footer>
 
   <!-- Floating mix player -->
-  <div id="mix-player" class="mix-player" aria-label="Now playing">
+  <section id="mix-player" class="mix-player" aria-label="Now playing">
     <div class="mix-player-header">
-      <img id="mix-player-thumb" src="" alt="" class="mix-player-thumb" />
+      <img id="mix-player-thumb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" class="mix-player-thumb" />
       <div class="mix-player-info">
         <span id="mix-player-title" class="mix-player-title"></span>
         <span id="mix-player-meta" class="mix-player-meta"></span>
       </div>
-      <button id="mix-player-close" class="mix-player-close" aria-label="Close player">×</button>
+      <button type="button" id="mix-player-close" class="mix-player-close" aria-label="Close player">×</button>
     </div>
     <div class="mix-player-embed">
-      <iframe id="mix-player-iframe" frameborder="no" scrolling="no" allow="autoplay" width="100%" height="166" src=""></iframe>
+      <!-- scrolling is deprecated but still the only way to stop scrollbars in a cross-origin iframe -->
+      <!-- html-validate-disable-next no-deprecated-attr -->
+      <iframe id="mix-player-iframe" title="SoundCloud player" scrolling="no" allow="autoplay" height="166"></iframe>
     </div>
-  </div>
+  </section>
 
   <script src="assets/js/main.js"></script>
 </body>

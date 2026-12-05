@@ -12,7 +12,7 @@ Portfolio and booking site for JOCHI (DJ and producer). Live at https://jochimus
 ## Run, test, build
 
 - Run: `npx netlify-cli dev` serves the site and the function at http://localhost:8888 (Node.js 18+). Any static server works, but the events list then shows its fallback.
-- Test: no automated tests or linter are set up.
+- Test: CI (`.github/workflows/ci.yml`) runs on PRs and pushes to `main`: `html-validate` on `index.html` (config in `.htmlvalidate.json`), an offline `lychee` check of internal links, `#anchors` and CSS asset paths, and a check that `assets/` paths in `index.html` and `main.js` exist. Run locally with `npx html-validate@11.25.0 index.html`, `lychee --offline --include-fragments index.html assets/css/style.css` and `scripts/check-assets.sh`. No unit tests.
 - Build: none. The files are deployed as they are. TODO: confirm the Netlify deploy settings (there is no `netlify.toml`).
 
 ## Structure
@@ -28,6 +28,7 @@ assets/press/                   Downloadable press photos
 netlify/functions/ra-events.js  Resident Advisor events proxy
 .github/workflows/instagram.yml     Daily Instagram feed update
 .github/scripts/instagram-feed.mjs  Fetches and sanitizes the posts
+scripts/check-assets.sh         CI check that assets/ paths exist
 ```
 
 ## Conventions
