@@ -212,11 +212,17 @@ a {
 .nav-toggle {
   display: none;
   flex-direction: column;
+  justify-content: center;
+  align-items: center;
   gap: 6px;
+  /* 44px touch target; the negative margin keeps the icon where it was. */
+  width: 44px;
+  height: 44px;
+  margin-right: -7px;
   background: none;
   border: none;
   cursor: pointer;
-  padding: 4px;
+  padding: 0;
 }
 
 .nav-toggle span {
@@ -228,11 +234,11 @@ a {
 }
 
 .nav-toggle[aria-expanded="true"] span:first-child {
-  transform: translateY(7px) rotate(45deg);
+  transform: translateY(3.5px) rotate(45deg);
 }
 
 .nav-toggle[aria-expanded="true"] span:last-child {
-  transform: translateY(-7px) rotate(-45deg);
+  transform: translateY(-3.5px) rotate(-45deg);
 }
 
 /* ===== SHARED ===== */
@@ -576,7 +582,8 @@ a {
   text-underline-offset: 3px;
 }
 
-@media (max-width: 700px) {
+/* Below 769px the desktop row leaves the title too little room, so it gets its own line. */
+@media (max-width: 768px) {
   .event-row {
     flex-wrap: wrap;
     gap: 4px 0;
@@ -584,7 +591,18 @@ a {
 
   .event-date   { min-width: unset; width: 100%; }
   .event-sep    { display: none; }
-  .event-name   { width: calc(100% - 30px); font-size: 1rem; }
+  /* flex-basis, not width: the desktop flex: 1 (basis 0) would otherwise shrink the title to nothing.
+     The 30px left over is for the arrow; overflow: visible keeps italic overhangs. */
+  .event-name {
+    flex: 1 1 calc(100% - 30px);
+    font-size: 1rem;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+  /* Venue and location go after the arrow, so the arrow stays on the title line. */
+  .event-venue,
+  .event-location { order: 1; }
   .event-location { margin-left: auto; }
 }
 
@@ -870,8 +888,14 @@ a {
 }
 
 .lightbox-close {
-  top: 20px;
-  right: 28px;
+  /* 44px target, centred on the same spot as the glyph alone. */
+  top: 14px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 2rem;
 }
 
@@ -1002,6 +1026,23 @@ footer {
 }
 
 /* ===== FLOATING PLAYER ===== */
+/* The header and embed have set heights so the open player's height is known:
+   while it is open, reserve that space so the end of the page can scroll above it. */
+:root {
+  --player-header-h: 68px;
+  --player-embed-h:  166px;
+  /* + 1px top border */
+  --player-h: calc(var(--player-header-h) + var(--player-embed-h) + 1px);
+}
+
+body:has(.mix-player.active) {
+  padding-bottom: var(--player-h);
+}
+
+html:has(.mix-player.active) {
+  scroll-padding-bottom: var(--player-h);
+}
+
 .mix-player {
   position: fixed;
   bottom: 0;
@@ -1027,7 +1068,10 @@ footer {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 16px 32px 12px;
+  /* min-height, not height: with a large minimum font size the text grows the header
+     instead of spilling over the embed. */
+  min-height: var(--player-header-h);
+  padding: 0 32px;
 }
 
 .mix-player-thumb {
@@ -1055,6 +1099,9 @@ footer {
 
 .mix-player-meta {
   font-family: var(--font-mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 0.54rem;
   letter-spacing: 0.1em;
   color: var(--text-muted);
@@ -1067,7 +1114,14 @@ footer {
   font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
-  padding: 8px;
+  /* 44px target; the negative margin keeps the glyph where it was. */
+  width: 44px;
+  height: 44px;
+  margin-right: -7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   flex-shrink: 0;
   transition: color 0.2s;
 }
@@ -1084,12 +1138,15 @@ footer {
 .mix-player-embed iframe {
   display: block;
   width: 100%;
+  height: var(--player-embed-h);
   border: 0;
 }
 
 @media (max-width: 600px) {
+  :root { --player-header-h: 64px; }
+
   .mix-player-header {
-    padding: 14px 20px 10px;
+    padding: 0 20px;
   }
 }
 
@@ -1161,4 +1218,23 @@ footer {
 
   .lightbox-prev { left: 4px; }
   .lightbox-next { right: 4px; }
+}
+
+/* ===== REDUCED MOTION ===== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  .scroll-hint { animation: none; }
+
+  .mix-row:hover .mix-thumb,
+  .mix-play,
+  .gallery-item:hover img,
+  .event-row:hover .event-arrow,
+  .btn:hover,
+  .btn-outline:hover {
+    transform: none;
+  }
+
+  .nav-toggle span,
+  .mix-player { transition: none; }
 }
