@@ -234,11 +234,11 @@ a {
 }
 
 .nav-toggle[aria-expanded="true"] span:first-child {
-  transform: translateY(7px) rotate(45deg);
+  transform: translateY(3.5px) rotate(45deg);
 }
 
 .nav-toggle[aria-expanded="true"] span:last-child {
-  transform: translateY(-7px) rotate(-45deg);
+  transform: translateY(-3.5px) rotate(-45deg);
 }
 
 /* ===== SHARED ===== */
@@ -591,8 +591,18 @@ a {
 
   .event-date   { min-width: unset; width: 100%; }
   .event-sep    { display: none; }
-  /* flex-basis, not width: the desktop flex: 1 (basis 0) would otherwise shrink the title to nothing. */
-  .event-name   { flex: 1 1 100%; font-size: 1rem; white-space: normal; overflow-wrap: anywhere; }
+  /* flex-basis, not width: the desktop flex: 1 (basis 0) would otherwise shrink the title to nothing.
+     The 30px left over is for the arrow; overflow: visible keeps italic overhangs. */
+  .event-name {
+    flex: 1 1 calc(100% - 30px);
+    font-size: 1rem;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+  /* Venue and location go after the arrow, so the arrow stays on the title line. */
+  .event-venue,
+  .event-location { order: 1; }
   .event-location { margin-left: auto; }
 }
 
@@ -1016,9 +1026,14 @@ footer {
 }
 
 /* ===== FLOATING PLAYER ===== */
-/* Player height: header (40px content + 28px padding) + 166px iframe + 1px border.
-   While it is open, reserve that space so the end of the page can scroll above it. */
-:root { --player-h: 235px; }
+/* The header and embed have fixed heights so the open player's height is known:
+   while it is open, reserve that space so the end of the page can scroll above it. */
+:root {
+  --player-header-h: 68px;
+  --player-embed-h:  166px;
+  /* + 1px top border */
+  --player-h: calc(var(--player-header-h) + var(--player-embed-h) + 1px);
+}
 
 body:has(.mix-player.active) {
   padding-bottom: var(--player-h);
@@ -1053,7 +1068,8 @@ html:has(.mix-player.active) {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 16px 32px 12px;
+  height: var(--player-header-h);
+  padding: 0 32px;
 }
 
 .mix-player-thumb {
@@ -1081,6 +1097,9 @@ html:has(.mix-player.active) {
 
 .mix-player-meta {
   font-family: var(--font-mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 0.54rem;
   letter-spacing: 0.1em;
   color: var(--text-muted);
@@ -1110,14 +1129,15 @@ html:has(.mix-player.active) {
 .mix-player-embed iframe {
   display: block;
   width: 100%;
+  height: var(--player-embed-h);
   border: 0;
 }
 
 @media (max-width: 600px) {
-  :root { --player-h: 231px; }
+  :root { --player-header-h: 64px; }
 
   .mix-player-header {
-    padding: 14px 20px 10px;
+    padding: 0 20px;
   }
 }
 
@@ -1198,11 +1218,14 @@ html:has(.mix-player.active) {
   .scroll-hint { animation: none; }
 
   .mix-row:hover .mix-thumb,
+  .mix-play,
   .gallery-item:hover img,
+  .event-row:hover .event-arrow,
   .btn:hover,
   .btn-outline:hover {
     transform: none;
   }
 
+  .nav-toggle span,
   .mix-player { transition: none; }
 }
