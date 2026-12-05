@@ -30,17 +30,19 @@ nav.querySelectorAll('a').forEach(link => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || !isMenuOpen()) return;
+  // While the lightbox is open, Escape is its own (see below).
+  if (e.key !== 'Escape' || !isMenuOpen() || isLightboxOpen()) return;
   e.preventDefault();
   setMenuOpen(false);
   toggle?.focus();
 });
 
-// The menu only exists up to 600px. Widening the window (or rotating a phone)
-// past that while it is open hides it but would leave the page scroll-locked.
-const wideNav = window.matchMedia('(min-width: 601px)');
-wideNav.addEventListener('change', () => {
-  if (wideNav.matches && isMenuOpen()) setMenuOpen(false);
+// The menu only exists up to 600px (the same query as the CSS). Widening the
+// window (or rotating a phone) past that while it is open hides it but would
+// leave the page scroll-locked.
+const mobileNav = window.matchMedia('(max-width: 600px)');
+mobileNav.addEventListener('change', () => {
+  if (!mobileNav.matches && isMenuOpen()) setMenuOpen(false);
 });
 
 // Gallery lightbox
@@ -228,26 +230,28 @@ async function initEvents() {
     // One "today" for both the order and the past style, so they always agree.
     const today  = helpers.todayInEventZone();
     const events = helpers.orderEvents(helpers.validEvents(data), today);
-    const rows   = events.map(ev => eventRow(ev, today, helpers));
-    keepScrollPlace(() => renderEventList(rows, list, status));
+    renderEventList(events.map(ev => eventRow(ev, today, helpers)), list, status);
   } catch (err) {
     console.warn('Events failed to load:', err.message);
-    keepScrollPlace(() => renderError(list, status));
+    renderError(list, status);
   }
+  returnToHashTarget();
 }
 
 // ===== SCROLL POSITION WHILE EVENTS LOAD =====
-// On a fresh load, the browser scrolls to the #fragment before the events list
-// has rendered. The rows then push everything below the list (Gallery,
-// Contact) further down, out of view. Unless the visitor has already scrolled,
-// tapped, clicked or pressed a key, go back to the target once the list is in.
-// Reloads and back/forward are left alone: there the browser restores the
-// visitor's own position, which may not be the #fragment.
+// The browser scrolls to the #fragment before the events list has rendered.
+// The rows then push everything below the list (Gallery, Contact) further
+// down, out of view. Once the list is in, go back to the target, unless the
+// visitor has since scrolled, pressed a key, tapped, clicked or moved focus.
+// Following the hash a nav link set (hashchange) resumes it. Reloads and
+// back/forward start without it: there the browser restores the visitor's own
+// position, which may not be the #fragment.
 let followHash = !['reload', 'back_forward'].includes(performance.getEntriesByType?.('navigation')[0]?.type);
 const stopFollowingHash = () => { followHash = false; };
-for (const type of ['wheel', 'touchstart', 'mousedown', 'keydown', 'hashchange']) {
-  window.addEventListener(type, stopFollowingHash, { capture: true, passive: true, once: true });
-}
+const followNewHash = () => { followHash = true; };
+const userMoves = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'focusin'];
+userMoves.forEach(type => window.addEventListener(type, stopFollowingHash, { capture: true, passive: true }));
+window.addEventListener('hashchange', followNewHash);
 
 function hashTarget() {
   try {
@@ -257,19 +261,40 @@ function hashTarget() {
   }
 }
 
-function keepScrollPlace(render) {
-  render();
+// Jump without the page's smooth scrolling. (Not { behavior: 'instant' }:
+// older browsers reject that value and throw.)
+function jumpTo(target) {
+  const root = document.documentElement;
+  root.style.scrollBehavior = 'auto';
+  target.scrollIntoView();
+  root.style.scrollBehavior = '';
+}
+
+function stopWatchingHash() {
+  followHash = false;
+  userMoves.forEach(type => window.removeEventListener(type, stopFollowingHash, { capture: true }));
+  window.removeEventListener('hashchange', followNewHash);
+}
+
+function returnToHashTarget() {
   const target = followHash ? hashTarget() : null;
   if (!target) {
-    followHash = false;
+    stopWatchingHash();
     return;
   }
-  target.scrollIntoView({ behavior: 'instant' });
+  jumpTo(target);
+  const again = () => { if (followHash) jumpTo(target); };
   // Chromium can apply one more frame of its smooth scroll to the fragment
-  // after the jump, which leaves the target a few dozen pixels off. Repeat it.
+  // after the jump, and fonts or images still loading can shift the page a
+  // few pixels. Repeat the jump on the next frame and at the load event,
+  // unless the visitor has moved by then.
   requestAnimationFrame(() => {
-    if (followHash) target.scrollIntoView({ behavior: 'instant' });
-    followHash = false;
+    again();
+    if (document.readyState === 'complete') {
+      stopWatchingHash();
+    } else {
+      window.addEventListener('load', () => { again(); stopWatchingHash(); }, { once: true });
+    }
   });
 }
 
