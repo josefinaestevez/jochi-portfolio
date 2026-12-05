@@ -132,16 +132,27 @@ document.addEventListener('keydown', e => {
 });
 
 // ===== RA EVENTS =====
+// Events come from a static file that a scheduled GitHub Actions workflow
+// updates once a day from Resident Advisor (.github/workflows/events.yml).
+// Each event has id, date (YYYY-MM-DD), title, venue, city, country and an
+// optional ra.co url. Whether an event is upcoming or past is worked out here
+// from today's date, since the file can be up to a day old.
+const EVENT_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
 async function fetchEvents() {
-  const res = await fetch('/.netlify/functions/ra-events');
+  const res = await fetch('assets/data/events.json');
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const { upcoming = [], past = [] } = await res.json();
-  return { upcoming, past };
+  const { events } = await res.json();
+  if (!Array.isArray(events)) throw new Error('Unexpected events file');
+  return events.filter(ev =>
+    ev && typeof ev === 'object' && typeof ev.id === 'string' &&
+    typeof ev.date === 'string' && EVENT_DATE.test(ev.date));
 }
 
+// Dates are calendar days, so they are shown as is, not shifted to the visitor's time zone.
 function fmtDate(str) {
-  const d = new Date(str);
-  return d.toLocaleDateString('en-GB', {
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-GB', {
     weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
   });
 }
@@ -155,21 +166,25 @@ function todayInEventZone(now = new Date()) {
 }
 
 function isPastEvent(ev, today = todayInEventZone()) {
-  return ev.date.slice(0, 10) < today;
+  return ev.date < today;
 }
 
 const RA_ORIGIN  = 'https://ra.co';
 const RA_PROFILE = `${RA_ORIGIN}/dj/jochi`;
 
 // Only link to event pages on ra.co; anything else falls back to the profile.
-function eventUrl(contentUrl) {
-  if (!contentUrl) return RA_PROFILE;
+function eventUrl(value) {
+  if (typeof value !== 'string' || !value) return RA_PROFILE;
   try {
-    const url = new URL(contentUrl, RA_ORIGIN);
+    const url = new URL(value);
     return url.origin === RA_ORIGIN ? url.href : RA_PROFILE;
   } catch {
     return RA_PROFILE;
   }
+}
+
+function textOf(value) {
+  return typeof value === 'string' ? value : '';
 }
 
 function span(className, text) {
@@ -180,22 +195,20 @@ function span(className, text) {
 }
 
 function eventRow(ev, today) {
-  const venue   = ev.venue?.name ?? '';
-  const city    = ev.venue?.area?.name ?? '';
-  const country = ev.venue?.area?.country?.name ?? '';
-  const loc     = [city, country].filter(Boolean).join(', ');
+  const venue = textOf(ev.venue);
+  const loc   = [textOf(ev.city), textOf(ev.country)].filter(Boolean).join(', ');
 
   const row = document.createElement('a');
   row.className = 'event-row';
   row.classList.toggle('is-past', isPastEvent(ev, today));
-  row.href   = eventUrl(ev.contentUrl);
+  row.href   = eventUrl(ev.url);
   row.target = '_blank';
   row.rel    = 'noopener';
 
   row.append(
     span('event-date', fmtDate(ev.date)),
     span('event-sep', '/'),
-    span('event-name', ev.title || venue || '—'),
+    span('event-name', textOf(ev.title) || venue || '—'),
   );
   if (venue) row.append(span('event-sep', '/'), span('event-venue', venue));
   if (loc)   row.append(span('event-sep', '/'), span('event-location', loc));
@@ -233,23 +246,15 @@ async function initEvents() {
   if (!list || !status) return;
 
   try {
-    const { upcoming, past } = await fetchEvents();
+    const events = await fetchEvents();
 
-    // deduplicate by id
-    const seen = new Set();
-    const all  = [...upcoming, ...past].filter(ev => {
-      if (seen.has(ev.id)) return false;
-      seen.add(ev.id);
-      return true;
-    });
-
-    const today = todayInEventZone();
-    const future = all.filter(ev => !isPastEvent(ev, today)).sort((a, b) => new Date(a.date) - new Date(b.date));
-    const done   = all.filter(ev =>  isPastEvent(ev, today)).sort((a, b) => new Date(b.date) - new Date(a.date));
+    const today  = todayInEventZone();
+    const future = events.filter(ev => !isPastEvent(ev, today)).sort((a, b) => a.date.localeCompare(b.date));
+    const done   = events.filter(ev =>  isPastEvent(ev, today)).sort((a, b) => b.date.localeCompare(a.date));
 
     renderEventList([...future, ...done], list, status);
   } catch (err) {
-    console.warn('RA events fetch failed:', err.message);
+    console.warn('Events failed to load:', err.message);
     renderError(list, status);
   }
 }
