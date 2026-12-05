@@ -1026,7 +1026,7 @@ footer {
 }
 
 /* ===== FLOATING PLAYER ===== */
-/* The header and embed have fixed heights so the open player's height is known:
+/* The header and embed have set heights so the open player's height is known:
    while it is open, reserve that space so the end of the page can scroll above it. */
 :root {
   --player-header-h: 68px;
@@ -1068,7 +1068,9 @@ html:has(.mix-player.active) {
   display: flex;
   align-items: center;
   gap: 16px;
-  height: var(--player-header-h);
+  /* min-height, not height: with a large minimum font size the text grows the header
+     instead of spilling over the embed. */
+  min-height: var(--player-header-h);
   padding: 0 32px;
 }
 
@@ -1112,7 +1114,14 @@ html:has(.mix-player.active) {
   font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
-  padding: 8px;
+  /* 44px target; the negative margin keeps the glyph where it was. */
+  width: 44px;
+  height: 44px;
+  margin-right: -7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   flex-shrink: 0;
   transition: color 0.2s;
 }
