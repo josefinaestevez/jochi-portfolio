@@ -6,7 +6,7 @@ Portfolio and booking site for JOCHI (DJ and producer). Live at https://jochimus
 
 - Plain HTML, CSS and JavaScript. No framework, no build step, no `package.json`.
 - One Netlify Function (`netlify/functions/ra-events.js`, CommonJS) that proxies the unofficial Resident Advisor GraphQL endpoint for the events list.
-- Hosted on Netlify. Google Analytics is loaded in `index.html`. All fonts are self-hosted WOFF2 files in `assets/fonts/`.
+- Hosted on Netlify. Google Analytics is set up in `index.html`; `gtag.js` is loaded after the `load` event so it does not delay first paint. All fonts are self-hosted WOFF2 files in `assets/fonts/`.
 
 ## Run, test, build
 

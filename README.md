@@ -26,8 +26,8 @@ Netlify's CDN for an hour; partial ones (RA returned errors) are not cached.
 
 This endpoint is **undocumented and unofficial**: it can change or break
 without notice. If it fails or returns no events, the page shows a message
-with a link to the RA profile. The message sits in a `role="status"` live
-region, so screen readers announce it.
+pointing to the RA profile link right below the list. The message sits in a
+`role="status"` live region, so screen readers announce it.
 
 ## Running locally
 
