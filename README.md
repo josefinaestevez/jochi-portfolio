@@ -41,6 +41,20 @@ This serves the site and the function together at http://localhost:8888.
 Any static file server works too (e.g. `python3 -m http.server`), but the
 events list will show its fallback because the function won't be available.
 
+## Checks
+
+CI (`.github/workflows/ci.yml`) runs on every pull request and on pushes to
+`main`. It validates `index.html` with [html-validate](https://html-validate.org/)
+(rules in `.htmlvalidate.json`) and checks internal links, `#anchors` and asset
+paths offline with [lychee](https://lychee.cli.rs/). External links are not
+checked. To run the same checks locally:
+
+```sh
+npx html-validate@11.25.0 index.html
+lychee --offline --include-fragments index.html assets/css/style.css
+scripts/check-assets.sh
+```
+
 ## Lighthouse CI
 
 `.github/workflows/lighthouse.yml` runs [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci)
@@ -85,6 +99,7 @@ assets/images/                  Photos, logo, mix covers
 assets/fonts/                   Self-hosted fonts (WOFF2)
 assets/press/                   Downloadable press photos
 netlify/functions/ra-events.js  Resident Advisor events proxy
+scripts/check-assets.sh         CI check that assets/ paths exist
 lighthouserc.json               Lighthouse CI settings and minimum scores
 .github/workflows/lighthouse.yml  Lighthouse CI workflow
 ```

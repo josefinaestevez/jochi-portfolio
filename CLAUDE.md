@@ -11,7 +11,8 @@ Portfolio and booking site for JOCHI (DJ and producer). Live at https://jochimus
 ## Run, test, build
 
 - Run: `npx netlify-cli dev` serves the site and the function at http://localhost:8888 (Node.js 18+). Any static server works, but the events list then shows its fallback.
-- Test: Lighthouse CI (`.github/workflows/lighthouse.yml`, thresholds in `lighthouserc.json`) runs on every PR against the static files and fails below performance 85, accessibility 95, best practices 95 or SEO 95. Run it locally with `npx @lhci/cli@0.16.1 autorun` (needs Chrome). No unit tests or linter.
+- Test: CI (`.github/workflows/ci.yml`) runs on PRs and pushes to `main`: `html-validate` on `index.html` (config in `.htmlvalidate.json`), an offline `lychee` check of internal links, `#anchors` and CSS asset paths, and a check that `assets/` paths in `index.html` and `main.js` exist. Run locally with `npx html-validate@11.25.0 index.html`, `lychee --offline --include-fragments index.html assets/css/style.css` and `scripts/check-assets.sh`. No unit tests.
+- Lighthouse CI (`.github/workflows/lighthouse.yml`, thresholds in `lighthouserc.json`) also runs on PRs and pushes to `main` against the static files and fails below performance 85, accessibility 95, best practices 95 or SEO 95. Run it locally with `npx @lhci/cli@0.16.1 autorun` (needs Chrome).
 - Build: none. The files are deployed as they are. TODO: confirm the Netlify deploy settings (there is no `netlify.toml`).
 
 ## Structure
@@ -24,6 +25,7 @@ assets/images/                  Photos (.webp, plus "-full" variants for the lig
 assets/fonts/                   Self-hosted fonts
 assets/press/                   Downloadable press photos
 netlify/functions/ra-events.js  Resident Advisor events proxy
+scripts/check-assets.sh         CI check that assets/ paths exist
 lighthouserc.json               Lighthouse CI settings and minimum scores
 ```
 

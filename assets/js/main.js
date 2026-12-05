@@ -312,9 +312,9 @@ function renderMixes() {
   }).join('');
 
   list.querySelectorAll('.mix-row').forEach((row, i) => {
-    row.addEventListener('click', () => openPlayer(MIXES[i]));
+    row.addEventListener('click', () => openPlayer(MIXES[i], row));
     row.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlayer(MIXES[i]); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlayer(MIXES[i], row); }
     });
   });
 }
@@ -326,9 +326,12 @@ const playerThumb  = document.getElementById('mix-player-thumb');
 const playerTitle  = document.getElementById('mix-player-title');
 const playerMeta   = document.getElementById('mix-player-meta');
 const playerClose  = document.getElementById('mix-player-close');
+let playerOpener = null;
 
-function openPlayer(mix) {
-  playerThumb.src     = mix.cover || '';
+function openPlayer(mix, opener) {
+  playerOpener = opener;
+  playerThumb.hidden  = !mix.cover;
+  if (mix.cover) playerThumb.src = mix.cover;
   playerThumb.alt     = mix.title;
   playerTitle.textContent = mix.title;
   playerMeta.textContent  = mix.meta;
@@ -338,7 +341,12 @@ function openPlayer(mix) {
 
 playerClose?.addEventListener('click', () => {
   playerBar.classList.remove('active');
-  setTimeout(() => { playerIframe.src = ''; }, 350);
+  // The closed player is visibility: hidden, so give focus back to the mix row.
+  if (playerBar.contains(document.activeElement)) playerOpener?.focus();
+  setTimeout(() => {
+    // Skip if another mix was opened in the meantime.
+    if (!playerBar.classList.contains('active')) playerIframe.src = '';
+  }, 350);
 });
 
 renderMixes();
