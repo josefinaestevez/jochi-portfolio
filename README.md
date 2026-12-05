@@ -112,10 +112,10 @@ branches do nothing). The site is redeployed if the data changed.
 To redeploy without new data, run **Deploy to GitHub Pages** the same way.
 
 In a public repository, GitHub **disables scheduled workflows after 60 days
-without activity** in the repo, and emails a warning first. The data commits
-the Events workflow makes usually count as activity, but don't rely on it:
-if it shows as disabled in the Actions tab, open it and click
-**Enable workflow**.
+without activity** in the repo, and emails a warning first. The Events
+workflow only commits when the events change, which can be weeks apart, so
+it may get disabled during quiet periods. If it shows as disabled in the
+Actions tab, open it and click **Enable workflow**.
 
 ## Running locally
 
