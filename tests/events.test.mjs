@@ -32,13 +32,23 @@ describe('past/upcoming split', () => {
     assert.equal(isPastEvent(ev('2', '2026-06-13'), today), false);
   });
 
-  // The split uses only the absolute time, never the visitor's time zone.
-  for (const tz of ['America/Los_Angeles', 'Pacific/Honolulu', 'Pacific/Pago_Pago', 'UTC', 'Europe/Madrid', 'Pacific/Kiritimati']) {
-    test(`no off-by-one in ${tz}`, () => {
+  // A visitor's clock, read in their own time zone (UTC offset in minutes in June).
+  // Just after midnight on the next day is still before 12:00 UTC on 13 June in
+  // every zone, so the event is still upcoming: using the visitor's local date
+  // or the UTC date instead would mark it past (west of UTC, late on 12 June
+  // is already 13 June in UTC).
+  const zones = {
+    'Pacific/Pago_Pago': 660, 'Pacific/Honolulu': 600, 'America/Los_Angeles': 420,
+    UTC: 0, 'Europe/Madrid': -120, 'Pacific/Kiritimati': -840,
+  };
+  for (const [tz, offset] of Object.entries(zones)) {
+    test(`no off-by-one for a visitor in ${tz}`, () => {
       process.env.TZ = tz;
-      // Late evening of 12 June in Los Angeles is already 13 June in UTC.
-      assert.equal(isPastEvent(event, todayInEventZone(new Date('2026-06-13T06:00:00Z'))), false);
-      assert.equal(isPastEvent(event, todayInEventZone(new Date('2026-06-13T12:00:00Z'))), true);
+      const local = (d, h, min = 0) => new Date(2026, 5, d, h, min);
+      assert.equal(local(12, 12).getTimezoneOffset(), offset, 'TZ took effect');
+      assert.equal(isPastEvent(event, todayInEventZone(local(12, 23, 59))), false);
+      assert.equal(isPastEvent(event, todayInEventZone(local(13, 0, 30))), false);
+      assert.equal(isPastEvent(event, todayInEventZone(local(14, 12))), true);
     });
   }
 

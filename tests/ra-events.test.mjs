@@ -197,7 +197,7 @@ describe('main', () => {
   });
 
   test('escapes RA error text in annotations and the step summary', async () => {
-    const message = 'bad 100%\r\n::error::injected [link](https://evil.example) <b>`x`</b> # *_|!\\';
+    const message = 'bad 100%\r\n::error::injected [link](https://evil.example) <b>`x`</b> # *_|!\\ see https://bare.example';
     respond({ errors: [{ message }], data: null });
     assert.equal(await main({ output }), 1);
 
@@ -210,6 +210,7 @@ describe('main', () => {
     assert.equal(text.split('\n').filter(Boolean).length, 1, 'the summary gets a single line');
     const body = text.replace(/^- \*\*error\*\*: /, '').replace(/&#\d+;/g, '');
     assert.ok(!/[[\]()<>`*_|#!\\]/.test(body), 'no Markdown or HTML characters left');
-    assert.match(text, /&#91;link&#93;&#40;https:\/\/evil\.example&#41;/);
+    assert.match(text, /&#91;link&#93;&#40;https&#58;\/\/evil\.example&#41;/);
+    assert.ok(!text.includes('https://'), 'bare URLs are not autolinked');
   });
 });
