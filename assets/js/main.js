@@ -28,40 +28,74 @@ navLinks?.querySelectorAll('a').forEach(link => {
 const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
 const lightbox     = document.getElementById('lightbox');
 const lightboxImg  = document.getElementById('lightbox-img');
+const counter      = document.getElementById('lightbox-counter');
 const closeBtn     = document.querySelector('.lightbox-close');
 const prevBtn      = document.querySelector('.lightbox-prev');
 const nextBtn      = document.querySelector('.lightbox-next');
 
-const sources = galleryItems.map(el => {
+const photos = galleryItems.map(el => {
   const img = el.querySelector('img');
-  return img.dataset.full || img.src;
+  return { src: img.dataset.full || img.src, alt: img.alt };
 });
 let current = 0;
+let opener  = null;
+
+function photoLabel(index) {
+  return `Photo ${index + 1} of ${photos.length}`;
+}
 
 function show(index) {
-  current = (index + sources.length) % sources.length;
-  lightboxImg.src = sources[current];
+  current = (index + photos.length) % photos.length;
+  lightboxImg.src = photos[current].src;
+  lightboxImg.alt = photos[current].alt;
+  if (counter) counter.textContent = photoLabel(current);
   for (const offset of [-1, 1]) {
-    new Image().src = sources[(current + offset + sources.length) % sources.length];
+    new Image().src = photos[(current + offset + photos.length) % photos.length].src;
+  }
+}
+
+function isLightboxOpen() {
+  return lightbox && !lightbox.hidden;
+}
+
+// Everything outside the dialog is made inert while it is open.
+// Only elements that weren't inert already are touched, and only they are restored.
+let inertedByLightbox = [];
+
+function setBackgroundInert(inert) {
+  if (inert) {
+    inertedByLightbox = Array.from(document.body.children)
+      .filter(el => el !== lightbox && el.tagName !== 'SCRIPT' && !el.inert);
+    inertedByLightbox.forEach(el => { el.inert = true; });
+  } else {
+    inertedByLightbox.forEach(el => { el.inert = false; });
+    inertedByLightbox = [];
   }
 }
 
 function openLightbox(index) {
+  opener = galleryItems[index];
   show(index);
-  lightbox.classList.add('active');
+  lightbox.hidden = false;
+  setBackgroundInert(true);
   document.body.style.overflow = 'hidden';
-  closeBtn.focus();
+  closeBtn?.focus();
 }
 
 function closeLightbox() {
-  lightbox.classList.remove('active');
+  lightbox.hidden = true;
+  setBackgroundInert(false);
   document.body.style.overflow = '';
-  galleryItems[current]?.focus();
+  opener?.focus();
+  opener = null;
 }
 
 galleryItems.forEach((item, i) => {
-  item.addEventListener('click', () => openLightbox(i));
+  item.setAttribute('role', 'button');
   item.setAttribute('tabindex', '0');
+  item.setAttribute('aria-haspopup', 'dialog');
+  item.setAttribute('aria-label', `Open ${photoLabel(i).toLowerCase()}`);
+  item.addEventListener('click', () => openLightbox(i));
   item.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(i); }
   });
@@ -72,11 +106,29 @@ prevBtn?.addEventListener('click', () => show(current - 1));
 nextBtn?.addEventListener('click', () => show(current + 1));
 lightbox?.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
 
+// Keep Tab inside the dialog while it is open.
+function trapFocus(e) {
+  const focusable = [closeBtn, prevBtn, nextBtn].filter(Boolean);
+  const first = focusable[0];
+  const last  = focusable[focusable.length - 1];
+  if (!lightbox.contains(document.activeElement)) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  } else if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
 document.addEventListener('keydown', e => {
-  if (!lightbox?.classList.contains('active')) return;
-  if (e.key === 'Escape')     closeLightbox();
-  if (e.key === 'ArrowLeft')  show(current - 1);
-  if (e.key === 'ArrowRight') show(current + 1);
+  if (!isLightboxOpen()) return;
+  if (e.key === 'Tab')        trapFocus(e);
+  if (e.key === 'Escape')     { e.preventDefault(); closeLightbox(); }
+  if (e.key === 'ArrowLeft')  { e.preventDefault(); show(current - 1); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1); }
 });
 
 // ===== RA EVENTS =====
@@ -127,48 +179,58 @@ function span(className, text) {
   return el;
 }
 
-function renderEventList(events, container) {
+function eventRow(ev, today) {
+  const venue   = ev.venue?.name ?? '';
+  const city    = ev.venue?.area?.name ?? '';
+  const country = ev.venue?.area?.country?.name ?? '';
+  const loc     = [city, country].filter(Boolean).join(', ');
+
+  const row = document.createElement('a');
+  row.className = 'event-row';
+  row.classList.toggle('is-past', isPastEvent(ev, today));
+  row.href   = eventUrl(ev.contentUrl);
+  row.target = '_blank';
+  row.rel    = 'noopener';
+
+  row.append(
+    span('event-date', fmtDate(ev.date)),
+    span('event-sep', '/'),
+    span('event-name', ev.title || venue || '—'),
+  );
+  if (venue) row.append(span('event-sep', '/'), span('event-venue', venue));
+  if (loc)   row.append(span('event-sep', '/'), span('event-location', loc));
+  row.append(span('event-arrow', '↗'));
+  return row;
+}
+
+// #events-status is a live region that stays in place, so screen readers
+// announce the loading, empty and error messages when its text changes.
+// The Resident Advisor link right after #events-list is the way forward.
+function setEventsStatus(status, message) {
+  status.textContent = message;
+  status.hidden = !message;
+}
+
+function renderEventList(events, list, status) {
+  list.querySelectorAll('.event-row').forEach(row => row.remove());
   if (!events.length) {
-    container.innerHTML = '<p class="events-empty">No events to show.</p>';
+    setEventsStatus(status, 'No events to show right now. See the full list on Resident Advisor below.');
     return;
   }
   const today = todayInEventZone();
-  const rows = events.map(ev => {
-    const venue   = ev.venue?.name ?? '';
-    const city    = ev.venue?.area?.name ?? '';
-    const country = ev.venue?.area?.country?.name ?? '';
-    const loc     = [city, country].filter(Boolean).join(', ');
-
-    const row = document.createElement('a');
-    row.className = 'event-row';
-    row.classList.toggle('is-past', isPastEvent(ev, today));
-    row.href   = eventUrl(ev.contentUrl);
-    row.target = '_blank';
-    row.rel    = 'noopener';
-
-    row.append(
-      span('event-date', fmtDate(ev.date)),
-      span('event-sep', '/'),
-      span('event-name', ev.title || venue || '—'),
-    );
-    if (venue) row.append(span('event-sep', '/'), span('event-venue', venue));
-    if (loc)   row.append(span('event-sep', '/'), span('event-location', loc));
-    row.append(span('event-arrow', '↗'));
-    return row;
-  });
-  container.replaceChildren(...rows);
+  setEventsStatus(status, '');
+  list.append(...events.map(ev => eventRow(ev, today)));
 }
 
-function renderError(container) {
-  container.innerHTML = `<p class="events-empty">
-    Couldn't load events.
-    <a href="${RA_PROFILE}" target="_blank" rel="noopener">View on Resident Advisor →</a>
-  </p>`;
+function renderError(list, status) {
+  list.querySelectorAll('.event-row').forEach(row => row.remove());
+  setEventsStatus(status, 'Couldn\'t load events. See them on Resident Advisor below.');
 }
 
 async function initEvents() {
-  const list = document.getElementById('events-list');
-  if (!list) return;
+  const list   = document.getElementById('events-list');
+  const status = document.getElementById('events-status');
+  if (!list || !status) return;
 
   try {
     const { upcoming, past } = await fetchEvents();
@@ -185,10 +247,10 @@ async function initEvents() {
     const future = all.filter(ev => !isPastEvent(ev, today)).sort((a, b) => new Date(a.date) - new Date(b.date));
     const done   = all.filter(ev =>  isPastEvent(ev, today)).sort((a, b) => new Date(b.date) - new Date(a.date));
 
-    renderEventList([...future, ...done], list);
+    renderEventList([...future, ...done], list, status);
   } catch (err) {
     console.warn('RA events fetch failed:', err.message);
-    renderError(list);
+    renderError(list, status);
   }
 }
 
@@ -202,7 +264,7 @@ const MIXES = [
     meta: 'Born2B · Jun \'26',
     url: 'https://soundcloud.com/jochimusica/trencadisc-born2b',
     trackId: '2381227773',
-    cover: 'assets/images/trencadisc-born2b.jpg',
+    cover: 'assets/images/trencadisc-born2b.webp',
   },
   {
     num: '03',
@@ -210,7 +272,7 @@ const MIXES = [
     meta: 'Macarena · Jan \'25 · 1h30',
     url: 'https://soundcloud.com/jochimusica/moonrise-sessions-vol-3',
     trackId: '2245589858',
-    cover: 'assets/images/moonrise-3.jpg',
+    cover: 'assets/images/moonrise-3.webp',
   },
   {
     num: '02',
@@ -218,7 +280,7 @@ const MIXES = [
     meta: 'Minimal Deep Tech · 1h',
     url: 'https://soundcloud.com/jochimusica/moonrise-sessions-vol-2',
     trackId: '2152516557',
-    cover: 'assets/images/moonrise-2.jpg',
+    cover: 'assets/images/moonrise-2.webp',
   },
   {
     num: '01',
@@ -226,7 +288,7 @@ const MIXES = [
     meta: 'Sin Sync · Rouge Cocktail Club',
     url: 'https://soundcloud.com/jochimusica/moonrise-sessions-vol-1',
     trackId: '2113815915',
-    cover: 'assets/images/moonrise-1.jpg',
+    cover: 'assets/images/moonrise-1.webp',
   },
 ];
 

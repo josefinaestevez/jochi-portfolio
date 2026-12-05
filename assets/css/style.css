@@ -1,7 +1,7 @@
 /* ===== FONTS ===== */
 @font-face {
   font-family: 'Instrument Serif';
-  src: url('../fonts/InstrumentSerif-Regular.ttf') format('truetype');
+  src: url('../fonts/InstrumentSerif-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -9,7 +9,7 @@
 
 @font-face {
   font-family: 'Instrument Serif';
-  src: url('../fonts/InstrumentSerif-Italic.ttf') format('truetype');
+  src: url('../fonts/InstrumentSerif-Italic.woff2') format('woff2');
   font-weight: 400;
   font-style: italic;
   font-display: swap;
@@ -17,10 +17,47 @@
 
 @font-face {
   font-family: 'Manrope';
-  src: url('../fonts/Manrope-VariableFont_wght.ttf') format('truetype');
+  src: url('../fonts/Manrope-VariableFont_wght.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+}
+
+/* Space Mono, latin and latin-ext subsets from Google Fonts (same unicode-range split). */
+@font-face {
+  font-family: 'Space Mono';
+  src: url('../fonts/SpaceMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  src: url('../fonts/SpaceMono-Regular-latin-ext.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  src: url('../fonts/SpaceMono-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  src: url('../fonts/SpaceMono-Bold-latin-ext.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 /* ===== RESET ===== */
@@ -38,7 +75,7 @@
   --border-purple: rgba(157, 135, 200, 0.2);
 
   --text:         #f4f2ec;
-  --text-muted:   #525050;
+  --text-muted:   #868484;
   --text-dim:     rgba(244, 242, 236, 0.55);
 
   --purple:       #9d87c8;
@@ -442,12 +479,12 @@ a {
   transition: opacity 0.2s;
 }
 
-.event-row:first-child {
+.event-row:first-of-type {
   border-top: 1px solid var(--border);
 }
 
-.event-row:hover {
-  opacity: 0.7;
+.event-row:hover .event-name {
+  color: var(--purple-pale);
 }
 
 .event-row:hover .event-arrow {
@@ -497,12 +534,10 @@ a {
   white-space: nowrap;
 }
 
-.event-row.is-past {
-  opacity: 0.45;
-}
-
-.event-row.is-past:hover {
-  opacity: 0.7;
+/* Past rows are dimmed with colour and an italic name, not opacity, so their text keeps 4.5:1 contrast. */
+.event-row.is-past .event-name {
+  color: var(--text-muted);
+  font-style: italic;
 }
 
 .event-arrow {
@@ -514,18 +549,12 @@ a {
   flex-shrink: 0;
 }
 
-.events-loading,
-.events-empty {
+.events-status {
   padding: 48px 0 24px;
   font-family: var(--font-mono);
   font-size: 0.62rem;
   letter-spacing: 0.14em;
   color: var(--text-muted);
-}
-
-.events-empty a {
-  color: var(--purple-pale);
-  border-bottom: 1px solid var(--border-purple);
 }
 
 .events-ra-link {
@@ -757,6 +786,7 @@ a {
 
 .gallery-credit a {
   color: var(--text-muted);
+  border-bottom: 1px solid var(--border-purple);
   transition: color 0.2s;
 }
 
@@ -810,14 +840,14 @@ a {
   inset: 0;
   background: rgba(4, 3, 8, 0.97);
   z-index: 200;
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
 }
 
-.lightbox.active {
-  display: flex;
+.lightbox[hidden] {
+  display: none;
 }
 
 .lightbox #lightbox-img {
@@ -858,8 +888,31 @@ a {
 
 .lightbox-close:hover,
 .lightbox-prev:hover,
-.lightbox-next:hover {
+.lightbox-next:hover,
+.lightbox-close:focus-visible,
+.lightbox-prev:focus-visible,
+.lightbox-next:focus-visible {
   color: var(--purple-pale);
+}
+
+.lightbox-close:focus-visible,
+.lightbox-prev:focus-visible,
+.lightbox-next:focus-visible,
+.gallery-item:focus-visible {
+  outline: 2px solid var(--purple-pale);
+  outline-offset: -2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ===== INSTAGRAM ===== */
@@ -962,6 +1015,7 @@ a {
 
 .presskit-offer a {
   color: var(--purple-pale);
+  border-bottom: 1px solid var(--border-purple);
   transition: color 0.2s;
 }
 
