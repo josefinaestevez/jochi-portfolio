@@ -125,23 +125,39 @@ Any static file server works, for example:
 python3 -m http.server
 ```
 
-then open http://localhost:8000. The events come from
+then open http://localhost:8000. Opening `index.html` straight from disk
+(`file://`) doesn't work: `main.js` is an ES module and the events are fetched.
+The events come from
 the committed JSON file. To refresh `assets/data/events.json` locally, run
 `node .github/scripts/ra-events.mjs` (Node.js 18 or later).
 
 ## Checks
 
 CI (`.github/workflows/ci.yml`) runs on every pull request and on pushes to
-`main`. It validates `index.html` with [html-validate](https://html-validate.org/)
+`main`. It runs the unit tests in `tests/`, validates `index.html` with [html-validate](https://html-validate.org/)
 (rules in `.htmlvalidate.json`) and checks internal links, `#anchors` and asset
 paths offline with [lychee](https://lychee.cli.rs/). External links are not
 checked. To run the same checks locally:
 
 ```sh
+node --test 'tests/*.test.mjs'
 npx html-validate@11.25.0 index.html
 lychee --offline --include-fragments index.html assets/css/style.css
 scripts/check-assets.sh
 ```
+
+The unit tests use only Node's built-in test runner (`node:test`, Node.js 22;
+no `package.json`, nothing to install):
+
+- `tests/ra-events.test.mjs` runs `.github/scripts/ra-events.mjs` with a fake
+  `fetch` and writes to a temp dir: which fields and URLs are kept, invalid
+  events dropped, duplicates and order, and that failures, timeouts, empty or
+  partial responses keep the existing file, with RA's error text escaped.
+- `tests/events.test.mjs` covers `assets/js/events.js`, the pure helpers the
+  page uses: the upcoming/past split in several time zones, date formatting,
+  ordering, and the `ra.co`-only links.
+
+`tests/` is not part of the deployed site.
 
 ## Lighthouse CI
 
@@ -181,7 +197,8 @@ Reports are written to `.lighthouseci/` (git-ignored).
 ```
 index.html                      Single page
 assets/css/style.css            Styles
-assets/js/main.js               Navigation, gallery lightbox, mixes, events
+assets/js/main.js               Navigation, gallery lightbox, mixes, events (ES module)
+assets/js/events.js             Event helpers: upcoming/past split, dates, order, links
 assets/data/events.json         RA events (written by the Events workflow)
 assets/images/                  Photos, logo, mix covers
 assets/fonts/                   Self-hosted fonts (WOFF2)
@@ -189,7 +206,8 @@ assets/press/                   Downloadable press photos
 .github/workflows/deploy.yml    GitHub Pages deploy (also called by the Events workflow)
 .github/workflows/events.yml    Daily events update
 .github/scripts/ra-events.mjs   Fetches and sanitizes the RA events
-scripts/check-assets.sh         CI check that assets/ paths exist
+scripts/check-assets.sh         CI check that assets/ paths and JS imports exist
+tests/                          Unit tests (node --test), not deployed
 lighthouserc.json               Lighthouse CI settings and minimum scores
 .github/workflows/lighthouse.yml  Lighthouse CI workflow
 ```
