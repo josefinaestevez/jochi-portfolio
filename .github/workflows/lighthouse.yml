@@ -24,7 +24,7 @@ jobs:
           node-version: 22
 
       # Serves the repo as static files and checks the scores in lighthouserc.json.
-      # Events and Instagram posts come from the committed files in assets/data/.
+      # Events come from the committed assets/data/events.json.
       - name: Run Lighthouse CI
         run: npx --yes @lhci/cli@0.16.1 autorun
 

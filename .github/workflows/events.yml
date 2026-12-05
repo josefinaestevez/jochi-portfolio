@@ -20,9 +20,8 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
-    # One run of this workflow at a time. events.yml and instagram.yml use
-    # separate groups (a shared one would let one cancel the other's pending
-    # run); a push that loses a race with the other is retried below.
+    # One run of this workflow at a time. A push that loses a race with
+    # another push to main is retried below.
     concurrency:
       group: events-update
       cancel-in-progress: false
@@ -52,8 +51,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           cp "$file" "$RUNNER_TEMP/data.json"
-          # If main moved since checkout (a merged PR, or the other data
-          # workflow), the push is rejected. Then the new file is committed
+          # If main moved since checkout (e.g. a merged PR), the push is
+          # rejected. Then the new file is committed
           # again on top of the new head of main and pushed: never a rebase
           # or a force push.
           for attempt in 1 2 3; do
