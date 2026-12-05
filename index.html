@@ -30,10 +30,6 @@
   <meta property="og:image" content="https://josefinaestevez.github.io/jochi-portfolio/assets/images/3.jpg">
   <title>JOCHI — DJ &amp; Producer</title>
   <link rel="stylesheet" href="assets/css/style.css">
-  <!-- main.js imports events.js on demand: fetch it now instead of after main.js runs.
-       Both are low priority: module scripts default to high, which competes with the
-       hero images and costs Lighthouse performance (a classic script here was medium). -->
-  <link rel="modulepreload" href="assets/js/events.js" fetchpriority="low">
 </head>
 <body>
 
@@ -204,6 +200,9 @@
     </div>
   </section>
 
+  <!-- Low priority: module scripts default to high, which competes with the hero
+       images and costs Lighthouse performance (a classic script here was medium).
+       events.js is not preloaded for the same reason; main.js imports it on demand. -->
   <script type="module" src="assets/js/main.js" fetchpriority="low"></script>
 </body>
 </html>
