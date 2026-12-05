@@ -915,72 +915,6 @@ a {
   border: 0;
 }
 
-/* ===== INSTAGRAM ===== */
-#instagram {
-  padding: 140px 0;
-  border-top: 1px solid var(--border);
-}
-
-#instagram > .container:first-child {
-  margin-bottom: 56px;
-}
-
-.instagram-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--gap);
-  padding: 0 var(--gap);
-}
-
-.instagram-grid[hidden] {
-  display: none;
-}
-
-.instagram-item {
-  display: block;
-  overflow: hidden;
-  position: relative;
-  aspect-ratio: 1;
-}
-
-.instagram-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  filter: saturate(0.88);
-}
-
-.instagram-item::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(30, 18, 40, 0);
-  transition: background 0.35s;
-  pointer-events: none;
-}
-
-.instagram-item:hover img {
-  transform: scale(1.04);
-  filter: saturate(1);
-}
-
-.instagram-item:hover::after {
-  background: rgba(30, 18, 40, 0.25);
-}
-
-.instagram-video-badge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  font-family: var(--font-mono);
-  font-size: 0.55rem;
-  letter-spacing: 0.1em;
-  color: rgba(244, 242, 236, 0.7);
-  pointer-events: none;
-  z-index: 1;
-}
-
 /* ===== CONTACT ===== */
 #contact {
   padding: 140px 0;
@@ -1210,8 +1144,7 @@ footer {
     font-size: clamp(5.5rem, 26vw, 7.5rem);
   }
 
-  #about, #music, #gallery, #instagram, #contact { padding: 88px 0; }
-  .instagram-grid { grid-template-columns: repeat(2, 1fr); gap: 2px; padding: 0 2px; }
+  #about, #music, #gallery, #contact { padding: 88px 0; }
   #music { padding-bottom: 0; }
 
   .about-image::after { display: none; }

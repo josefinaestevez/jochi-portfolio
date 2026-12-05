@@ -3,10 +3,10 @@ name: Deploy to GitHub Pages
 # Publishes the site to GitHub Pages. Only the site files are uploaded
 # (index.html and assets/), not the repo's tooling, docs or workflows.
 #
-# Runs on pushes to main, on demand, and when called by the data workflows
-# (events.yml, instagram.yml) after they commit new data: their commits are
-# pushed with GITHUB_TOKEN, which does not trigger a push event, so they call
-# this workflow directly. On pull requests it only builds the artifact.
+# Runs on pushes to main, on demand, and when called by the Events workflow
+# (events.yml) after it commits new data: its commits are pushed with
+# GITHUB_TOKEN, which does not trigger a push event, so it calls this
+# workflow directly. On pull requests it only builds the artifact.
 
 on:
   push:
@@ -60,7 +60,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The head of main, not the triggering commit: a data workflow calls
+          # The head of main, not the triggering commit: the Events workflow calls
           # this right after pushing a commit its own trigger doesn't include.
           ref: main
 
