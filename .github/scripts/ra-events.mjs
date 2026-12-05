@@ -157,10 +157,10 @@ function escapeCommand(value) {
 }
 
 // Escapes text for the Markdown step summary, so RA's error messages can't add markup or links
-// (`:` too, so bare URLs aren't autolinked). Line breaks become spaces, so the message stays
-// on its list item's line.
+// (`:`, `.` and `@` too, so bare URLs, `www.` domains and emails aren't autolinked). Line
+// breaks become spaces, so the message stays on its list item's line.
 function escapeMarkdown(value) {
-  return value.replace(/\s+/g, ' ').replace(/[&<>[\]()`*_\\|#!:]/g, ch => `&#${ch.charCodeAt(0)};`);
+  return value.replace(/\s+/g, ' ').replace(/[&<>[\]()`*_\\|#!:.@]/g, ch => `&#${ch.charCodeAt(0)};`);
 }
 
 function annotate(level, message) {
