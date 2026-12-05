@@ -2,34 +2,59 @@
 
 Portfolio and booking site for JOCHI, a DJ and producer based in Barcelona.
 
-**Live:** https://jochimusica.netlify.app/
+**Live:** https://josefinaestevez.github.io/jochi-portfolio/
 
 ## Stack
 
 - Plain HTML, CSS and JavaScript — no framework, no build step
 - Self-hosted WOFF2 fonts (Instrument Serif, Manrope, Space Mono)
 - SoundCloud embeds for mixes
-- One [Netlify Function](https://docs.netlify.com/functions/overview/) for event listings
-- A scheduled GitHub Actions workflow for the Instagram feed
-- Hosted on Netlify
+- Scheduled GitHub Actions workflows that refresh the events list and the
+  Instagram feed as static JSON files
+- Hosted on [GitHub Pages](https://pages.github.com/), deployed by a GitHub
+  Actions workflow
 
 ## Architecture
 
-The site is static. The dynamic parts are the events list, which comes
-from Resident Advisor (RA), and the Instagram grid (see
-[Instagram feed](#instagram-feed)).
+The site is fully static: no server code, no serverless functions. The two
+parts that change over time, the events list (from Resident Advisor) and the
+Instagram grid, are JSON files in `assets/data/` that scheduled GitHub
+Actions workflows refresh and commit. The browser only ever reads those
+files, through relative paths, so the site works the same at a domain root
+or under a subpath like `/jochi-portfolio/`.
 
-RA has no public API, so `netlify/functions/ra-events.js` queries the same
-GraphQL endpoint the ra.co website uses. It runs a fixed query for the
-artist's upcoming and past events and returns `{ upcoming, past }`. The
-function takes no input (requests with a query string get a 400), so it
-can't be used as a general proxy to RA. Complete responses are cached at
-Netlify's CDN for an hour; partial ones (RA returned errors) are not cached.
+| File                         | Written by                        | Schedule (UTC)      |
+| ---------------------------- | --------------------------------- | ------------------- |
+| `assets/data/events.json`    | `.github/workflows/events.yml`    | daily at 04:41      |
+| `assets/data/instagram.json` | `.github/workflows/instagram.yml` | daily at 06:17      |
+
+Both workflows can also be run by hand (see [Manual updates](#manual-updates)).
+They share a concurrency group (`data-update`), so they never push to `main`
+at the same time, and both push straight to `main` with the default
+`GITHUB_TOKEN`. If branch protection is ever turned on for `main`, allow
+GitHub Actions to push or the data stops updating.
+
+## Events
+
+`.github/workflows/events.yml` runs `.github/scripts/ra-events.mjs` (Node,
+no dependencies). RA has no public API, so the script queries the same
+GraphQL endpoint the ra.co website uses, with a fixed query for the artist's
+upcoming and past events (20 of each). It keeps only what the list needs
+(id, date, title, venue, city, country, and the ra.co event URL, `https:`
+only), drops duplicates, sorts by date, and writes
+`{ "events": [...] }`. The file is committed only when it changed.
 
 This endpoint is **undocumented and unofficial**: it can change or break
-without notice. If it fails or returns no events, the page shows a message
-pointing to the RA profile link right below the list. The message sits in a
-`role="status"` live region, so screen readers announce it.
+without notice. When the request fails, returns GraphQL errors or an
+unexpected shape, the run **fails** (GitHub emails a failure notice) and the
+file is left as it is. When RA returns no events at all, the run warns and
+also keeps the file, so a bad response never wipes the list.
+
+The browser decides which events are upcoming and which are past from the
+current date, so the split stays right even though the file can be up to a
+day old. While the file loads, and if it is empty or can't be loaded, a
+message in the `#events-status` live region (announced by screen readers)
+points to the RA profile link right below the list.
 
 ## Instagram feed
 
@@ -43,9 +68,6 @@ with the token stored in the `INSTAGRAM_TOKEN` repository secret, keeps only
 the fields the grid needs (post id, image URL, permalink, whether it is a
 video) and only `https:` URLs, and commits the file when it changed.
 Instagram image URLs expire after a while, so expect a commit most days.
-The workflow pushes straight to `main` with the default `GITHUB_TOKEN`; if
-branch protection is ever turned on for `main`, allow GitHub Actions to push
-or the feed stops updating.
 
 If the secret is not set, the workflow skips the update and leaves the file
 as it is. If the file has no posts (as committed), the page shows only the
@@ -87,17 +109,61 @@ token, replace the `INSTAGRAM_TOKEN` secret (step 3) and run the workflow
 again. Until then, the site keeps the last posts; any whose images no longer
 load are hidden.
 
+## Deploy
+
+`.github/workflows/deploy.yml` publishes the site to GitHub Pages with the
+official actions (`configure-pages`, `upload-pages-artifact`,
+`deploy-pages`). It copies only the site files (`index.html` and `assets/`)
+into the artifact, so the workflows, docs, scripts and config in the repo are
+not published.
+
+It runs:
+
+- on every push to `main` (merging a PR deploys it);
+- when the Events or Instagram workflow committed new data. Commits pushed
+  with `GITHUB_TOKEN` do not trigger other workflows, so a push event never
+  fires for them; instead each data workflow calls `deploy.yml` as a
+  reusable workflow after it commits;
+- by hand from **Actions > Deploy to GitHub Pages > Run workflow**.
+
+It always publishes the head of `main`, and only deploys from `main`. On pull
+requests it only builds the artifact, as a check. Deploys run one at a time.
+
+GitHub Pages serves every file with `Cache-Control: max-age=600`, so a
+change can take up to 10 minutes to show for returning visitors. There are
+no custom headers or redirects (Pages doesn't support them). No `.nojekyll`
+file is needed: Jekyll only runs when Pages builds from a branch, not when a
+workflow uploads the files.
+
+The Open Graph image (`og:image` in `index.html`) has to be an absolute URL;
+change it if the site moves to a custom domain. Everything else uses
+relative paths.
+
+## Manual updates
+
+To refresh the data now instead of waiting for the schedule, open
+**Actions**, pick **Events** or **Instagram feed**, and click
+**Run workflow** (on `main`). The site is redeployed if the data changed.
+To redeploy without new data, run **Deploy to GitHub Pages** the same way.
+
+In a public repository, GitHub **disables scheduled workflows after 60 days
+without activity** in the repo, and emails a warning first. The data commits
+the workflows make usually count as activity, but don't rely on it: if a
+workflow shows as disabled in the Actions tab, open it and click
+**Enable workflow**. Remember that the Instagram token also needs a run at
+least every 60 days (see [Token renewal](#token-renewal)).
+
 ## Running locally
 
-Requires Node.js 18 or later.
+Any static file server works, for example:
 
 ```sh
-npx netlify-cli dev
+python3 -m http.server
 ```
 
-This serves the site and the function together at http://localhost:8888.
-Any static file server works too (e.g. `python3 -m http.server`), but the
-events list will show its fallback because the function won't be available.
+then open http://localhost:8000. The events and Instagram posts come from
+the committed JSON files. To refresh `assets/data/events.json` locally, run
+`node .github/scripts/ra-events.mjs` (Node.js 18 or later).
 
 ## Checks
 
@@ -117,7 +183,7 @@ scripts/check-assets.sh
 
 `.github/workflows/lighthouse.yml` runs [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci)
 on every pull request and push to `main`. It serves the repo as static files
-(not the Netlify deploy) and fails if the median of five runs scores below:
+(not the deployed site) and fails if the median of five runs scores below:
 
 | Category       | Minimum |
 | -------------- | ------- |
@@ -126,9 +192,8 @@ on every pull request and push to `main`. It serves the repo as static files
 | Best practices | 95      |
 | SEO            | 95      |
 
-Thresholds live in `lighthouserc.json`. The RA function isn't served in CI,
-so the events fallback is what gets audited (its 404 shows up as a console
-error under Best practices). The HTML reports are uploaded as the
+Thresholds live in `lighthouserc.json`. Events and Instagram posts come from
+the committed files in `assets/data/`. The HTML reports are uploaded as the
 `lighthouse-reports` artifact of the run.
 
 To run it locally (needs Chrome):
@@ -153,11 +218,14 @@ Reports are written to `.lighthouseci/` (git-ignored).
 index.html                      Single page
 assets/css/style.css            Styles
 assets/js/main.js               Navigation, gallery lightbox, mixes, events, Instagram
+assets/data/events.json         RA events (written by the Events workflow)
 assets/data/instagram.json      Instagram posts (written by the workflow)
 assets/images/                  Photos, logo, mix covers
 assets/fonts/                   Self-hosted fonts (WOFF2)
 assets/press/                   Downloadable press photos
-netlify/functions/ra-events.js  Resident Advisor events proxy
+.github/workflows/deploy.yml    GitHub Pages deploy (also called by the data workflows)
+.github/workflows/events.yml    Daily events update
+.github/scripts/ra-events.mjs   Fetches and sanitizes the RA events
 .github/workflows/instagram.yml Daily Instagram feed update
 .github/scripts/instagram-feed.mjs  Fetches and sanitizes the Instagram posts
 scripts/check-assets.sh         CI check that assets/ paths exist
