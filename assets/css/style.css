@@ -475,8 +475,42 @@ a {
   transition: opacity 0.2s;
 }
 
-.event-row:first-of-type {
-  border-top: 1px solid var(--border);
+/* "Upcoming" / "Past" sub-headings; their bottom border is the top line of the rows below. */
+.events-heading {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 400;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.events-heading ~ .events-heading {
+  margin-top: 56px;
+}
+
+/* Stands in for the rows when nothing is upcoming. */
+.events-none {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.events-none a {
+  color: var(--purple-pale);
+  text-decoration: underline;
+  text-decoration-color: var(--border-purple);
+  text-underline-offset: 3px;
+  transition: color 0.2s;
+}
+
+.events-none a:hover {
+  color: var(--text);
 }
 
 .event-row:hover .event-name {
@@ -605,27 +639,50 @@ a {
 #music .container {
   display: grid;
   grid-template-rows: auto auto auto;
+  /* Also the space below the section on phones, where #music has no bottom padding. */
+  margin-bottom: 56px;
 }
 
 #music .section-title {
   margin-bottom: 40px;
 }
 
+/* Sized for the current 4 mixes: one row of 4 on wide screens, 2x2 on tablets, 1 column on
+   phones. Revisit the column counts if the number of mixes changes. */
 .mixes-list {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 24px;
 }
 
+/* Each card is a <button>: drop the native button look. */
 .mix-row {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
   color: inherit;
+  cursor: pointer;
   overflow: hidden;
   position: relative;
 }
 
+/* The ring is drawn on the cover, like the gallery photos (.gallery-item:focus-visible). */
+.mix-row:focus-visible {
+  outline: none;
+}
+
+.mix-row:focus-visible .mix-cover-overlay {
+  outline: 2px solid var(--purple-pale);
+  outline-offset: -2px;
+}
+
 .mix-cover-wrap {
+  display: block;
   position: relative;
   overflow: hidden;
   aspect-ratio: 1;
@@ -641,6 +698,7 @@ a {
 }
 
 .mix-thumb-placeholder {
+  display: block;
   width: 100%;
   aspect-ratio: 1;
   background: var(--surface);
@@ -673,11 +731,28 @@ a {
   filter: saturate(1);
 }
 
+/* Separate from :hover, so browsers without :focus-visible keep the hover rule. */
+.mix-row:focus-visible .mix-thumb {
+  transform: scale(1.04);
+  filter: saturate(1);
+}
+
 .mix-row:hover .mix-cover-overlay {
   background: rgba(7, 7, 7, 0.45);
 }
 
+/* Separate from :hover, so browsers without :focus-visible keep the hover rule. */
+.mix-row:focus-visible .mix-cover-overlay {
+  background: rgba(7, 7, 7, 0.45);
+}
+
 .mix-row:hover .mix-play {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Separate from :hover, so browsers without :focus-visible keep the hover rule. */
+.mix-row:focus-visible .mix-play {
   opacity: 1;
   transform: translateY(0);
 }
@@ -723,56 +798,17 @@ a {
   margin-top: 28px;
 }
 
+@media (max-width: 960px) {
+  .mixes-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 600px) {
   .mixes-list {
     grid-template-columns: 1fr;
     gap: 32px;
   }
-}
-
-/* ===== MUSIC ===== */
-#music {
-  padding: 140px 0;
-}
-
-#music .container {
-  margin-bottom: 56px;
-}
-
-.sc-wrap {
-  max-width: var(--max-w);
-  margin: 0 auto;
-  padding: 0 40px;
-}
-
-.sc-frame {
-  border: 1px solid var(--border);
-  overflow: hidden;
-  background: #0d0a14;
-}
-
-.sc-frame iframe {
-  display: block;
-  opacity: 0.92;
-}
-
-.sc-link {
-  display: inline-block;
-  margin-top: 20px;
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  text-decoration: none;
-  transition: color 0.2s;
-}
-
-.sc-link:hover {
-  color: var(--purple-pale);
-  text-decoration: underline;
-  text-decoration-color: var(--border-purple);
-  text-underline-offset: 3px;
 }
 
 /* ===== GALLERY ===== */
@@ -1310,4 +1346,7 @@ html:has(.mix-player.active) {
 
   /* A still ring instead of a spinning one. */
   .lightbox.is-loading::after { animation: lightbox-appear 0.2s 0.25s both; }
+
+  /* Own rule: a browser without :focus-visible would drop the whole list above. */
+  .mix-row:focus-visible .mix-thumb { transform: none; }
 }

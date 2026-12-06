@@ -59,7 +59,14 @@ without notice. The file is never overwritten with worse data:
 
 The browser decides which events are upcoming and which are past from the
 current date, so the split stays right even though the file can be up to a
-day old. While the file loads, and if it is empty or can't be loaded, a
+day old. An event stays under "Upcoming" until its day has ended everywhere
+(UTC-12), so last night's gig moves to "Past" at 12:00 UTC the next day. The
+list has an "Upcoming" sub-heading, and a "Past" one when there are past
+events; with nothing upcoming it says "No upcoming dates — booking open",
+linking to `#contact`.
+Only the six most recent past events are shown; when older ones are left out,
+the Resident Advisor link below the list reads "More past events on Resident
+Advisor". While the file loads, and if it is empty or can't be loaded, a
 message in the `#events-status` live region (announced by screen readers)
 points to the RA profile link right below the list.
 
@@ -136,6 +143,62 @@ The events come from
 the committed JSON file. To refresh `assets/data/events.json` locally, run
 `node .github/scripts/ra-events.mjs` (Node.js 18 or later).
 
+## Images
+
+Photos are WebP files in `assets/images/`. The browser picks a size from
+`srcset`/`sizes`, so phones don't download desktop-sized files:
+
+- **Hero:** `hero-960`, `hero-1280`, `hero-1600`, `hero-1920` and
+  `hero-2400.webp`. `sizes` is `max(100vw, 66svh, 424px)`, the width the photo
+  is drawn at (it covers the full-height hero, aspect ratio 1280×1933).
+- **Gallery:** each photo has a thumbnail (`NAME.webp`, 795 to 1060 px wide),
+  two smaller copies (`NAME-480.webp`, `NAME-640.webp`) and a large version for
+  the lightbox (`NAME-full.webp`, read from `data-full`). `sizes` matches the
+  grid: half the viewport up to 960px wide, a third above.
+
+The copies are made with `cwebp` (`brew install webp` or `apt install webp`).
+The gallery copies come from `NAME-full.webp`; the output is deterministic, so
+running this again rewrites the existing copies with the same bytes. From the
+repo root:
+
+```sh
+(
+  cd assets/images || exit 1
+  for f in *-full.webp; do
+    [ -f "$f" ] || continue
+    n=${f%-full.webp}
+    for w in 480 640; do cwebp -q 82 -m 6 -resize "$w" 0 "$f" -o "$n-$w.webp"; done
+  done
+)
+```
+
+To add a gallery photo, start from the original (JPEG or PNG) and make the
+large and thumbnail versions, then run the loop above:
+
+```sh
+cwebp -q 82 -m 6 -resize 0 2000 original.jpg -o assets/images/NAME-full.webp
+cwebp -q 85 -m 6 -resize 0 1200 original.jpg -o assets/images/NAME.webp
+```
+
+Then copy the markup of another gallery item: `srcset` with the `-480` and
+`-640` files plus `NAME.webp` at its real width (for example `800w`),
+`width`/`height` set to the size of `NAME.webp`, and `data-full`.
+`scripts/check-assets.sh` fails if a file named in `src`, `srcset` or
+`data-full` is missing.
+
+To change the hero photo, make every size from the original, not from another
+WebP (re-encoding a WebP adds compression artifacts each time):
+
+```sh
+for w in 960 1280 1600 1920 2400; do
+  cwebp -q 82 -m 6 -resize "$w" 0 original.jpg -o "assets/images/hero-$w.webp"
+done
+```
+
+If its aspect ratio is not 1280×1933, update the `width`/`height` of the hero
+`<img>` and the `66svh` and `424px` in its `sizes` (hero height times the
+photo's width/height ratio, with a 640px minimum height).
+
 ## Checks
 
 CI (`.github/workflows/ci.yml`) runs on every pull request and on pushes to
@@ -165,7 +228,7 @@ no `package.json`, nothing to install):
   partial responses keep the existing file, with RA's error text escaped.
 - `tests/events.test.mjs` covers `assets/js/events.js`, the pure helpers the
   page uses: the upcoming/past split in several time zones, date formatting,
-  ordering, and the `ra.co`-only links.
+  ordering, the cap on past events, and the `ra.co`-only links.
 
 `tests/` is not part of the deployed site.
 
@@ -205,6 +268,11 @@ Reports are written to `.lighthouseci/` (git-ignored).
   lightbox opens, or if a photo fails to load, the previous photo is hidden
   instead. The dialog doesn't get `aria-busy`, so the "Photo N of M"
   announcement isn't held back.
+- Mix cards are buttons named "Play <title>", with the details (venue ·
+  date · length) as their description. "▶ Play" and the focus ring show on
+  keyboard focus as well as hover. If focus is in the player when it closes
+  (for example, its close button was used with the keyboard), it goes back
+  to the card that opened it.
 - The mobile menu closes with Escape (focus returns to the menu button),
   when a link or the logo is used, and when the window gets wider than the
   mobile breakpoint.
@@ -224,7 +292,7 @@ index.html                      Single page
 404.html                        Not-found page (served by Pages for unknown paths)
 assets/css/style.css            Styles
 assets/js/main.js               Navigation, gallery lightbox, mixes, events (ES module)
-assets/js/events.js             Event helpers: upcoming/past split, dates, order, links
+assets/js/events.js             Event helpers: upcoming/past split, past cap, dates, links
 assets/data/events.json         RA events (written by the Events workflow)
 assets/images/                  Photos, logo, mix covers
 assets/fonts/                   Self-hosted fonts (WOFF2) and their license (OFL.txt)

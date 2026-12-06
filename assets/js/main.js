@@ -227,7 +227,7 @@ document.addEventListener('keydown', e => {
 });
 
 // ===== RA EVENTS =====
-// The date, ordering and link rules live in events.js (see there). It is
+// The date, upcoming/past split, past-event cap and link rules live in events.js (see there). It is
 // imported on demand, so if it fails to load only the events list shows its
 // error state; the rest of this file keeps working.
 async function fetchEvents() {
@@ -271,6 +271,25 @@ function eventRow(ev, today, { eventUrl, fmtDate, isPastEvent }) {
   return row;
 }
 
+function eventsHeading(text) {
+  const heading = document.createElement('h3');
+  heading.className = 'events-heading';
+  heading.textContent = text;
+  return heading;
+}
+
+// Shown under "Upcoming" when nothing is booked yet. It is part of the list,
+// like the rows, not a list state: #events-status stays for loading, empty and error.
+function noUpcomingLine() {
+  const line = document.createElement('p');
+  line.className = 'events-none';
+  const link = document.createElement('a');
+  link.href = '#contact';
+  link.textContent = 'booking open';
+  line.append('No upcoming dates — ', link);
+  return line;
+}
+
 // #events-status is a live region that stays in place, so screen readers
 // announce the loading, empty and error messages when its text changes.
 // The Resident Advisor link right after #events-list is the way forward.
@@ -279,24 +298,38 @@ function setEventsStatus(status, message) {
   status.hidden = !message;
 }
 
-function renderEventList(rows, list, status) {
-  list.querySelectorAll('.event-row').forEach(row => row.remove());
-  if (!rows.length) {
+// Removes everything a previous render added, keeping the live region.
+function clearEventList(list, status) {
+  [...list.children].forEach(el => { if (el !== status) el.remove(); });
+}
+
+// When older events are left out, the RA link below the list says where they are.
+function setRaLinkText(raLink, morePast) {
+  if (raLink) raLink.textContent = morePast ? 'More past events on Resident Advisor →' : 'Full profile on Resident Advisor →';
+}
+
+function renderEventList({ upcoming, past, hiddenPast }, toRow, list, status, raLink) {
+  clearEventList(list, status);
+  setRaLinkText(raLink, hiddenPast > 0);
+  if (!upcoming.length && !past.length && !hiddenPast) {
     setEventsStatus(status, 'No events to show right now. See the full list on Resident Advisor below.');
     return;
   }
   setEventsStatus(status, '');
-  list.append(...rows);
+  list.append(eventsHeading('Upcoming'), ...(upcoming.length ? upcoming.map(toRow) : [noUpcomingLine()]));
+  if (past.length) list.append(eventsHeading('Past'), ...past.map(toRow));
 }
 
-function renderError(list, status) {
-  list.querySelectorAll('.event-row').forEach(row => row.remove());
+function renderError(list, status, raLink) {
+  clearEventList(list, status);
+  setRaLinkText(raLink, false);
   setEventsStatus(status, 'Couldn\'t load events. See them on Resident Advisor below.');
 }
 
 async function initEvents() {
   const list   = document.getElementById('events-list');
   const status = document.getElementById('events-status');
+  const raLink = document.querySelector('#events .events-ra-link');
   if (!list || !status) {
     stopWatchingHash();
     return;
@@ -304,13 +337,13 @@ async function initEvents() {
 
   try {
     const [helpers, data] = await Promise.all([import('./events.js'), fetchEvents()]);
-    // One "today" for both the order and the past style, so they always agree.
-    const today  = helpers.todayInEventZone();
-    const events = helpers.orderEvents(helpers.validEvents(data), today);
-    renderEventList(events.map(ev => eventRow(ev, today, helpers)), list, status);
+    // One "today" for both the split and the past style, so they always agree.
+    const today = helpers.todayInEventZone();
+    const split = helpers.splitEvents(helpers.validEvents(data), today);
+    renderEventList(split, ev => eventRow(ev, today, helpers), list, status, raLink);
   } catch (err) {
     console.warn('Events failed to load:', err.message);
-    renderError(list, status);
+    renderError(list, status, raLink);
   }
   returnToHashTarget();
 }
@@ -386,11 +419,13 @@ function returnToHashTarget() {
 initEvents();
 
 // ===== MIXES =====
+// Details are shown as "venue · date · length"; leave a field out when it isn't known.
 const MIXES = [
   {
     num: '04',
     title: 'Trencadisc @ Born2B',
-    meta: 'Born2B · Jun \'26',
+    venue: 'Born2B',
+    date: 'Jun \'26',
     url: 'https://soundcloud.com/jochimusica/trencadisc-born2b',
     trackId: '2381227773',
     cover: 'assets/images/trencadisc-born2b.webp',
@@ -398,7 +433,9 @@ const MIXES = [
   {
     num: '03',
     title: 'Moonrise Sessions Vol. 3',
-    meta: 'Macarena · Jan \'25 · 1h30',
+    venue: 'Macarena',
+    date: 'Jan \'25',
+    length: '1h30',
     url: 'https://soundcloud.com/jochimusica/moonrise-sessions-vol-3',
     trackId: '2245589858',
     cover: 'assets/images/moonrise-3.webp',
@@ -406,7 +443,7 @@ const MIXES = [
   {
     num: '02',
     title: 'Moonrise Sessions Vol. 2',
-    meta: 'Minimal Deep Tech · 1h',
+    length: '1h',
     url: 'https://soundcloud.com/jochimusica/moonrise-sessions-vol-2',
     trackId: '2152516557',
     cover: 'assets/images/moonrise-2.webp',
@@ -414,48 +451,78 @@ const MIXES = [
   {
     num: '01',
     title: 'Moonrise Sessions Vol. 1',
-    meta: 'Sin Sync · Rouge Cocktail Club',
+    venue: 'Sin Sync @ Rouge Cocktail Club',
     url: 'https://soundcloud.com/jochimusica/moonrise-sessions-vol-1',
     trackId: '2113815915',
     cover: 'assets/images/moonrise-1.webp',
   },
 ];
 
+function mixDetails(mix) {
+  return [mix.venue, mix.date, mix.length].filter(Boolean).join(' · ');
+}
+
 function renderMixes() {
   const list = document.getElementById('mixes-list');
   if (!list) return;
 
   if (!MIXES.length) {
-    list.innerHTML = '<p class="mixes-empty">Mixes coming soon.</p>';
+    const empty = document.createElement('p');
+    empty.className = 'mixes-empty';
+    empty.textContent = 'Mixes coming soon.';
+    list.replaceChildren(empty);
     return;
   }
 
-  list.innerHTML = MIXES.map((m) => {
-    const thumb = m.cover
-      ? `<img class="mix-thumb" src="${m.cover}" alt="${m.title}" loading="lazy" />`
-      : `<div class="mix-thumb-placeholder"></div>`;
-    return `
-      <div class="mix-row" role="button" tabindex="0" data-mix="${m.num}">
-        <div class="mix-cover-wrap">
-          ${thumb}
-          <div class="mix-cover-overlay">
-            <span class="mix-play">▶ Play</span>
-          </div>
-        </div>
-        <div class="mix-info">
-          <span class="mix-platform">SoundCloud · ${m.num}</span>
-          <span class="mix-title">${m.title}</span>
-          <span class="mix-meta">${m.meta}</span>
-        </div>
-      </div>`;
-  }).join('');
+  list.replaceChildren(...MIXES.map((m) => {
+    // A <button> may only hold phrasing content, so the card is built from spans.
+    const card = document.createElement('button');
+    card.className = 'mix-row';
+    card.type = 'button';
+    card.dataset.mix = m.num;
 
-  list.querySelectorAll('.mix-row').forEach((row, i) => {
-    row.addEventListener('click', () => openPlayer(MIXES[i], row));
-    row.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlayer(MIXES[i], row); }
-    });
-  });
+    const coverWrap = span('mix-cover-wrap', '');
+    if (m.cover) {
+      const img = document.createElement('img');
+      img.className = 'mix-thumb';
+      img.src = m.cover;
+      img.alt = '';
+      img.width = 500;
+      img.height = 500;
+      img.loading = 'lazy';
+      coverWrap.append(img);
+    } else {
+      coverWrap.append(span('mix-thumb-placeholder', ''));
+    }
+    const overlay = span('mix-cover-overlay', '');
+    overlay.append(span('mix-play', '▶ Play'));
+    coverWrap.append(overlay);
+
+    // The button's name comes from its text, kept short: "Play <title>". The
+    // decorative parts are hidden from it, and the details become the description.
+    // (An aria-label would hide visible text from the name: axe label-content-name-mismatch.)
+    overlay.setAttribute('aria-hidden', 'true');
+    const platform = span('mix-platform', `SoundCloud · ${m.num}`);
+    platform.setAttribute('aria-hidden', 'true');
+    const title = span('mix-title', '');
+    // The space sits outside the hidden span, where it can't be dropped from the name.
+    title.append(span('visually-hidden', 'Play'), ' ', m.title);
+
+    const info = span('mix-info', '');
+    info.append(platform, title);
+    const details = mixDetails(m);
+    if (details) {
+      const meta = span('mix-meta', details);
+      meta.id = `mix-meta-${m.num}`;
+      meta.setAttribute('aria-hidden', 'true');
+      card.setAttribute('aria-describedby', meta.id);
+      info.append(meta);
+    }
+
+    card.append(coverWrap, info);
+    card.addEventListener('click', () => openPlayer(m, card));
+    return card;
+  }));
 }
 
 // ===== FLOATING PLAYER =====
@@ -471,16 +538,16 @@ function openPlayer(mix, opener) {
   playerOpener = opener;
   playerThumb.hidden  = !mix.cover;
   if (mix.cover) playerThumb.src = mix.cover;
-  playerThumb.alt     = mix.title;
+  playerThumb.alt     = '';
   playerTitle.textContent = mix.title;
-  playerMeta.textContent  = mix.meta;
+  playerMeta.textContent  = mixDetails(mix);
   playerIframe.src = `https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/${mix.trackId}&color=%239d87c8&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false&show_artwork=false`;
   playerBar.classList.add('active');
 }
 
 playerClose?.addEventListener('click', () => {
   playerBar.classList.remove('active');
-  // The closed player is visibility: hidden, so give focus back to the mix row.
+  // The closed player is visibility: hidden, so give focus back to the mix card.
   if (playerBar.contains(document.activeElement)) playerOpener?.focus();
   setTimeout(() => {
     // Skip if another mix was opened in the meantime.
