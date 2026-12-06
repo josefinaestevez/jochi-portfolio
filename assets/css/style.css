@@ -1059,12 +1059,27 @@ footer {
   border-top: 1px solid var(--border);
 }
 
+/* Three columns so the moons stay centred whatever the widths on each side. */
 .footer-inner {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
 }
 
+.footer-inner > :first-child { justify-self: start; }
+
+
+/* Copyright and press kit offer, stacked on the right (centred on mobile). */
+.footer-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  justify-self: end;
+  text-align: right;
+}
+
+.footer-offer { white-space: nowrap; }
 
 .footer-copy,
 .footer-offer {
@@ -1082,6 +1097,13 @@ footer {
 
 .footer-offer a:hover {
   color: var(--text);
+}
+
+/* Stack the footer before the offer runs out of room in its column. */
+@media (max-width: 900px) {
+  .footer-inner { display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  .footer-meta { align-items: center; justify-self: auto; text-align: center; }
+  .footer-offer { white-space: normal; }
 }
 
 /* ===== 404 ===== */
@@ -1309,7 +1331,6 @@ html:has(.mix-player.active) {
 
   .social-links { gap: 28px; }
 
-  .footer-inner { flex-direction: column; gap: 12px; text-align: center; }
 
   .lightbox-prev { left: 4px; }
   .lightbox-next { right: 4px; }
