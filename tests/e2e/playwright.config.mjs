@@ -2,7 +2,7 @@
 // See "Browser smoke tests" in the README.
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = Number(process.env.PORT) || 8828;
+const PORT = Number(process.env.E2E_PORT) || 8828;
 const CI = !!process.env.CI;
 
 export default defineConfig({
@@ -28,7 +28,7 @@ export default defineConfig({
     // Serves the site under /jochi-portfolio/ with Pages-like 404s (see server.mjs).
     command: 'node server.mjs',
     url: `http://127.0.0.1:${PORT}/jochi-portfolio/`,
-    env: { PORT: String(PORT) },
+    env: { E2E_PORT: String(PORT) },
     reuseExistingServer: !CI,
   },
 });

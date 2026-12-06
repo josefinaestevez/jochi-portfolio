@@ -71,7 +71,7 @@ const test = base.extend({
     page.on('console', msg => {
       if (msg.type() !== 'error') return;
       const from = msg.location().url;
-      if (from && THIRD_PARTY_HOSTS.includes(new URL(from).hostname)) return;
+      if (URL.canParse(from) && THIRD_PARTY_HOSTS.includes(new URL(from).hostname)) return;
       if (notFoundPages.has(from) && msg.text().startsWith('Failed to load resource')) return;
       problems.push(`console.error: ${msg.text()} (${from})`);
     });

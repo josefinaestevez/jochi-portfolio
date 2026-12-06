@@ -250,9 +250,10 @@ Every test runs at a fixed date (15 June 2026) with a stubbed
 `events.json`, so it doesn't depend on today or on the committed data.
 Google Analytics and the SoundCloud player are stubbed and any other
 third-party request is blocked. A test fails if the page logs a console
-error, throws, or gets an error response for one of its own files; the only
-console messages ignored are those logged from the stubbed third-party hosts
-(`THIRD_PARTY_HOSTS` in the spec). The tests cover:
+error (warnings are not checked), throws, or gets an error response for one
+of its own files. The only console errors ignored are those logged from the
+stubbed third-party hosts (`THIRD_PARTY_HOSTS` in the spec) and Chromium's
+"Failed to load resource" for a page the test opens as a 404 on purpose. The tests cover:
 
 - the home page loading every file, including lazy images and the press ZIP;
 - events under "Upcoming" and "Past" (order, the past cap, `ra.co`-only
@@ -280,7 +281,7 @@ npx playwright test             # starts server.mjs on port 8828
 npx playwright show-report      # after a failure: HTML report with traces
 ```
 
-`PORT=9000 npx playwright test` uses another port. `npm run serve` (or
+`E2E_PORT=9000 npx playwright test` uses another port. `npm run serve` (or
 `node tests/e2e/server.mjs` from the repo root) starts the same server on
 its own, to browse the site and its 404 page at
 http://127.0.0.1:8828/jochi-portfolio/. In CI, the HTML report and the traces

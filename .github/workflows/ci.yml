@@ -88,8 +88,9 @@ jobs:
       - name: Run the smoke tests
         run: npx playwright test
 
+      # Also when the job is cancelled, e.g. by its timeout after a hang.
       - name: Upload the report and traces
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
