@@ -34,5 +34,14 @@ jobs:
           args: --offline --include-fragments --no-progress index.html assets/css/style.css
           jobSummary: false
 
+      # 404.html resolves its links from <base href="/jochi-portfolio/">, so
+      # root-relative paths are looked up from the checkout's parent directory
+      # (the checkout folder is named after the repo, like the Pages subpath).
+      - name: Check 404 page links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --include-fragments --no-progress --root-dir ${{ github.workspace }}/.. 404.html
+          jobSummary: false
+
       - name: Check asset paths in data attributes and JS
         run: scripts/check-assets.sh

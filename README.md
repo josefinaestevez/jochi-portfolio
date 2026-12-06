@@ -130,7 +130,7 @@ python3 -m http.server
 then open http://localhost:8000. To see `404.html` styled, serve the
 parent directory instead and open
 http://localhost:8000/jochi-portfolio/404.html (its base is
-`/jochi-portfolio/`). Opening `index.html` straight from disk
+`/jochi-portfolio/`, so the checkout folder must have that name). Opening `index.html` straight from disk
 (`file://`) doesn't work: `main.js` is an ES module and the events are fetched.
 The events come from
 the committed JSON file. To refresh `assets/data/events.json` locally, run
@@ -148,8 +148,13 @@ checked. To run the same checks locally:
 node --test 'tests/*.test.mjs'
 npx html-validate@11.25.0 index.html 404.html
 lychee --offline --include-fragments index.html assets/css/style.css
+lychee --offline --include-fragments --root-dir "$PWD/.." 404.html
 scripts/check-assets.sh
 ```
+
+The second lychee run checks `404.html`, whose links start at its
+`<base href="/jochi-portfolio/">`; it needs the checkout folder to be named
+`jochi-portfolio` (as it is in CI).
 
 The unit tests use only Node's built-in test runner (`node:test`, Node.js 22;
 no `package.json`, nothing to install):
@@ -196,8 +201,8 @@ Reports are written to `.lighthouseci/` (git-ignored).
   buttons, and focus returns to the photo that opened it. On touch screens
   a horizontal swipe changes photo too (ignored while pinch-zoomed in or
   with two fingers). While a full-size photo loads, the previous one is
-  dimmed, a spinner shows (a still ring with reduced motion) and the dialog
-  has `aria-busy="true"`.
+  dimmed and a spinner shows (a still ring with reduced motion); the dialog
+  doesn't get `aria-busy`, so the "Photo N of M" announcement isn't held back.
 - The mobile menu closes with Escape (focus returns to the menu button),
   when a link or the logo is used, and when the window gets wider than the
   mobile breakpoint.

@@ -70,10 +70,10 @@ function photoLabel(index) {
 }
 
 // While a full-size photo loads, the previous one stays on screen: the
-// is-loading class dims it and shows a spinner (see the CSS).
+// is-loading class dims it and shows a spinner (see the CSS). No aria-busy:
+// it would hold back the "Photo N of M" live region inside the dialog.
 function setLoading(loading) {
   lightbox.classList.toggle('is-loading', loading);
-  lightbox.setAttribute('aria-busy', String(loading));
 }
 
 lightboxImg?.addEventListener('load', () => setLoading(false));
