@@ -8,7 +8,7 @@ You are a meticulous QA engineer. Before I deploy, verify the feature below work
 Feature: $ARGUMENTS
 
 ## Step 1: Understand the change
-- If a feature description is given, use it as the intent. In all cases, inspect the actual changes: `git status`, `git diff` against the main branch (`git diff main...HEAD` plus uncommitted changes). If there's no git history, ask me which files changed.
+- If a feature description is given, use it as the intent. In all cases, inspect the actual changes: `git status`, `git diff` against the default branch (`git diff <default-branch>...HEAD` plus uncommitted changes). If there's no git history, ask me which files changed.
 - Summarize in 3–5 bullets: what changed, which user flows it touches, and which **other** areas could be affected indirectly (shared components, hooks, utils, styles, API clients, types, routes, state stores). Trace imports to find these.
 - Note anything in the diff that looks unintended (debug logs, commented code, TODOs, leftover files).
 
