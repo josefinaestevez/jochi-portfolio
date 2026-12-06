@@ -131,6 +131,37 @@ The events come from
 the committed JSON file. To refresh `assets/data/events.json` locally, run
 `node .github/scripts/ra-events.mjs` (Node.js 18 or later).
 
+## Images
+
+Photos are WebP files in `assets/images/`. The browser picks a size from
+`srcset`/`sizes`, so phones don't download desktop-sized files:
+
+- **Hero:** `hero-960`, `hero-1280`, `hero-1600`, `hero-1920` and
+  `hero-2400.webp`. `sizes` is `max(100vw, 66svh, 424px)`, the width the photo
+  is drawn at (it covers the full-height hero, aspect ratio 1280×1933).
+- **Gallery:** each photo has a thumbnail (`NAME.webp`, 795 to 1060 px wide),
+  two smaller copies (`NAME-480.webp`, `NAME-640.webp`) and a large version for
+  the lightbox (`NAME-full.webp`, read from `data-full`). `sizes` matches the
+  grid: half the viewport up to 960px wide, a third above.
+
+The smaller copies are made from the large ones with `cwebp`
+(`brew install webp` or `apt install webp`). To regenerate them, or after
+adding or replacing a photo, run from the repo root:
+
+```sh
+cd assets/images
+for n in 1 8 11 DSC_0624 DSC_0637 DSC_0709; do
+  for w in 480 640; do cwebp -q 82 -m 6 -resize "$w" 0 "$n-full.webp" -o "$n-$w.webp"; done
+done
+for w in 1600 1920; do cwebp -q 82 -m 6 -resize "$w" 0 hero-2400.webp -o "hero-$w.webp"; done
+```
+
+A new gallery photo needs all four files and the same markup as the others:
+`srcset` with the `-480` and `-640` files plus `NAME.webp` at its real width
+(for example `1060w`), and `width`/`height` set to the size of `NAME.webp`.
+`scripts/check-assets.sh` fails if a file named in `src`, `srcset` or
+`data-full` is missing.
+
 ## Checks
 
 CI (`.github/workflows/ci.yml`) runs on every pull request and on pushes to
