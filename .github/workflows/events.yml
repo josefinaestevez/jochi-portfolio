@@ -18,34 +18,36 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # The push uses the EVENTS_PUSH_TOKEN secret (a fine-grained token with
+    # Contents: read and write on this repo), not GITHUB_TOKEN: the ruleset on
+    # main requires PRs and passing checks, and only the repo admin role (which
+    # the token acts as) can bypass it. A push made with it also triggers the
+    # normal deploy. The token expires: renew it (see "Events" in the README).
     permissions:
-      contents: write
+      contents: read
     # One run of this workflow at a time. A push that loses a race with
     # another push to main is retried below.
     concurrency:
       group: events-update
       cancel-in-progress: false
-    outputs:
-      changed: ${{ steps.commit.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The head of main, not the triggering commit, so a queued run
           # commits on top of the previous run's commit.
           ref: main
+          token: ${{ secrets.EVENTS_PUSH_TOKEN }}
 
       - name: Fetch events
         run: node .github/scripts/ra-events.mjs
 
       - name: Commit changes
-        id: commit
         run: |
           set -euo pipefail
           file=assets/data/events.json
           git add "$file"
           if git diff --cached --quiet; then
             echo "No changes to the events."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name 'github-actions[bot]'
@@ -58,7 +60,6 @@ jobs:
           for attempt in 1 2 3; do
             git commit -q -m 'Update events'
             if git push origin HEAD:main; then
-              echo "changed=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             echo "::warning::Push rejected (attempt $attempt). Retrying on the new head of main."
@@ -69,22 +70,8 @@ jobs:
             git add "$file"
             if git diff --cached --quiet; then
               echo "main already has this data."
-              echo "changed=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
           done
           echo "::error::Could not push to main after 3 attempts."
           exit 1
-
-  # Commits pushed with GITHUB_TOKEN don't trigger other workflows, so the
-  # deploy is called here instead of relying on the push event. If it fails,
-  # later runs won't retry it (the data is already committed): run
-  # "Deploy to GitHub Pages" by hand.
-  deploy:
-    needs: update
-    if: needs.update.outputs.changed == 'true'
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    uses: ./.github/workflows/deploy.yml

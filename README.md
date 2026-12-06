@@ -28,11 +28,19 @@ the site works the same at a domain root or under a subpath like `/jochi-portfol
 
 The workflow can also be run by hand (see [Manual updates](#manual-updates)).
 It runs one at a time (its own concurrency group) and pushes straight to
-`main` with the default `GITHUB_TOKEN`, without rebasing or forcing. If
+`main` with the `EVENTS_PUSH_TOKEN` secret, without rebasing or forcing. If
 `main` moved between checkout and push (for example, a merged PR), the push
 is rejected; the workflow then commits the new file again on top of the new
-head of `main` and retries, up to three times. If branch protection is ever
-turned on for `main`, allow GitHub Actions to push or the data stops updating.
+head of `main` and retries, up to three times.
+
+`main` has a ruleset that requires PRs and passing checks. The workflow
+bypasses it with a fine-grained personal access token (repository
+`jochi-portfolio` only, permission **Contents: Read and write**) saved as the
+repo secret `EVENTS_PUSH_TOKEN`; the repo admin role is allowed to bypass the
+ruleset. GitHub does not let `GITHUB_TOKEN` bypass rulesets on a personal
+repo. **The token expires (at most a year):** when it does, the workflow fails
+and the events stop updating until you create a new token and run
+`gh secret set EVENTS_PUSH_TOKEN`.
 
 ## Events
 
@@ -81,10 +89,8 @@ not published.
 It runs:
 
 - on every push to `main` (merging a PR deploys it);
-- when the Events workflow committed new data. Commits pushed with
-  `GITHUB_TOKEN` do not trigger other workflows, so a push event never fires
-  for them; instead the Events workflow calls `deploy.yml` as a reusable
-  workflow after it commits;
+- when the Events workflow committed new data (its commits are pushed with a
+  personal token, so they trigger the push event like any other commit);
 - by hand from **Actions > Deploy to GitHub Pages > Run workflow**.
 
 Before the first deploy, **Settings > Pages > Build and deployment > Source**
@@ -96,8 +102,8 @@ requests it only builds the artifact, as a check. Deploys run one at a time
 (checkout, build and deploy are a single job in the `pages` concurrency
 group), so an older version can't be published over a newer one.
 
-If a deploy called by the Events workflow fails, the next runs won't retry
-it, because the data is already committed and doesn't change again. Run
+If the deploy after an events update fails, the next runs won't retry it,
+because the data is already committed and doesn't change again. Run
 **Deploy to GitHub Pages** by hand after fixing the cause.
 
 GitHub Pages serves every file with `Cache-Control: max-age=600`, so a
@@ -354,7 +360,7 @@ assets/data/events.json         RA events (written by the Events workflow)
 assets/images/                  Photos, logo, mix covers
 assets/fonts/                   Self-hosted fonts (WOFF2) and their license (OFL.txt)
 assets/press/                   Downloadable press photos
-.github/workflows/deploy.yml    GitHub Pages deploy (also called by the Events workflow)
+.github/workflows/deploy.yml    GitHub Pages deploy
 .github/workflows/events.yml    Daily events update
 .github/scripts/ra-events.mjs   Fetches and sanitizes the RA events
 scripts/check-assets.sh         CI check that assets/ paths (index.html, 404.html, JS) and JS imports exist
