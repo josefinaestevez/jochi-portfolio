@@ -55,6 +55,6 @@ Claude Code commands live in `.claude/commands/`:
 
 - `/qa-feature <description>`: run before every deploy.
 - `/qa-app`: full QA pass before releases or sharing the project.
-- `/code-review [path]`: periodic code-quality review.
+- `/codebase-audit [path]`: periodic code-quality review.
 
-Reports are saved in `docs/code-review.md` and `docs/qa/`.
+Reports are saved in `docs/codebase-audit.md` and `docs/qa/`.
