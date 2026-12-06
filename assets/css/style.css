@@ -485,8 +485,42 @@ a {
   transition: opacity 0.2s;
 }
 
-.event-row:first-of-type {
-  border-top: 1px solid var(--border);
+/* "Upcoming" / "Past" sub-headings; their bottom border is the top line of the rows below. */
+.events-heading {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 400;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.events-heading ~ .events-heading {
+  margin-top: 56px;
+}
+
+/* Stands in for the rows when nothing is upcoming. */
+.events-none {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.events-none a {
+  color: var(--purple-pale);
+  text-decoration: underline;
+  text-decoration-color: var(--border-purple);
+  text-underline-offset: 3px;
+  transition: color 0.2s;
+}
+
+.events-none a:hover {
+  color: var(--text);
 }
 
 .event-row:hover .event-name {

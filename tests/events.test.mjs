@@ -3,7 +3,7 @@ import { afterEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  RA_PROFILE, eventUrl, fmtDate, isPastEvent, orderEvents, todayInEventZone, validEvents,
+  PAST_LIMIT, RA_PROFILE, eventUrl, fmtDate, isPastEvent, splitEvents, todayInEventZone, validEvents,
 } from '../assets/js/events.js';
 
 const ev = (id, date) => ({ id, date });
@@ -69,21 +69,68 @@ describe('fmtDate', () => {
   }
 });
 
-describe('orderEvents', () => {
-  test('upcoming soonest first, then past newest first', () => {
-    const today = '2026-06-12';
+describe('splitEvents', () => {
+  const ids = list => list.map(e => e.id);
+  const today = '2026-06-12';
+
+  test('upcoming soonest first, past newest first', () => {
     const events = [
       ev('a', '2026-01-01'), ev('b', '2026-07-01'), ev('c', '2026-06-12'),
       ev('d', '2026-06-11'), ev('e', '2026-12-31'), ev('f', '2025-05-05'),
     ];
-    assert.deepEqual(orderEvents(events, today).map(e => e.id), ['c', 'b', 'e', 'd', 'a', 'f']);
+    const { upcoming, past, hiddenPast } = splitEvents(events, today);
+    assert.deepEqual(ids(upcoming), ['c', 'b', 'e']);
+    assert.deepEqual(ids(past), ['d', 'a', 'f']);
+    assert.equal(hiddenPast, 0);
   });
 
-  test('handles empty and one-sided lists and does not mutate the input', () => {
-    assert.deepEqual(orderEvents([], '2026-06-12'), []);
-    const events = [ev('a', '2020-01-01'), ev('b', '2021-01-01')];
-    assert.deepEqual(orderEvents(events, '2026-06-12').map(e => e.id), ['b', 'a']);
-    assert.deepEqual(events.map(e => e.id), ['a', 'b']);
+  test('keeps only the newest past events, up to the limit', () => {
+    const past = Array.from({ length: 9 }, (_, i) => ev(`p${i}`, `2026-01-0${i + 1}`));
+    const events = [...past, ev('u', '2026-08-01')];
+    assert.equal(PAST_LIMIT, 6);
+    const split = splitEvents(events, today);
+    assert.deepEqual(ids(split.upcoming), ['u']);
+    assert.deepEqual(ids(split.past), ['p8', 'p7', 'p6', 'p5', 'p4', 'p3']);
+    assert.equal(split.hiddenPast, 3);
+
+    const two = splitEvents(events, today, 2);
+    assert.deepEqual(ids(two.past), ['p8', 'p7']);
+    assert.equal(two.hiddenPast, 7);
+    assert.equal(splitEvents(events, today, 0).hiddenPast, 9);
+    assert.equal(splitEvents(events, today, -1).past.length, 0);
+  });
+
+  test('never caps upcoming events', () => {
+    const events = Array.from({ length: 9 }, (_, i) => ev(`u${i}`, `2026-07-0${i + 1}`));
+    const split = splitEvents(events, today);
+    assert.equal(split.upcoming.length, 9);
+    assert.deepEqual(split.past, []);
+    assert.equal(split.hiddenPast, 0);
+  });
+
+  test('exactly the limit leaves nothing out', () => {
+    const events = Array.from({ length: 6 }, (_, i) => ev(`p${i}`, `2026-01-0${i + 1}`));
+    const split = splitEvents(events, today);
+    assert.equal(split.past.length, 6);
+    assert.equal(split.hiddenPast, 0);
+  });
+
+  test('handles an empty list and does not mutate the input', () => {
+    assert.deepEqual(splitEvents([], today), { upcoming: [], past: [], hiddenPast: 0 });
+    const events = [ev('a', '2020-01-01'), ev('b', '2021-01-01'), ev('c', '2027-01-01')];
+    assert.deepEqual(ids(splitEvents(events, today).past), ['b', 'a']);
+    assert.deepEqual(ids(events), ['a', 'b', 'c']);
+  });
+
+  test('uses the same day boundary as isPastEvent', () => {
+    const event = ev('x', '2026-06-12');
+    for (const [iso, isPast] of [['2026-06-13T11:59:59Z', false], ['2026-06-13T12:00:00Z', true]]) {
+      const day = todayInEventZone(new Date(iso));
+      assert.equal(isPastEvent(event, day), isPast, iso);
+      const { upcoming, past } = splitEvents([event], day);
+      assert.deepEqual(ids(isPast ? past : upcoming), ['x'], iso);
+      assert.deepEqual(ids(isPast ? upcoming : past), [], iso);
+    }
   });
 });
 

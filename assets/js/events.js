@@ -38,11 +38,16 @@ export function isPastEvent(ev, today = todayInEventZone()) {
   return ev.date < today;
 }
 
-// Upcoming events first, soonest first; then past events, newest first.
-export function orderEvents(events, today = todayInEventZone()) {
-  const future = events.filter(ev => !isPastEvent(ev, today)).sort((a, b) => a.date.localeCompare(b.date));
-  const done   = events.filter(ev =>  isPastEvent(ev, today)).sort((a, b) => b.date.localeCompare(a.date));
-  return [...future, ...done];
+// How many past events the page lists; the rest are on the RA profile.
+export const PAST_LIMIT = 6;
+
+// Upcoming events, soonest first; past events, newest first, at most
+// pastLimit of them; and how many past events were left out.
+export function splitEvents(events, today = todayInEventZone(), pastLimit = PAST_LIMIT) {
+  const upcoming = events.filter(ev => !isPastEvent(ev, today)).sort((a, b) => a.date.localeCompare(b.date));
+  const past     = events.filter(ev =>  isPastEvent(ev, today)).sort((a, b) => b.date.localeCompare(a.date));
+  const shown    = past.slice(0, Math.max(0, pastLimit));
+  return { upcoming, past: shown, hiddenPast: past.length - shown.length };
 }
 
 // Only link to event pages on ra.co; anything else falls back to the profile.
