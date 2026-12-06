@@ -40,7 +40,14 @@ repo secret `EVENTS_PUSH_TOKEN`; the repo admin role is allowed to bypass the
 ruleset. GitHub does not let `GITHUB_TOKEN` bypass rulesets on a personal
 repo. **The token expires (at most a year):** when it does, the workflow fails
 and the events stop updating until you create a new token and run
-`gh secret set EVENTS_PUSH_TOKEN`.
+`gh secret set EVENTS_PUSH_TOKEN` (the run fails early with a message when the
+secret is missing). The token is only handed to the push step, not stored in
+the checkout while the fetch script runs.
+
+Because the push uses your token, the commits show up in the audit log as
+pushes by the repo owner, and each one starts CI, Lighthouse and a deploy. If
+that deploy fails, it shows under **Deploy to GitHub Pages**, not under
+**Events**.
 
 ## Events
 

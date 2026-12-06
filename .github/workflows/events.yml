@@ -23,6 +23,8 @@ jobs:
     # main requires PRs and passing checks, and only the repo admin role (which
     # the token acts as) can bypass it. A push made with it also triggers the
     # normal deploy. The token expires: renew it (see "Events" in the README).
+    # It is only given to the push step, never stored in .git/config while the
+    # fetch script runs.
     permissions:
       contents: read
     # One run of this workflow at a time. A push that loses a race with
@@ -31,17 +33,28 @@ jobs:
       group: events-update
       cancel-in-progress: false
     steps:
+      - name: Check the push token
+        env:
+          PUSH_TOKEN: ${{ secrets.EVENTS_PUSH_TOKEN }}
+        run: |
+          if [ -z "$PUSH_TOKEN" ]; then
+            echo "::error::The EVENTS_PUSH_TOKEN secret is missing or empty. Create a new fine-grained token (Contents: Read and write) and run: gh secret set EVENTS_PUSH_TOKEN"
+            exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The head of main, not the triggering commit, so a queued run
           # commits on top of the previous run's commit.
           ref: main
-          token: ${{ secrets.EVENTS_PUSH_TOKEN }}
+          persist-credentials: false
 
       - name: Fetch events
         run: node .github/scripts/ra-events.mjs
 
       - name: Commit changes
+        env:
+          PUSH_TOKEN: ${{ secrets.EVENTS_PUSH_TOKEN }}
         run: |
           set -euo pipefail
           file=assets/data/events.json
@@ -59,7 +72,7 @@ jobs:
           # or a force push.
           for attempt in 1 2 3; do
             git commit -q -m 'Update events'
-            if git push origin HEAD:main; then
+            if git push "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main; then
               exit 0
             fi
             echo "::warning::Push rejected (attempt $attempt). Retrying on the new head of main."
