@@ -1,6 +1,6 @@
 ## What and why
 
-<!-- One or two sentences. -->
+<!-- One or two sentences. The PR title becomes the squash commit title, so write it as a conventional commit (`feat:`, `fix:`, `docs:`, `chore:`, ...). -->
 
 ## Checks
 
