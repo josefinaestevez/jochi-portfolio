@@ -54,7 +54,7 @@ lighthouserc.json               Lighthouse CI settings and minimum scores
 - Documentation, commit messages and issues are in English.
 - Never put tokens or secrets in files served to the browser. Remote data is rendered with DOM APIs (`createElement`, `textContent`, attribute setters), never `innerHTML`; event links are allowed only if they point to `https://ra.co`.
 - PRs use `.github/PULL_REQUEST_TEMPLATE.md`; link the issue with `Closes #N`.
-- Dependabot (`.github/dependabot.yml`) opens monthly PRs for the GitHub Actions (pinned to SHAs) and for `tests/e2e/` npm dependencies. The tools pinned in workflow `run:` steps (`html-validate`, `@lhci/cli` via `npx`) are not tracked: bump them by hand.
+- Dependabot (`.github/dependabot.yml`) opens monthly PRs for the GitHub Actions (pinned to SHAs) and for `tests/e2e/` npm dependencies. The tools pinned in workflow `run:` steps (`prettier`, `html-validate`, `@lhci/cli` via `npx`; `prettier` is also named in the Formatting bullet above) are not tracked: bump them by hand.
 - Commits and PR titles are conventional commits (`feat:`, `fix:`, `docs:`, `chore:`, ...) followed by a short imperative sentence (`fix: keep the footer year current`). PRs are squash-merged, so the PR title becomes the commit on `main`. Changes go through PRs into `main`. Exception: the Events workflow commits `assets/data/events.json` (`chore: update events`) to `main` directly. History before this convention keeps its plain sentences.
 
 ## Workflow

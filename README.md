@@ -219,7 +219,7 @@ photo's width/height ratio, with a 640px minimum height).
 ## Checks
 
 CI (`.github/workflows/ci.yml`) runs on every pull request and on pushes to
-`main`. It runs the unit tests in `tests/`, validates `index.html` and `404.html` with [html-validate](https://html-validate.org/)
+`main`. It checks formatting with [Prettier](https://prettier.io/) (`npx prettier@3.10.2 --check .`, config in `.prettierrc`), runs the unit tests in `tests/`, validates `index.html` and `404.html` with [html-validate](https://html-validate.org/)
 (rules in `.htmlvalidate.json`) and checks internal links, `#anchors` and asset
 paths offline with [lychee](https://lychee.cli.rs/). External links are not
 checked. To run the same checks locally:
