@@ -1,0 +1,12 @@
+# Claude Code command prompts (Markdown written for the agent, not site content)
+.claude/
+
+# Generated or machine-managed
+node_modules/
+.lighthouseci/
+package-lock.json
+assets/data/
+assets/fonts/
+tests/e2e/package-lock.json
+tests/e2e/test-results/
+tests/e2e/playwright-report/

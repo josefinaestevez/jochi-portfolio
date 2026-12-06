@@ -18,6 +18,11 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      # Same Prettier config as every repo (from project-template), pinned here
+      # because the site has no package.json.
+      - name: Check formatting
+        run: npx --yes prettier@3.10.2 --check .
+
       # Unit tests (node:test, no dependencies) for the RA events script and
       # the event helpers in assets/js/events.js.
       - name: Run unit tests
