@@ -59,7 +59,11 @@ without notice. The file is never overwritten with worse data:
 
 The browser decides which events are upcoming and which are past from the
 current date, so the split stays right even though the file can be up to a
-day old. While the file loads, and if it is empty or can't be loaded, a
+day old. The list has an "Upcoming" and a "Past" sub-heading; with nothing
+upcoming it says "No upcoming dates — booking open", linking to `#contact`.
+Only the six most recent past events are shown; when older ones are left out,
+the Resident Advisor link below the list reads "More past events on Resident
+Advisor". While the file loads, and if it is empty or can't be loaded, a
 message in the `#events-status` live region (announced by screen readers)
 points to the RA profile link right below the list.
 
@@ -155,7 +159,7 @@ no `package.json`, nothing to install):
   partial responses keep the existing file, with RA's error text escaped.
 - `tests/events.test.mjs` covers `assets/js/events.js`, the pure helpers the
   page uses: the upcoming/past split in several time zones, date formatting,
-  ordering, and the `ra.co`-only links.
+  ordering, the cap on past events, and the `ra.co`-only links.
 
 `tests/` is not part of the deployed site.
 
@@ -207,7 +211,7 @@ Reports are written to `.lighthouseci/` (git-ignored).
 index.html                      Single page
 assets/css/style.css            Styles
 assets/js/main.js               Navigation, gallery lightbox, mixes, events (ES module)
-assets/js/events.js             Event helpers: upcoming/past split, dates, order, links
+assets/js/events.js             Event helpers: upcoming/past split, past cap, dates, links
 assets/data/events.json         RA events (written by the Events workflow)
 assets/images/                  Photos, logo, mix covers
 assets/fonts/                   Self-hosted fonts (WOFF2) and their license (OFL.txt)

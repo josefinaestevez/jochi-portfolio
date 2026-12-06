@@ -157,7 +157,7 @@ document.addEventListener('keydown', e => {
 });
 
 // ===== RA EVENTS =====
-// The date, ordering and link rules live in events.js (see there). It is
+// The date, upcoming/past split, past-event cap and link rules live in events.js (see there). It is
 // imported on demand, so if it fails to load only the events list shows its
 // error state; the rest of this file keeps working.
 async function fetchEvents() {
@@ -201,6 +201,24 @@ function eventRow(ev, today, { eventUrl, fmtDate, isPastEvent }) {
   return row;
 }
 
+function eventsHeading(text) {
+  const heading = document.createElement('h3');
+  heading.className = 'events-heading';
+  heading.textContent = text;
+  return heading;
+}
+
+// Shown under "Upcoming" when nothing is booked yet.
+function noUpcomingLine() {
+  const line = document.createElement('p');
+  line.className = 'events-none';
+  const link = document.createElement('a');
+  link.href = '#contact';
+  link.textContent = 'booking open';
+  line.append('No upcoming dates — ', link);
+  return line;
+}
+
 // #events-status is a live region that stays in place, so screen readers
 // announce the loading, empty and error messages when its text changes.
 // The Resident Advisor link right after #events-list is the way forward.
@@ -209,24 +227,38 @@ function setEventsStatus(status, message) {
   status.hidden = !message;
 }
 
-function renderEventList(rows, list, status) {
-  list.querySelectorAll('.event-row').forEach(row => row.remove());
-  if (!rows.length) {
+// Removes everything a previous render added, keeping the live region.
+function clearEventList(list, status) {
+  [...list.children].forEach(el => { if (el !== status) el.remove(); });
+}
+
+// When older events are left out, the RA link below the list says where they are.
+function setRaLinkText(raLink, morePast) {
+  if (raLink) raLink.textContent = morePast ? 'More past events on Resident Advisor →' : 'Full profile on Resident Advisor →';
+}
+
+function renderEventList({ upcoming, past, hiddenPast }, toRow, list, status, raLink) {
+  clearEventList(list, status);
+  setRaLinkText(raLink, hiddenPast > 0);
+  if (!upcoming.length && !past.length) {
     setEventsStatus(status, 'No events to show right now. See the full list on Resident Advisor below.');
     return;
   }
   setEventsStatus(status, '');
-  list.append(...rows);
+  list.append(eventsHeading('Upcoming'), ...(upcoming.length ? upcoming.map(toRow) : [noUpcomingLine()]));
+  if (past.length) list.append(eventsHeading('Past'), ...past.map(toRow));
 }
 
-function renderError(list, status) {
-  list.querySelectorAll('.event-row').forEach(row => row.remove());
+function renderError(list, status, raLink) {
+  clearEventList(list, status);
+  setRaLinkText(raLink, false);
   setEventsStatus(status, 'Couldn\'t load events. See them on Resident Advisor below.');
 }
 
 async function initEvents() {
   const list   = document.getElementById('events-list');
   const status = document.getElementById('events-status');
+  const raLink = document.querySelector('#events .events-ra-link');
   if (!list || !status) {
     stopWatchingHash();
     return;
@@ -234,13 +266,13 @@ async function initEvents() {
 
   try {
     const [helpers, data] = await Promise.all([import('./events.js'), fetchEvents()]);
-    // One "today" for both the order and the past style, so they always agree.
-    const today  = helpers.todayInEventZone();
-    const events = helpers.orderEvents(helpers.validEvents(data), today);
-    renderEventList(events.map(ev => eventRow(ev, today, helpers)), list, status);
+    // One "today" for both the split and the past style, so they always agree.
+    const today = helpers.todayInEventZone();
+    const split = helpers.splitEvents(helpers.validEvents(data), today);
+    renderEventList(split, ev => eventRow(ev, today, helpers), list, status, raLink);
   } catch (err) {
     console.warn('Events failed to load:', err.message);
-    renderError(list, status);
+    renderError(list, status, raLink);
   }
   returnToHashTarget();
 }
