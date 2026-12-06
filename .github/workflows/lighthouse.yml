@@ -21,7 +21,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
 
       # Serves the repo as static files and checks the scores in lighthouserc.json.
       # Events come from the committed assets/data/events.json.
