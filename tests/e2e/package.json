@@ -3,6 +3,9 @@
   "private": true,
   "description": "Browser smoke tests for the site (Playwright). Not part of the site.",
   "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "test": "playwright test",
     "serve": "node server.mjs"

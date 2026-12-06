@@ -7,6 +7,8 @@
 //
 //   node tests/e2e/server.mjs        # http://127.0.0.1:8828/jochi-portfolio/
 //   PORT=9000 node tests/e2e/server.mjs
+//
+// It only listens on 127.0.0.1, the address playwright.config.mjs expects.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
@@ -15,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const BASE = '/jochi-portfolio/';
 const PORT = Number(process.env.PORT) || 8828;
-const HOST = process.env.HOST || '127.0.0.1';
+const HOST = '127.0.0.1';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -46,6 +48,8 @@ async function fileFor(pathname) {
     return null;
   }
   if (rel === '') rel = 'index.html';
+  // A file path with a trailing slash is a 404 on Pages.
+  if (rel.endsWith('/')) return null;
   const file = resolve(ROOT, rel);
   if (!file.startsWith(ROOT + sep) || !isPublished(file.slice(ROOT.length + 1).split(sep).join('/'))) return null;
   try {
@@ -70,11 +74,18 @@ const server = createServer(async (req, res) => {
     res.writeHead(301, { Location: BASE + search }).end();
     return;
   }
-  const file = await fileFor(pathname);
-  if (file) {
-    send(req, res, 200, TYPES[extname(file)] || 'application/octet-stream', await readFile(file));
-  } else {
-    send(req, res, 404, TYPES['.html'], await readFile(join(ROOT, '404.html')));
+  try {
+    const file = await fileFor(pathname);
+    if (file) {
+      send(req, res, 200, TYPES[extname(file)] || 'application/octet-stream', await readFile(file));
+    } else {
+      send(req, res, 404, TYPES['.html'], await readFile(join(ROOT, '404.html')));
+    }
+  } catch (err) {
+    // A failed read answers 500 (and fails that test) instead of stopping the server.
+    console.error(err);
+    if (!res.headersSent) res.writeHead(500);
+    res.end();
   }
 });
 

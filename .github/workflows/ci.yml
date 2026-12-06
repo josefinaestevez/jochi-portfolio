@@ -80,13 +80,10 @@ jobs:
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-headless-shell
 
       # Headless tests only need the headless shell, a smaller download than
-      # full Chromium. Both steps do nothing when everything is already there.
+      # full Chromium (skipped when the cache has it). --with-deps installs
+      # the Linux libraries it needs.
       - name: Install the browser
-        run: |
-          set -euo pipefail
-          npx playwright install --only-shell chromium
-          npx playwright install-deps --dry-run chromium-headless-shell > /dev/null \
-            || npx playwright install-deps chromium-headless-shell
+        run: npx playwright install --with-deps --only-shell chromium
 
       - name: Run the smoke tests
         run: npx playwright test

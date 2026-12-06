@@ -64,30 +64,36 @@ const test = base.extend({
   page: async ({ page, expectedProblem, eventsFile }, use) => {
     const problems = [];
     const external = [];
-    // Chromium logs a console error for any document served with an error
-    // status, such as the 404 page. Those are checked by the tests themselves.
-    const errorDocuments = new Set();
+    // Chromium logs a console error when the page itself is served with a 404,
+    // as the 404 tests do on purpose. They check that status themselves.
+    const notFoundPages = new Set();
     page.on('pageerror', err => problems.push(`pageerror: ${err.message}`));
     page.on('console', msg => {
       if (msg.type() !== 'error') return;
       const from = msg.location().url;
       if (from && THIRD_PARTY_HOSTS.includes(new URL(from).hostname)) return;
-      if (errorDocuments.has(from) && msg.text().startsWith('Failed to load resource')) return;
+      if (notFoundPages.has(from) && msg.text().startsWith('Failed to load resource')) return;
       problems.push(`console.error: ${msg.text()} (${from})`);
     });
     // The site's own files. Documents are left out: the 404 test opens one on purpose.
     page.on('response', res => {
       const url = new URL(res.url());
-      if (res.status() >= 400 && res.request().resourceType() === 'document') errorDocuments.add(res.url());
-      else if (url.hostname === '127.0.0.1' && res.status() >= 400) {
+      if (res.status() === 404 && res.request().isNavigationRequest() && res.frame() === page.mainFrame()) {
+        notFoundPages.add(res.url());
+      } else if (url.hostname === '127.0.0.1' && res.status() >= 400) {
         problems.push(`HTTP ${res.status()}: ${url.pathname}`);
       }
     });
+    // ERR_ABORTED is the browser cancelling a load on purpose (a lightbox photo
+    // replaced before it finished, a navigation away); a missing file is a 404 above.
     page.on('requestfailed', req => {
+      if (req.failure()?.errorText === 'net::ERR_ABORTED') return;
       if (new URL(req.url()).hostname === '127.0.0.1') problems.push(`failed: ${req.url()} ${req.failure()?.errorText}`);
     });
 
-    await page.clock.setFixedTime(NOW);
+    // Time starts at NOW and runs at the normal pace, so the swipe timing
+    // checks in main.js (Date.now() differences) still work.
+    await page.clock.install({ time: NOW });
     await stubThirdParties(page, external);
     if (eventsFile) {
       await page.route('**/assets/data/events.json', route => route.fulfill({ json: eventsFile }));

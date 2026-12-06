@@ -270,7 +270,7 @@ console messages ignored are those logged from the stubbed third-party hosts
 - no [axe](https://github.com/dequelabs/axe-core) violations on the home
   and 404 pages at 375 and 1280px.
 
-To run them locally (Node.js 22):
+To run them locally (Node.js 22.12 or later):
 
 ```sh
 cd tests/e2e
