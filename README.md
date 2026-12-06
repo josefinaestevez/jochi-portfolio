@@ -236,7 +236,7 @@ The second lychee run checks `404.html`, whose links start at its
 `<base href="/jochi-portfolio/">`; it needs the checkout folder to be named
 `jochi-portfolio` (as it is in CI).
 
-The unit tests use only Node's built-in test runner (`node:test`, Node.js 22;
+The unit tests use only Node's built-in test runner (`node:test`, the Node.js version in `.nvmrc`;
 no `package.json`, nothing to install):
 
 - `tests/ra-events.test.mjs` runs `.github/scripts/ra-events.mjs` with a fake
