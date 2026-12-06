@@ -137,7 +137,9 @@ python3 -m http.server
 then open http://localhost:8000. To see `404.html` styled, serve the
 parent directory instead and open
 http://localhost:8000/jochi-portfolio/404.html (its base is
-`/jochi-portfolio/`, so the checkout folder must have that name). Opening `index.html` straight from disk
+`/jochi-portfolio/`, so the checkout folder must have that name). Or run
+`node tests/e2e/server.mjs`, which serves the site under `/jochi-portfolio/`
+like Pages, 404 page included, at http://127.0.0.1:8828/jochi-portfolio/. Opening `index.html` straight from disk
 (`file://`) doesn't work: `main.js` is an ES module and the events are fetched.
 The events come from
 the committed JSON file. To refresh `assets/data/events.json` locally, run
@@ -232,6 +234,58 @@ no `package.json`, nothing to install):
 
 `tests/` is not part of the deployed site.
 
+### Browser smoke tests
+
+`tests/e2e/` holds a [Playwright](https://playwright.dev/) smoke suite
+(`smoke.spec.mjs`), run in CI by the "Browser smoke tests" job in `ci.yml`
+with Chromium. It is the only part of the repo with a `package.json` (pinned
+`@playwright/test` and `@axe-core/playwright`, with a lockfile); the site
+itself still has no build step or dependencies. Playwright starts
+`tests/e2e/server.mjs`, a small Node server (no dependencies) that serves the
+site like Pages does: under `/jochi-portfolio/`, only the published files
+(`index.html`, `404.html`, `assets/`), and `404.html` with status 404 for any
+other path.
+
+Every test runs at a fixed date (15 June 2026) with a stubbed
+`events.json`, so it doesn't depend on today or on the committed data.
+Google Analytics and the SoundCloud player are stubbed and any other
+third-party request is blocked. A test fails if the page logs a console
+error, throws, or gets an error response for one of its own files; the only
+console messages ignored are those logged from the stubbed third-party hosts
+(`THIRD_PARTY_HOSTS` in the spec). The tests cover:
+
+- the home page loading every file, including lazy images and the press ZIP;
+- events under "Upcoming" and "Past" (order, the past cap, `ra.co`-only
+  links, titles visible at 375 and 1280px), the "booking open" line and the
+  error state;
+- deep links to `#contact` and `#gallery` landing on the target when the
+  events arrive after the browser has scrolled;
+- the lightbox: keyboard open, arrow keys, Tab trap, Escape, focus return,
+  and swipes at phone size;
+- the mobile menu: Escape, a link, and widening the window close it;
+- a mix card opening the player, the footer staying visible above it, and
+  focus returning to the card on close (375 and 1280px);
+- no horizontal overflow at 375, 768 and 1280px;
+- the 404 page at a nested unknown path, styled, with a working home link;
+- no [axe](https://github.com/dequelabs/axe-core) violations on the home
+  and 404 pages at 375 and 1280px.
+
+To run them locally (Node.js 22):
+
+```sh
+cd tests/e2e
+npm ci
+npx playwright install chromium
+npx playwright test             # starts server.mjs on port 8828
+npx playwright show-report      # after a failure: HTML report with traces
+```
+
+`PORT=9000 npx playwright test` uses another port. `npm run serve` (or
+`node tests/e2e/server.mjs` from the repo root) starts the same server on
+its own, to browse the site and its 404 page at
+http://127.0.0.1:8828/jochi-portfolio/. In CI, the HTML report and the traces
+of failed tests are uploaded as the `playwright-report` artifact.
+
 ## Lighthouse CI
 
 `.github/workflows/lighthouse.yml` runs [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci)
@@ -302,6 +356,7 @@ assets/press/                   Downloadable press photos
 .github/scripts/ra-events.mjs   Fetches and sanitizes the RA events
 scripts/check-assets.sh         CI check that assets/ paths (index.html, 404.html, JS) and JS imports exist
 tests/                          Unit tests (node --test), not deployed
+tests/e2e/                      Browser smoke tests (Playwright) and their static server, not deployed
 lighthouserc.json               Lighthouse CI settings and minimum scores
 .github/workflows/lighthouse.yml  Lighthouse CI workflow
 ```
