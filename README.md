@@ -252,6 +252,11 @@ Reports are written to `.lighthouseci/` (git-ignored).
 - Gallery photos open a modal lightbox with Enter or Space. Inside it,
   the arrow keys change photo, Escape closes it, Tab stays within its
   buttons, and focus returns to the photo that opened it.
+- Mix cards are buttons named "Play <title>", with the details (venue ·
+  date · length) as their description. "▶ Play" and the focus ring show on
+  keyboard focus as well as hover. If focus is in the player when it closes
+  (for example, its close button was used with the keyboard), it goes back
+  to the card that opened it.
 - The mobile menu closes with Escape (focus returns to the menu button),
   when a link or the logo is used, and when the window gets wider than the
   mobile breakpoint.
