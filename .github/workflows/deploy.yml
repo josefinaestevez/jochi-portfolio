@@ -3,17 +3,15 @@ name: Deploy to GitHub Pages
 # Publishes the site to GitHub Pages. Only the site files are uploaded
 # (index.html, 404.html and assets/), not the repo's tooling, docs or workflows.
 #
-# Runs on pushes to main, on demand, and when called by the Events workflow
-# (events.yml) after it commits new data: its commits are pushed with
-# GITHUB_TOKEN, which does not trigger a push event, so it calls this
-# workflow directly. On pull requests it only builds the artifact.
+# Runs on pushes to main (including the Events workflow's data commits, which
+# are pushed with a personal token so they trigger it) and on demand. On pull
+# requests it only builds the artifact.
 
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
-  workflow_call:
 
 permissions: {}
 

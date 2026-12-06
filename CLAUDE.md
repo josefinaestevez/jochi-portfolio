@@ -7,7 +7,7 @@ Portfolio and booking site for JOCHI (DJ and producer). Live at https://josefina
 - Plain HTML, CSS and JavaScript. No framework, no build step, no `package.json` for the site (only `tests/e2e/` has one, for the browser tests).
 - Fully static and host-agnostic: no server code or serverless functions (`tests/e2e/server.mjs` only serves the files to the browser tests). Remote data lives in `assets/data/*.json`, refreshed by a scheduled workflow; the browser reads it with relative paths.
 - Events: `.github/workflows/events.yml` runs `.github/scripts/ra-events.mjs` (Node, ES module, no dependencies) daily. It queries the unofficial Resident Advisor GraphQL endpoint, sanitizes the result and commits `assets/data/events.json` when it changed. On failure, an empty response, or partial data with fewer events than the file, it keeps the existing file. See "Events" in `README.md`.
-- The Events workflow runs one at a time (its own concurrency group), retries a rejected push by recommitting on the new head of `main` (no rebase, no force), and, when it commits, calls `.github/workflows/deploy.yml` as a reusable workflow (commits pushed with `GITHUB_TOKEN` don't trigger the push event).
+- The Events workflow runs one at a time (its own concurrency group), retries a rejected push by recommitting on the new head of `main` (no rebase, no force). It pushes with the `EVENTS_PUSH_TOKEN` secret because `main`'s ruleset requires PRs and checks; that push triggers `deploy.yml` normally. The token expires: see "Events" in `README.md` for how it works and how to renew it.
 - Hosted on GitHub Pages at a subpath (`/jochi-portfolio/`), so every URL in the site must be relative (`assets/...`, never `/assets/...`). The only absolute URLs are `og:image`, `twitter:image`, `og:url` and the canonical link in `index.html`, which must be absolute, and the `<base href="/jochi-portfolio/">` in `404.html` (Pages serves it for unknown paths at any depth, so relative paths can't work there; update it if the site moves). The site has no analytics or cookies (Google Analytics was removed, issue #23); adding any needs a consent step first. All fonts are self-hosted WOFF2 files in `assets/fonts/`, under the SIL Open Font License: `assets/fonts/OFL.txt` (deployed with the site) holds each font's copyright line and the license text; add the copyright line there when adding a font.
 
 ## Run, test, build
@@ -33,7 +33,7 @@ assets/images/                  Photos (.webp, with -480/-640 srcset copies and 
 assets/fonts/                   Self-hosted fonts and their license (OFL.txt)
 assets/press/                   Downloadable press photos
 .github/PULL_REQUEST_TEMPLATE.md    Pull request checklist
-.github/workflows/deploy.yml        GitHub Pages deploy (reusable)
+.github/workflows/deploy.yml        GitHub Pages deploy
 .github/workflows/events.yml        Daily RA events update
 .github/workflows/links.yml         Weekly external-link check of the Markdown files
 .github/scripts/ra-events.mjs       Fetches and sanitizes the RA events
