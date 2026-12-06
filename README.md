@@ -146,14 +146,15 @@ Photos are WebP files in `assets/images/`. The browser picks a size from
 
 The smaller copies are made from the large ones with `cwebp`
 (`brew install webp` or `apt install webp`). To regenerate them, or after
-adding or replacing a photo, run from the repo root:
+adding or replacing a photo (gallery or hero), run from the repo root:
 
 ```sh
 cd assets/images
-for n in 1 8 11 DSC_0624 DSC_0637 DSC_0709; do
-  for w in 480 640; do cwebp -q 82 -m 6 -resize "$w" 0 "$n-full.webp" -o "$n-$w.webp"; done
+for f in *-full.webp; do
+  n=${f%-full.webp}
+  for w in 480 640; do cwebp -q 82 -m 6 -resize "$w" 0 "$f" -o "$n-$w.webp"; done
 done
-for w in 1600 1920; do cwebp -q 82 -m 6 -resize "$w" 0 hero-2400.webp -o "hero-$w.webp"; done
+for w in 960 1280 1600 1920; do cwebp -q 82 -m 6 -resize "$w" 0 hero-2400.webp -o "hero-$w.webp"; done
 ```
 
 A new gallery photo needs all four files and the same markup as the others:
