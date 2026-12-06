@@ -1026,25 +1026,7 @@ a {
   display: flex;
   gap: 14px;
   flex-wrap: wrap;
-  margin-bottom: 32px;
-}
-
-.presskit-offer {
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  color: var(--text-muted);
   margin-bottom: 80px;
-}
-
-.presskit-offer a {
-  color: var(--purple-pale);
-  border-bottom: 1px solid var(--border-purple);
-  transition: color 0.2s;
-}
-
-.presskit-offer a:hover {
-  color: var(--text);
 }
 
 .social-links {
@@ -1077,18 +1059,47 @@ footer {
   border-top: 1px solid var(--border);
 }
 
+/* Three columns so the moons stay centred whatever the widths on each side. */
 .footer-inner {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
 }
 
+.footer-inner > :first-child { justify-self: start; }
 
-.footer-copy {
+/* Copyright and press kit offer, stacked on the right (centred on mobile). */
+.footer-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  justify-self: end;
+  text-align: right;
+}
+
+.footer-copy,
+.footer-offer {
   font-family: var(--font-mono);
   font-size: 0.58rem;
   letter-spacing: 0.12em;
   color: var(--text-muted);
+}
+
+.footer-offer a {
+  color: var(--purple-pale);
+  border-bottom: 1px solid var(--border-purple);
+  transition: color 0.2s;
+}
+
+.footer-offer a:hover {
+  color: var(--text);
+}
+
+/* Stack the footer before the offer runs out of room in its column. */
+@media (max-width: 900px) {
+  .footer-inner { display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  .footer-meta { align-items: center; justify-self: auto; text-align: center; }
 }
 
 /* ===== 404 ===== */
@@ -1269,7 +1280,6 @@ html:has(.mix-player.active) {
   }
 }
 
-
 /* ===== RESPONSIVE — MOBILE ===== */
 @media (max-width: 600px) {
   :root { --nav-h: 56px; }
@@ -1315,8 +1325,6 @@ html:has(.mix-player.active) {
   }
 
   .social-links { gap: 28px; }
-
-  .footer-inner { flex-direction: column; gap: 12px; text-align: center; }
 
   .lightbox-prev { left: 4px; }
   .lightbox-next { right: 4px; }
