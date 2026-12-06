@@ -35,16 +35,13 @@ const EVENTS = [
 
 // Third parties are stubbed, so nothing they would log can make the tests
 // flaky. Allow-list: console messages logged by documents or scripts from
-// these hosts (the stubbed SoundCloud player iframe and gtag.js). Anything
+// these hosts (the stubbed SoundCloud player iframe). Anything
 // from the site itself still fails the test.
-const THIRD_PARTY_HOSTS = ['w.soundcloud.com', 'www.googletagmanager.com'];
+const THIRD_PARTY_HOSTS = ['w.soundcloud.com'];
 
 async function stubThirdParties(page, external) {
   await page.route(url => !['127.0.0.1', 'localhost'].includes(url.hostname), route => {
     const { hostname } = new URL(route.request().url());
-    if (hostname === 'www.googletagmanager.com') {
-      return route.fulfill({ contentType: 'text/javascript', body: '' });
-    }
     if (hostname === 'w.soundcloud.com') {
       return route.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html><title>Player</title><p>Player</p>' });
     }

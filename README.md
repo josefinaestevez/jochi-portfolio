@@ -248,7 +248,7 @@ other path.
 
 Every test runs at a fixed date (15 June 2026) with a stubbed
 `events.json`, so it doesn't depend on today or on the committed data.
-Google Analytics and the SoundCloud player are stubbed and any other
+The SoundCloud player is stubbed and any other
 third-party request is blocked. A test fails if the page logs a console
 error (warnings are not checked), throws, or gets an error response for one
 of its own files. The only console errors ignored are those logged from the
