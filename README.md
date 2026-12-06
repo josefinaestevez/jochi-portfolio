@@ -138,6 +138,62 @@ The events come from
 the committed JSON file. To refresh `assets/data/events.json` locally, run
 `node .github/scripts/ra-events.mjs` (Node.js 18 or later).
 
+## Images
+
+Photos are WebP files in `assets/images/`. The browser picks a size from
+`srcset`/`sizes`, so phones don't download desktop-sized files:
+
+- **Hero:** `hero-960`, `hero-1280`, `hero-1600`, `hero-1920` and
+  `hero-2400.webp`. `sizes` is `max(100vw, 66svh, 424px)`, the width the photo
+  is drawn at (it covers the full-height hero, aspect ratio 1280×1933).
+- **Gallery:** each photo has a thumbnail (`NAME.webp`, 795 to 1060 px wide),
+  two smaller copies (`NAME-480.webp`, `NAME-640.webp`) and a large version for
+  the lightbox (`NAME-full.webp`, read from `data-full`). `sizes` matches the
+  grid: half the viewport up to 960px wide, a third above.
+
+The copies are made with `cwebp` (`brew install webp` or `apt install webp`).
+The gallery copies come from `NAME-full.webp`; the output is deterministic, so
+running this again rewrites the existing copies with the same bytes. From the
+repo root:
+
+```sh
+(
+  cd assets/images || exit 1
+  for f in *-full.webp; do
+    [ -f "$f" ] || continue
+    n=${f%-full.webp}
+    for w in 480 640; do cwebp -q 82 -m 6 -resize "$w" 0 "$f" -o "$n-$w.webp"; done
+  done
+)
+```
+
+To add a gallery photo, start from the original (JPEG or PNG) and make the
+large and thumbnail versions, then run the loop above:
+
+```sh
+cwebp -q 82 -m 6 -resize 0 2000 original.jpg -o assets/images/NAME-full.webp
+cwebp -q 85 -m 6 -resize 0 1200 original.jpg -o assets/images/NAME.webp
+```
+
+Then copy the markup of another gallery item: `srcset` with the `-480` and
+`-640` files plus `NAME.webp` at its real width (for example `800w`),
+`width`/`height` set to the size of `NAME.webp`, and `data-full`.
+`scripts/check-assets.sh` fails if a file named in `src`, `srcset` or
+`data-full` is missing.
+
+To change the hero photo, make every size from the original, not from another
+WebP (re-encoding a WebP adds compression artifacts each time):
+
+```sh
+for w in 960 1280 1600 1920 2400; do
+  cwebp -q 82 -m 6 -resize "$w" 0 original.jpg -o "assets/images/hero-$w.webp"
+done
+```
+
+If its aspect ratio is not 1280×1933, update the `width`/`height` of the hero
+`<img>` and the `66svh` and `424px` in its `sizes` (hero height times the
+photo's width/height ratio, with a 640px minimum height).
+
 ## Checks
 
 CI (`.github/workflows/ci.yml`) runs on every pull request and on pushes to
