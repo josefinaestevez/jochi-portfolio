@@ -123,10 +123,14 @@ describe('splitEvents', () => {
   });
 
   test('uses the same day boundary as isPastEvent', () => {
-    const now = new Date('2026-06-13T11:59:59Z');
-    assert.deepEqual(ids(splitEvents([ev('x', '2026-06-12')], todayInEventZone(now)).upcoming), ['x']);
-    const later = new Date('2026-06-13T12:00:00Z');
-    assert.deepEqual(ids(splitEvents([ev('x', '2026-06-12')], todayInEventZone(later)).past), ['x']);
+    const event = ev('x', '2026-06-12');
+    for (const [iso, isPast] of [['2026-06-13T11:59:59Z', false], ['2026-06-13T12:00:00Z', true]]) {
+      const day = todayInEventZone(new Date(iso));
+      assert.equal(isPastEvent(event, day), isPast, iso);
+      const { upcoming, past } = splitEvents([event], day);
+      assert.deepEqual(ids(isPast ? past : upcoming), ['x'], iso);
+      assert.deepEqual(ids(isPast ? upcoming : past), [], iso);
+    }
   });
 });
 

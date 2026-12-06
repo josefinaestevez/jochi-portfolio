@@ -60,7 +60,7 @@ without notice. The file is never overwritten with worse data:
 The browser decides which events are upcoming and which are past from the
 current date, so the split stays right even though the file can be up to a
 day old. An event stays under "Upcoming" until its day has ended everywhere
-(UTC-12), so in Europe last night's gig moves to "Past" around midday. The
+(UTC-12), so last night's gig moves to "Past" at 12:00 UTC the next day. The
 list has an "Upcoming" sub-heading, and a "Past" one when there are past
 events; with nothing upcoming it says "No upcoming dates — booking open",
 linking to `#contact`.
