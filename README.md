@@ -22,9 +22,9 @@ file in `assets/data/` that a scheduled GitHub Actions workflow refreshes and
 commits. The browser only ever reads that file, through a relative path, so
 the site works the same at a domain root or under a subpath like `/jochi-portfolio/`.
 
-| File                         | Written by                        | Schedule (UTC)      |
-| ---------------------------- | --------------------------------- | ------------------- |
-| `assets/data/events.json`    | `.github/workflows/events.yml`    | daily at 04:41      |
+| File                      | Written by                     | Schedule (UTC) |
+| ------------------------- | ------------------------------ | -------------- |
+| `assets/data/events.json` | `.github/workflows/events.yml` | daily at 04:41 |
 
 The workflow can also be run by hand (see [Manual updates](#manual-updates)).
 It runs one at a time (its own concurrency group) and pushes straight to
@@ -219,7 +219,7 @@ photo's width/height ratio, with a 640px minimum height).
 ## Checks
 
 CI (`.github/workflows/ci.yml`) runs on every pull request and on pushes to
-`main`. It runs the unit tests in `tests/`, validates `index.html` and `404.html` with [html-validate](https://html-validate.org/)
+`main`. It checks formatting with [Prettier](https://prettier.io/) (`npx prettier@3.10.2 --check .`, config in `.prettierrc`), runs the unit tests in `tests/`, validates `index.html` and `404.html` with [html-validate](https://html-validate.org/)
 (rules in `.htmlvalidate.json`) and checks internal links, `#anchors` and asset
 paths offline with [lychee](https://lychee.cli.rs/). External links are not
 checked. To run the same checks locally:
