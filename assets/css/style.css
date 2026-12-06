@@ -1026,25 +1026,7 @@ a {
   display: flex;
   gap: 14px;
   flex-wrap: wrap;
-  margin-bottom: 32px;
-}
-
-.presskit-offer {
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  color: var(--text-muted);
   margin-bottom: 80px;
-}
-
-.presskit-offer a {
-  color: var(--purple-pale);
-  border-bottom: 1px solid var(--border-purple);
-  transition: color 0.2s;
-}
-
-.presskit-offer a:hover {
-  color: var(--text);
 }
 
 .social-links {
@@ -1089,6 +1071,23 @@ footer {
   font-size: 0.58rem;
   letter-spacing: 0.12em;
   color: var(--text-muted);
+}
+
+.footer-offer {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.footer-offer a {
+  color: var(--purple-pale);
+  border-bottom: 1px solid var(--border-purple);
+  transition: color 0.2s;
+}
+
+.footer-offer a:hover {
+  color: var(--text);
 }
 
 /* ===== 404 ===== */
