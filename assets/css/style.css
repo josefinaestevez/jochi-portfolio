@@ -72,14 +72,17 @@
   --bg:           #070707;
   --surface:      #0e0b14;
   --border:       rgba(255, 255, 255, 0.07);
-  --border-purple: rgba(157, 135, 200, 0.2);
+  --border-purple: rgba(102, 78, 255, 0.45);
 
   --text:         #f4f2ec;
   --text-muted:   #868484;
   --text-dim:     rgba(244, 242, 236, 0.55);
 
-  --purple:       #9d87c8;
-  --purple-pale:  #c5b8e3;
+  /* Brand purple (#664EFF, from the brand kit) is for fills and shapes: it
+     is only 4:1 on --bg, so text uses the two lighter tints of the same hue. */
+  --purple:       #664eff;
+  --purple-soft:  #9a8cff;   /* small labels, 7.3:1 on --bg */
+  --purple-pale:  #b3a8ff;   /* links, hover and focus, 9.6:1 */
   --purple-dark:  #1a1228;
 
   --font-display: 'Instrument Serif', 'Times New Roman', serif;
@@ -248,7 +251,7 @@ a {
   font-size: 0.58rem;
   letter-spacing: 0.38em;
   text-transform: uppercase;
-  color: var(--purple);
+  color: var(--purple-soft);
   margin-bottom: 18px;
 }
 
@@ -420,7 +423,7 @@ a {
   text-transform: uppercase;
   font-weight: 700;
   background: var(--purple);
-  color: var(--bg);
+  color: #fff;   /* 5.1:1 on the brand purple (the dark --bg is 3.9:1) */
   transition: background 0.2s, transform 0.2s;
   cursor: pointer;
   border: 1px solid transparent;
@@ -428,6 +431,7 @@ a {
 
 .btn:hover {
   background: var(--purple-pale);
+  color: var(--bg);
   transform: translateY(-1px);
 }
 
@@ -769,7 +773,7 @@ a {
   font-size: 0.55rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--purple);
+  color: var(--purple-soft);
 }
 
 .mix-title {
