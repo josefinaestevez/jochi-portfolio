@@ -204,17 +204,23 @@ for (const hash of ['contact', 'gallery']) {
     });
 
     await page.goto(`#${hash}`);
-    const top = () => page.locator(`#${hash}`).evaluate(el => Math.round(el.getBoundingClientRect().top));
+    // How far the page is from the target's scroll position: the target at
+    // the top, or the end of the page if it is too close to the end for that.
+    const offTarget = () => page.locator(`#${hash}`).evaluate(el => {
+      const root = document.documentElement;
+      const target = Math.min(el.getBoundingClientRect().top + window.scrollY, root.scrollHeight - root.clientHeight);
+      return Math.round(window.scrollY - target);
+    });
     // Landed near the target with the list still loading (later layout
     // shifts, such as fonts, can move it a little).
     await expect(page.locator('#events-status')).toHaveText(/Loading events/);
-    await expect.poll(top).toBeLessThan(100);
-    await expect.poll(top).toBeGreaterThan(-100);
+    await expect.poll(offTarget).toBeLessThan(100);
+    await expect.poll(offTarget).toBeGreaterThan(-100);
 
     release();
     await expect(page.locator('.event-row')).toHaveCount(9);
-    await expect.poll(top).toBeLessThan(5);
-    await expect.poll(top).toBeGreaterThan(-5);
+    await expect.poll(offTarget).toBeLessThan(5);
+    await expect.poll(offTarget).toBeGreaterThan(-5);
   });
 }
 
