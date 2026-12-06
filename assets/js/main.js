@@ -359,31 +359,29 @@ function mixDetails(mix) {
   return [mix.venue, mix.date, mix.length].filter(Boolean).join(' · ');
 }
 
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
-
 function renderMixes() {
   const list = document.getElementById('mixes-list');
   if (!list) return;
 
   if (!MIXES.length) {
-    list.replaceChildren(el('p', 'mixes-empty', 'Mixes coming soon.'));
+    const empty = document.createElement('p');
+    empty.className = 'mixes-empty';
+    empty.textContent = 'Mixes coming soon.';
+    list.replaceChildren(empty);
     return;
   }
 
   list.replaceChildren(...MIXES.map((m) => {
     // A <button> may only hold phrasing content, so the card is built from spans.
-    const card = el('button', 'mix-row');
+    const card = document.createElement('button');
+    card.className = 'mix-row';
     card.type = 'button';
     card.dataset.mix = m.num;
 
-    const coverWrap = el('span', 'mix-cover-wrap');
+    const coverWrap = span('mix-cover-wrap', '');
     if (m.cover) {
-      const img = el('img', 'mix-thumb');
+      const img = document.createElement('img');
+      img.className = 'mix-thumb';
       img.src = m.cover;
       img.alt = '';
       img.width = 500;
@@ -391,27 +389,27 @@ function renderMixes() {
       img.loading = 'lazy';
       coverWrap.append(img);
     } else {
-      coverWrap.append(el('span', 'mix-thumb-placeholder'));
+      coverWrap.append(span('mix-thumb-placeholder', ''));
     }
-    const overlay = el('span', 'mix-cover-overlay');
-    overlay.append(el('span', 'mix-play', '▶ Play'));
+    const overlay = span('mix-cover-overlay', '');
+    overlay.append(span('mix-play', '▶ Play'));
     coverWrap.append(overlay);
 
     // The button's name comes from its text, kept short: "Play <title>". The
     // decorative parts are hidden from it, and the details become the description.
     // (An aria-label would hide visible text from the name: axe label-content-name-mismatch.)
     overlay.setAttribute('aria-hidden', 'true');
-    const platform = el('span', 'mix-platform', `SoundCloud · ${m.num}`);
+    const platform = span('mix-platform', `SoundCloud · ${m.num}`);
     platform.setAttribute('aria-hidden', 'true');
-    const title = el('span', 'mix-title');
+    const title = span('mix-title', '');
     // The space sits outside the hidden span, where it can't be dropped from the name.
-    title.append(el('span', 'visually-hidden', 'Play'), ' ', m.title);
+    title.append(span('visually-hidden', 'Play'), ' ', m.title);
 
-    const info = el('span', 'mix-info');
+    const info = span('mix-info', '');
     info.append(platform, title);
     const details = mixDetails(m);
     if (details) {
-      const meta = el('span', 'mix-meta', details);
+      const meta = span('mix-meta', details);
       meta.id = `mix-meta-${m.num}`;
       meta.setAttribute('aria-hidden', 'true');
       card.setAttribute('aria-describedby', meta.id);

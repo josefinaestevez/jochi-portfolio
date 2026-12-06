@@ -702,18 +702,32 @@ a {
   transition: opacity 0.3s, transform 0.3s;
 }
 
-.mix-row:hover .mix-thumb,
+.mix-row:hover .mix-thumb {
+  transform: scale(1.04);
+  filter: saturate(1);
+}
+
+/* Separate from :hover, so browsers without :focus-visible keep the hover rule. */
 .mix-row:focus-visible .mix-thumb {
   transform: scale(1.04);
   filter: saturate(1);
 }
 
-.mix-row:hover .mix-cover-overlay,
+.mix-row:hover .mix-cover-overlay {
+  background: rgba(7, 7, 7, 0.45);
+}
+
+/* Separate from :hover, so browsers without :focus-visible keep the hover rule. */
 .mix-row:focus-visible .mix-cover-overlay {
   background: rgba(7, 7, 7, 0.45);
 }
 
-.mix-row:hover .mix-play,
+.mix-row:hover .mix-play {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Separate from :hover, so browsers without :focus-visible keep the hover rule. */
 .mix-row:focus-visible .mix-play {
   opacity: 1;
   transform: translateY(0);
@@ -1215,7 +1229,6 @@ html:has(.mix-player.active) {
   .scroll-hint { animation: none; }
 
   .mix-row:hover .mix-thumb,
-  .mix-row:focus-visible .mix-thumb,
   .mix-play,
   .gallery-item:hover img,
   .event-row:hover .event-arrow,
@@ -1226,4 +1239,7 @@ html:has(.mix-player.active) {
 
   .nav-toggle span,
   .mix-player { transition: none; }
+
+  /* Own rule: a browser without :focus-visible would drop the whole list above. */
+  .mix-row:focus-visible .mix-thumb { transform: none; }
 }
