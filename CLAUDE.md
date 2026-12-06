@@ -17,6 +17,7 @@ Portfolio and booking site for JOCHI (DJ and producer). Live at https://josefina
 - Unit tests live in `tests/` (not deployed). `tests/ra-events.test.mjs` imports `main` and `sanitizeEvents` from `ra-events.mjs`, fakes `fetch` with `mock.method(globalThis, 'fetch', ...)` and writes to a temp dir via `main({ output })`; the script only runs `main()` when executed directly. `tests/events.test.mjs` imports `assets/js/events.js`.
 - Browser smoke tests: `tests/e2e/` (Playwright, Chromium, plus `@axe-core/playwright`; pinned in `tests/e2e/package.json` with a lockfile), run by the `e2e` job in `ci.yml`. `playwright.config.mjs` starts `tests/e2e/server.mjs` (Node, no dependencies), which serves only the published files under `/jochi-portfolio/` and `404.html` with status 404 for anything else, like Pages. Tests use a fixed date and a stubbed `events.json`, stub SoundCloud, block other third parties, and fail on console errors, page errors or error responses for site files. Run locally (Node.js 22.12+): `cd tests/e2e && npm ci && npx playwright install chromium && npx playwright test`. Specs are `*.spec.mjs`, so `node --test 'tests/*.test.mjs'` never picks them up. Use Playwright's auto-waiting and `expect.poll`, never fixed timeouts. Update the tests when a covered behavior changes (see "Browser smoke tests" in `README.md`).
 - Lighthouse CI (`.github/workflows/lighthouse.yml`, thresholds in `lighthouserc.json`) also runs on PRs and pushes to `main` against the static files and fails below performance 85, accessibility 95, best practices 95 or SEO 95. Run it locally with `npx @lhci/cli@0.16.1 autorun` (needs Chrome).
+- Links: `.github/workflows/links.yml` checks the links in the Markdown files (external and relative) every Monday (and on demand); it does not run on PRs, so a site being down never blocks a change.
 - Build: none. `.github/workflows/deploy.yml` copies `index.html`, `404.html` and `assets/` into the Pages artifact as they are; anything else in the repo is not published. It deploys on pushes to `main`, when called by the Events workflow, and on demand; on PRs it only builds the artifact. Needs Settings > Pages > Source: GitHub Actions. Manual data updates: Actions > Events > Run workflow. In a public repo, scheduled workflows are disabled after 60 days without activity; re-enable them from the Actions tab.
 
 ## Structure
@@ -34,6 +35,7 @@ assets/press/                   Downloadable press photos
 .github/PULL_REQUEST_TEMPLATE.md    Pull request checklist
 .github/workflows/deploy.yml        GitHub Pages deploy (reusable)
 .github/workflows/events.yml        Daily RA events update
+.github/workflows/links.yml         Weekly external-link check of the Markdown files
 .github/scripts/ra-events.mjs       Fetches and sanitizes the RA events
 scripts/check-assets.sh         CI check that assets/ paths (index.html, 404.html, JS) and relative JS imports exist
 tests/                          Unit tests (`node --test`), not deployed
