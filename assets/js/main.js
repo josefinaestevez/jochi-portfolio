@@ -208,7 +208,8 @@ function eventsHeading(text) {
   return heading;
 }
 
-// Shown under "Upcoming" when nothing is booked yet.
+// Shown under "Upcoming" when nothing is booked yet. It is part of the list,
+// like the rows, not a list state: #events-status stays for loading, empty and error.
 function noUpcomingLine() {
   const line = document.createElement('p');
   line.className = 'events-none';
@@ -240,7 +241,7 @@ function setRaLinkText(raLink, morePast) {
 function renderEventList({ upcoming, past, hiddenPast }, toRow, list, status, raLink) {
   clearEventList(list, status);
   setRaLinkText(raLink, hiddenPast > 0);
-  if (!upcoming.length && !past.length) {
+  if (!upcoming.length && !past.length && !hiddenPast) {
     setEventsStatus(status, 'No events to show right now. See the full list on Resident Advisor below.');
     return;
   }

@@ -59,8 +59,11 @@ without notice. The file is never overwritten with worse data:
 
 The browser decides which events are upcoming and which are past from the
 current date, so the split stays right even though the file can be up to a
-day old. The list has an "Upcoming" and a "Past" sub-heading; with nothing
-upcoming it says "No upcoming dates — booking open", linking to `#contact`.
+day old. An event stays under "Upcoming" until its day has ended everywhere
+(UTC-12), so in Europe last night's gig moves to "Past" around midday. The
+list has an "Upcoming" sub-heading, and a "Past" one when there are past
+events; with nothing upcoming it says "No upcoming dates — booking open",
+linking to `#contact`.
 Only the six most recent past events are shown; when older ones are left out,
 the Resident Advisor link below the list reads "More past events on Resident
 Advisor". While the file loads, and if it is empty or can't be loaded, a
