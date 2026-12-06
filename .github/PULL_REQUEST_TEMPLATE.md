@@ -7,4 +7,4 @@
 - [ ] CI passes (unit tests, html-validate, links, e2e) and Lighthouse is green
 - [ ] Docs updated if behaviour changed (`README.md`, `CLAUDE.md`)
 
-Closes #
+<!-- Closes #N (delete this line if there is no issue) -->

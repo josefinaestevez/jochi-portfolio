@@ -31,6 +31,7 @@ assets/data/events.json         RA events, written by the Events workflow (commi
 assets/images/                  Photos (.webp, with -480/-640 srcset copies and "-full" variants for the lightbox)
 assets/fonts/                   Self-hosted fonts and their license (OFL.txt)
 assets/press/                   Downloadable press photos
+.github/PULL_REQUEST_TEMPLATE.md    Pull request checklist
 .github/workflows/deploy.yml        GitHub Pages deploy (reusable)
 .github/workflows/events.yml        Daily RA events update
 .github/scripts/ra-events.mjs       Fetches and sanitizes the RA events
