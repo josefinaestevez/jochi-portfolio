@@ -201,8 +201,10 @@ Reports are written to `.lighthouseci/` (git-ignored).
   buttons, and focus returns to the photo that opened it. On touch screens
   a horizontal swipe changes photo too (ignored while pinch-zoomed in or
   with two fingers). While a full-size photo loads, the previous one is
-  dimmed and a spinner shows (a still ring with reduced motion); the dialog
-  doesn't get `aria-busy`, so the "Photo N of M" announcement isn't held back.
+  dimmed and a spinner shows (a still ring with reduced motion); when the
+  lightbox opens, or if a photo fails to load, the previous photo is hidden
+  instead. The dialog doesn't get `aria-busy`, so the "Photo N of M"
+  announcement isn't held back.
 - The mobile menu closes with Escape (focus returns to the menu button),
   when a link or the logo is used, and when the window gets wider than the
   mobile breakpoint.

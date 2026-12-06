@@ -1305,6 +1305,9 @@ html:has(.mix-player.active) {
   .mix-player,
   .lightbox #lightbox-img { transition: none; }
 
+  /* Keep the delay (no flash on fast loads) but dim without a fade. */
+  .lightbox.is-loading #lightbox-img { transition-duration: 0s; }
+
   /* A still ring instead of a spinning one. */
   .lightbox.is-loading::after { animation: lightbox-appear 0.2s 0.25s both; }
 }

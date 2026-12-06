@@ -76,8 +76,16 @@ function setLoading(loading) {
   lightbox.classList.toggle('is-loading', loading);
 }
 
-lightboxImg?.addEventListener('load', () => setLoading(false));
-lightboxImg?.addEventListener('error', () => setLoading(false));
+// A failed photo is hidden rather than leaving the previous one on screen
+// under the new photo's alt text and counter.
+lightboxImg?.addEventListener('load', () => {
+  lightboxImg.style.visibility = '';
+  setLoading(false);
+});
+lightboxImg?.addEventListener('error', () => {
+  lightboxImg.style.visibility = 'hidden';
+  setLoading(false);
+});
 
 function show(index) {
   current = (index + photos.length) % photos.length;
@@ -113,6 +121,8 @@ function setBackgroundInert(inert) {
 function openLightbox(index) {
   opener = galleryItems[index];
   show(index);
+  // The photo from the last viewing is unrelated: show only the spinner.
+  if (!lightboxImg.complete) lightboxImg.style.visibility = 'hidden';
   lightbox.hidden = false;
   setBackgroundInert(true);
   document.body.style.overflow = 'hidden';
