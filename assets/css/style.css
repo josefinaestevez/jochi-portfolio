@@ -1066,13 +1066,7 @@ footer {
 }
 
 
-.footer-copy {
-  font-family: var(--font-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.12em;
-  color: var(--text-muted);
-}
-
+.footer-copy,
 .footer-offer {
   font-family: var(--font-mono);
   font-size: 0.58rem;
