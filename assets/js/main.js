@@ -541,7 +541,7 @@ function openPlayer(mix, opener) {
   playerThumb.alt     = '';
   playerTitle.textContent = mix.title;
   playerMeta.textContent  = mixDetails(mix);
-  playerIframe.src = `https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/${mix.trackId}&color=%239d87c8&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false&show_artwork=false`;
+  playerIframe.src = `https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/${mix.trackId}&color=%23664eff&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false&show_artwork=false`;
   playerBar.classList.add('active');
 }
 
