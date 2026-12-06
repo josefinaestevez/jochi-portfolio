@@ -71,7 +71,7 @@ jobs:
           # again on top of the new head of main and pushed: never a rebase
           # or a force push.
           for attempt in 1 2 3; do
-            git commit -q -m 'Update events'
+            git commit -q -m 'chore: update events'
             if git push "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main; then
               exit 0
             fi
