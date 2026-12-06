@@ -1,0 +1,27 @@
+name: Markdown links
+
+# Weekly, not on PRs: other sites being down shouldn't block changes.
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Some sites (403) and LinkedIn (999) block bots, so those count as reachable.
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --scheme https --scheme http
+            --exclude-all-private
+            --accept 200..=299,403,429,999
+            --max-retries 2
+            '**/*.md'
+          fail: true
