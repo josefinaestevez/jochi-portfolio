@@ -1,0 +1,5 @@
+# Revisions that only reformatted code. GitHub uses this file automatically;
+# locally run: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# chore: use the project-template Prettier config (#60): formatting of 16 files (also added the config and CI step)
+9024f07b4ca514ff22147a54e8b45d1e50ce39d2
