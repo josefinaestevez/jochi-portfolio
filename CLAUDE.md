@@ -31,6 +31,7 @@ assets/data/events.json         RA events, written by the Events workflow (commi
 assets/images/                  Photos (.webp, with -480/-640 srcset copies and "-full" variants for the lightbox)
 assets/fonts/                   Self-hosted fonts and their license (OFL.txt)
 assets/press/                   Downloadable press photos
+.github/PULL_REQUEST_TEMPLATE.md    Pull request checklist
 .github/workflows/deploy.yml        GitHub Pages deploy (reusable)
 .github/workflows/events.yml        Daily RA events update
 .github/scripts/ra-events.mjs       Fetches and sanitizes the RA events
@@ -48,6 +49,7 @@ lighthouserc.json               Lighthouse CI settings and minimum scores
 - Images: serve WebP with `width`/`height` set; the hero logo is the LCP element on mobile, so keep it small and `fetchpriority="high"`. Gallery thumbnails use `srcset` (`NAME-480.webp`, `NAME-640.webp`, `NAME.webp`) with `sizes` matching the grid, and the hero has 960/1280/1600/1920/2400w variants; the lightbox keeps loading `data-full` (`NAME-full.webp`). Regenerate the smaller files with `cwebp` as described in "Images" in `README.md`; keep `width`/`height` equal to `NAME.webp` so the layout does not shift.
 - Documentation, commit messages and issues are in English.
 - Never put tokens or secrets in files served to the browser. Remote data is rendered with DOM APIs (`createElement`, `textContent`, attribute setters), never `innerHTML`; event links are allowed only if they point to `https://ra.co`.
+- PRs use `.github/PULL_REQUEST_TEMPLATE.md`; link the issue with `Closes #N`.
 - Dependabot (`.github/dependabot.yml`) opens monthly PRs for the GitHub Actions (pinned to SHAs) and for `tests/e2e/` npm dependencies. The tools pinned in workflow `run:` steps (`html-validate`, `@lhci/cli` via `npx`) are not tracked: bump them by hand.
 - Commit messages: short imperative sentences ("Keep the footer year current"); changes go through PRs into `main`. Exception: the Events workflow commits `assets/data/events.json` ("Update events") to `main` directly.
 
