@@ -22,9 +22,9 @@ file in `assets/data/` that a scheduled GitHub Actions workflow refreshes and
 commits. The browser only ever reads that file, through a relative path, so
 the site works the same at a domain root or under a subpath like `/jochi-portfolio/`.
 
-| File                         | Written by                        | Schedule (UTC)      |
-| ---------------------------- | --------------------------------- | ------------------- |
-| `assets/data/events.json`    | `.github/workflows/events.yml`    | daily at 04:41      |
+| File                      | Written by                     | Schedule (UTC) |
+| ------------------------- | ------------------------------ | -------------- |
+| `assets/data/events.json` | `.github/workflows/events.yml` | daily at 04:41 |
 
 The workflow can also be run by hand (see [Manual updates](#manual-updates)).
 It runs one at a time (its own concurrency group) and pushes straight to

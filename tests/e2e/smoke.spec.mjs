@@ -1,7 +1,7 @@
 // Browser smoke tests for the site, served under /jochi-portfolio/ by server.mjs.
 // See "Browser smoke tests" in the README.
-import { test as base, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { test as base, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 // ===== FIXTURES =====
 // Every test runs at a fixed date with stubbed events, no third-party requests
@@ -10,44 +10,53 @@ import AxeBuilder from '@axe-core/playwright';
 
 // RA dates are compared in UTC-12 (see events.js): 18:00 UTC on 15 June is
 // "2026-06-15" there, far from a day boundary.
-const NOW = new Date('2026-06-15T18:00:00Z');
+const NOW = new Date("2026-06-15T18:00:00Z");
 
 const event = (id, date, title, extra = {}) => ({
-  id: String(id), date, title, venue: 'Bridge 48', city: 'Barcelona', country: 'Spain',
-  url: `https://ra.co/events/${id}`, ...extra,
+  id: String(id),
+  date,
+  title,
+  venue: "Bridge 48",
+  city: "Barcelona",
+  country: "Spain",
+  url: `https://ra.co/events/${id}`,
+  ...extra,
 });
 
 // Out of order on purpose; the page sorts them. Today counts as upcoming.
 // Eight past events: the page shows the six most recent.
 const EVENTS = [
-  event(1, '2026-07-04', 'Summer Opening Night'),
-  event(2, '2026-06-15', 'Tonight at Bridge'),
-  event(3, '2026-06-20', 'Solstice Warm-up', { url: 'https://example.com/not-ra' }),
-  event(4, '2026-06-14', 'Last Night Session'),
-  event(5, '2026-05-30', 'May Closing'),
-  event(6, '2026-05-02', 'Early May'),
-  event(7, '2026-04-18', 'April Groove'),
-  event(8, '2026-03-21', 'Spring Equinox'),
-  event(9, '2026-02-14', 'Valentine Minimal'),
-  event(10, '2026-01-10', 'January Deep'),
-  event(11, '2025-12-31', 'New Year Eve'),
+  event(1, "2026-07-04", "Summer Opening Night"),
+  event(2, "2026-06-15", "Tonight at Bridge"),
+  event(3, "2026-06-20", "Solstice Warm-up", { url: "https://example.com/not-ra" }),
+  event(4, "2026-06-14", "Last Night Session"),
+  event(5, "2026-05-30", "May Closing"),
+  event(6, "2026-05-02", "Early May"),
+  event(7, "2026-04-18", "April Groove"),
+  event(8, "2026-03-21", "Spring Equinox"),
+  event(9, "2026-02-14", "Valentine Minimal"),
+  event(10, "2026-01-10", "January Deep"),
+  event(11, "2025-12-31", "New Year Eve"),
 ];
 
 // Third parties are stubbed, so nothing they would log can make the tests
 // flaky. Allow-list: console messages logged by documents or scripts from
 // these hosts (the stubbed SoundCloud player iframe). Anything
 // from the site itself still fails the test.
-const THIRD_PARTY_HOSTS = ['w.soundcloud.com'];
+const THIRD_PARTY_HOSTS = ["w.soundcloud.com"];
 
 async function stubThirdParties(page, external) {
-  await page.route(url => !['127.0.0.1', 'localhost'].includes(url.hostname), route => {
-    const { hostname } = new URL(route.request().url());
-    if (hostname === 'w.soundcloud.com') {
-      return route.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html><title>Player</title><p>Player</p>' });
+  await page.route(
+    (url) => !["127.0.0.1", "localhost"].includes(url.hostname),
+    (route) => {
+      const { hostname } = new URL(route.request().url());
+      if (hostname === "w.soundcloud.com") {
+        return route.fulfill({ contentType: "text/html", body: "<!DOCTYPE html><title>Player</title><p>Player</p>" });
+      }
+      external.push(route.request().url());
+      return route.abort();
     }
-    external.push(route.request().url());
-    return route.abort();
-  });
+  );
 }
 
 const test = base.extend({
@@ -64,28 +73,29 @@ const test = base.extend({
     // Chromium logs a console error when the page itself is served with a 404,
     // as the 404 tests do on purpose. They check that status themselves.
     const notFoundPages = new Set();
-    page.on('pageerror', err => problems.push(`pageerror: ${err.message}`));
-    page.on('console', msg => {
-      if (msg.type() !== 'error') return;
+    page.on("pageerror", (err) => problems.push(`pageerror: ${err.message}`));
+    page.on("console", (msg) => {
+      if (msg.type() !== "error") return;
       const from = msg.location().url;
       if (URL.canParse(from) && THIRD_PARTY_HOSTS.includes(new URL(from).hostname)) return;
-      if (notFoundPages.has(from) && msg.text().startsWith('Failed to load resource')) return;
+      if (notFoundPages.has(from) && msg.text().startsWith("Failed to load resource")) return;
       problems.push(`console.error: ${msg.text()} (${from})`);
     });
     // The site's own files. Documents are left out: the 404 test opens one on purpose.
-    page.on('response', res => {
+    page.on("response", (res) => {
       const url = new URL(res.url());
       if (res.status() === 404 && res.request().isNavigationRequest() && res.frame() === page.mainFrame()) {
         notFoundPages.add(res.url());
-      } else if (url.hostname === '127.0.0.1' && res.status() >= 400) {
+      } else if (url.hostname === "127.0.0.1" && res.status() >= 400) {
         problems.push(`HTTP ${res.status()}: ${url.pathname}`);
       }
     });
     // ERR_ABORTED is the browser cancelling a load on purpose (a lightbox photo
     // replaced before it finished, a navigation away); a missing file is a 404 above.
-    page.on('requestfailed', req => {
-      if (req.failure()?.errorText === 'net::ERR_ABORTED') return;
-      if (new URL(req.url()).hostname === '127.0.0.1') problems.push(`failed: ${req.url()} ${req.failure()?.errorText}`);
+    page.on("requestfailed", (req) => {
+      if (req.failure()?.errorText === "net::ERR_ABORTED") return;
+      if (new URL(req.url()).hostname === "127.0.0.1")
+        problems.push(`failed: ${req.url()} ${req.failure()?.errorText}`);
     });
 
     // Time starts at NOW and runs at the normal pace, so the swipe timing
@@ -93,72 +103,85 @@ const test = base.extend({
     await page.clock.install({ time: NOW });
     await stubThirdParties(page, external);
     if (eventsFile) {
-      await page.route('**/assets/data/events.json', route => route.fulfill({ json: eventsFile }));
+      await page.route("**/assets/data/events.json", (route) => route.fulfill({ json: eventsFile }));
     }
 
     await use(page);
 
-    const unexpected = problems.filter(p => !expectedProblem?.test(p));
-    expect(unexpected, 'console errors, page errors or failed site requests').toEqual([]);
-    expect(external, 'requests to unknown third parties').toEqual([]);
+    const unexpected = problems.filter((p) => !expectedProblem?.test(p));
+    expect(unexpected, "console errors, page errors or failed site requests").toEqual([]);
+    expect(external, "requests to unknown third parties").toEqual([]);
   },
 });
 
 const MOBILE = { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true };
 
 // The page is ready when the mixes and the events list are in.
-async function openHome(page, path = '') {
+async function openHome(page, path = "") {
   const res = await page.goto(path);
   expect(res.status()).toBe(200);
-  await expect(page.locator('.mix-row')).toHaveCount(4);
-  await expect(page.locator('#events-list .events-heading').first()).toBeVisible();
+  await expect(page.locator(".mix-row")).toHaveCount(4);
+  await expect(page.locator("#events-list .events-heading").first()).toBeVisible();
   return res;
 }
 
 async function scrollToBottom(page) {
-  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
 }
 
 // ===== LOAD =====
-test('home loads with all its files and no errors', async ({ page }) => {
+test("home loads with all its files and no errors", async ({ page }) => {
   await openHome(page);
-  await expect(page.locator('#events-status')).toBeHidden();
-  await expect(page.locator('#footer-year')).toHaveText('2026');
+  await expect(page.locator("#events-status")).toBeHidden();
+  await expect(page.locator("#footer-year")).toHaveText("2026");
   // Bring every lazy image into view so its request is made (and checked by the fixture).
-  for (const id of ['about', 'music', 'events', 'gallery', 'contact']) {
-    await page.locator(`#${id}`).evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
+  for (const id of ["about", "music", "events", "gallery", "contact"]) {
+    await page.locator(`#${id}`).evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
   }
   await scrollToBottom(page);
-  await expect.poll(() => page.evaluate(() =>
-    [...document.images].filter(img => !img.complete || img.naturalWidth === 0).map(img => img.currentSrc || img.src)),
-  ).toEqual([]);
-  const zip = await page.locator('a[download]').getAttribute('href');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.images]
+          .filter((img) => !img.complete || img.naturalWidth === 0)
+          .map((img) => img.currentSrc || img.src)
+      )
+    )
+    .toEqual([]);
+  const zip = await page.locator("a[download]").getAttribute("href");
   expect((await page.request.head(zip)).status()).toBe(200);
 });
 
 // ===== EVENTS =====
-for (const [name, use] of [['desktop', {}], ['mobile', MOBILE]]) {
+for (const [name, use] of [
+  ["desktop", {}],
+  ["mobile", MOBILE],
+]) {
   test.describe(`events (${name})`, () => {
     test.use(use);
 
-    test('render under Upcoming and Past with visible titles', async ({ page }) => {
+    test("render under Upcoming and Past with visible titles", async ({ page }) => {
       await openHome(page);
-      const list = page.locator('#events-list');
-      await expect(list.locator('.events-heading')).toHaveText(['Upcoming', 'Past']);
+      const list = page.locator("#events-list");
+      await expect(list.locator(".events-heading")).toHaveText(["Upcoming", "Past"]);
 
-      const upcoming = list.locator('.event-row:not(.is-past)');
-      await expect(upcoming.locator('.event-name')).toHaveText(['Tonight at Bridge', 'Solstice Warm-up', 'Summer Opening Night']);
+      const upcoming = list.locator(".event-row:not(.is-past)");
+      await expect(upcoming.locator(".event-name")).toHaveText([
+        "Tonight at Bridge",
+        "Solstice Warm-up",
+        "Summer Opening Night",
+      ]);
       // Only ra.co links are kept.
-      await expect(upcoming.nth(1)).toHaveAttribute('href', 'https://ra.co/dj/jochi');
-      await expect(upcoming.nth(2)).toHaveAttribute('href', 'https://ra.co/events/1');
+      await expect(upcoming.nth(1)).toHaveAttribute("href", "https://ra.co/dj/jochi");
+      await expect(upcoming.nth(2)).toHaveAttribute("href", "https://ra.co/events/1");
 
-      const past = list.locator('.event-row.is-past');
+      const past = list.locator(".event-row.is-past");
       await expect(past).toHaveCount(6);
-      await expect(past.first().locator('.event-name')).toHaveText('Last Night Session');
-      await expect(page.locator('#events .events-ra-link')).toHaveText(/More past events on Resident Advisor/);
+      await expect(past.first().locator(".event-name")).toHaveText("Last Night Session");
+      await expect(page.locator("#events .events-ra-link")).toHaveText(/More past events on Resident Advisor/);
 
       // B1 in the QA report: titles squeezed to zero width on mobile.
-      for (const title of await list.locator('.event-name').all()) {
+      for (const title of await list.locator(".event-name").all()) {
         await expect(title).toBeVisible();
         expect((await title.boundingBox()).width).toBeGreaterThan(80);
       }
@@ -166,29 +189,30 @@ for (const [name, use] of [['desktop', {}], ['mobile', MOBILE]]) {
   });
 }
 
-test.describe('events with nothing upcoming', () => {
-  test.use({ eventsFile: { events: EVENTS.filter(ev => ev.date < '2026-06-15') } });
+test.describe("events with nothing upcoming", () => {
+  test.use({ eventsFile: { events: EVENTS.filter((ev) => ev.date < "2026-06-15") } });
 
-  test('say booking is open', async ({ page }) => {
+  test("say booking is open", async ({ page }) => {
     await openHome(page);
-    await expect(page.locator('.events-none')).toHaveText('No upcoming dates — booking open');
-    await expect(page.locator('.events-none a')).toHaveAttribute('href', '#contact');
-    await expect(page.locator('#events-list .events-heading')).toHaveText(['Upcoming', 'Past']);
+    await expect(page.locator(".events-none")).toHaveText("No upcoming dates — booking open");
+    await expect(page.locator(".events-none a")).toHaveAttribute("href", "#contact");
+    await expect(page.locator("#events-list .events-heading")).toHaveText(["Upcoming", "Past"]);
   });
 });
 
-test.describe('events that fail to load', () => {
+test.describe("events that fail to load", () => {
   test.use({
     eventsFile: null,
     // The fixture's own response check, and Chromium's console error for it.
-    expectedProblem: /^(HTTP 500: \/jochi-portfolio\/assets\/data\/events\.json|console\.error: Failed to load resource: the server responded with a status of 500 .*\/assets\/data\/events\.json\))$/,
+    expectedProblem:
+      /^(HTTP 500: \/jochi-portfolio\/assets\/data\/events\.json|console\.error: Failed to load resource: the server responded with a status of 500 .*\/assets\/data\/events\.json\))$/,
   });
 
-  test('point to Resident Advisor', async ({ page }) => {
-    await page.route('**/assets/data/events.json', route => route.fulfill({ status: 500 }));
-    await page.goto('');
-    await expect(page.locator('#events-status')).toHaveText(/Couldn't load events/);
-    await expect(page.locator('#events .events-ra-link')).toHaveAttribute('href', 'https://ra.co/dj/jochi');
+  test("point to Resident Advisor", async ({ page }) => {
+    await page.route("**/assets/data/events.json", (route) => route.fulfill({ status: 500 }));
+    await page.goto("");
+    await expect(page.locator("#events-status")).toHaveText(/Couldn't load events/);
+    await expect(page.locator("#events .events-ra-link")).toHaveAttribute("href", "https://ra.co/dj/jochi");
   });
 });
 
@@ -197,11 +221,13 @@ test.describe('events that fail to load', () => {
 // list renders, and the rows then push the target down. The events response is
 // held back until the page has landed on the target, then the test checks that
 // the target is still where it was.
-for (const hash of ['contact', 'gallery']) {
+for (const hash of ["contact", "gallery"]) {
   test(`deep link to #${hash} stays on target after the events load`, async ({ page }) => {
     let release;
-    const gate = new Promise(resolve => { release = resolve; });
-    await page.route('**/assets/data/events.json', async route => {
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/assets/data/events.json", async (route) => {
       await gate;
       await route.fulfill({ json: { events: EVENTS } });
     });
@@ -209,157 +235,169 @@ for (const hash of ['contact', 'gallery']) {
     await page.goto(`#${hash}`);
     // How far the page is from the target's scroll position: the target at
     // the top, or the end of the page if it is too close to the end for that.
-    const offTarget = () => page.locator(`#${hash}`).evaluate(el => {
-      const root = document.documentElement;
-      const target = Math.min(el.getBoundingClientRect().top + window.scrollY, root.scrollHeight - root.clientHeight);
-      return Math.round(window.scrollY - target);
-    });
+    const offTarget = () =>
+      page.locator(`#${hash}`).evaluate((el) => {
+        const root = document.documentElement;
+        const target = Math.min(el.getBoundingClientRect().top + window.scrollY, root.scrollHeight - root.clientHeight);
+        return Math.round(window.scrollY - target);
+      });
     // Landed near the target with the list still loading (later layout
     // shifts, such as fonts, can move it a little).
-    await expect(page.locator('#events-status')).toHaveText(/Loading events/);
+    await expect(page.locator("#events-status")).toHaveText(/Loading events/);
     await expect.poll(offTarget).toBeLessThan(100);
     await expect.poll(offTarget).toBeGreaterThan(-100);
 
     release();
-    await expect(page.locator('.event-row')).toHaveCount(9);
+    await expect(page.locator(".event-row")).toHaveCount(9);
     await expect.poll(offTarget).toBeLessThan(5);
     await expect.poll(offTarget).toBeGreaterThan(-5);
   });
 }
 
 // ===== LIGHTBOX =====
-test('lightbox: keyboard open, arrows, focus trap, Escape and focus return', async ({ page }) => {
+test("lightbox: keyboard open, arrows, focus trap, Escape and focus return", async ({ page }) => {
   await openHome(page);
-  const lightbox = page.locator('#lightbox');
-  const counter = page.locator('#lightbox-counter');
-  const first = page.locator('.gallery-item').first();
+  const lightbox = page.locator("#lightbox");
+  const counter = page.locator("#lightbox-counter");
+  const first = page.locator(".gallery-item").first();
 
   await first.focus();
-  await page.keyboard.press('Enter');
+  await page.keyboard.press("Enter");
   await expect(lightbox).toBeVisible();
-  await expect(page.locator('.lightbox-close')).toBeFocused();
-  await expect(counter).toHaveText('Photo 1 of 6');
-  await expect(page.locator('main')).toHaveJSProperty('inert', true);
-  await expect(page.locator('#lightbox-img')).toHaveAttribute('src', 'assets/images/1-full.webp');
+  await expect(page.locator(".lightbox-close")).toBeFocused();
+  await expect(counter).toHaveText("Photo 1 of 6");
+  await expect(page.locator("main")).toHaveJSProperty("inert", true);
+  await expect(page.locator("#lightbox-img")).toHaveAttribute("src", "assets/images/1-full.webp");
 
-  await page.keyboard.press('ArrowRight');
-  await expect(counter).toHaveText('Photo 2 of 6');
-  await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('ArrowLeft');
-  await expect(counter).toHaveText('Photo 6 of 6');
+  await page.keyboard.press("ArrowRight");
+  await expect(counter).toHaveText("Photo 2 of 6");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(counter).toHaveText("Photo 6 of 6");
 
   // Tab cycles through close, previous, next and back to close.
-  await page.keyboard.press('Tab');
-  await expect(page.locator('.lightbox-prev')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.locator('.lightbox-next')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.locator('.lightbox-close')).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
-  await expect(page.locator('.lightbox-next')).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".lightbox-prev")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".lightbox-next")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".lightbox-close")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.locator(".lightbox-next")).toBeFocused();
 
-  await page.keyboard.press('Escape');
+  await page.keyboard.press("Escape");
   await expect(lightbox).toBeHidden();
   await expect(first).toBeFocused();
-  await expect(page.locator('main')).toHaveJSProperty('inert', false);
-  expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+  await expect(page.locator("main")).toHaveJSProperty("inert", false);
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
 });
 
-test.describe('mobile', () => {
+test.describe("mobile", () => {
   test.use(MOBILE);
 
-  test('lightbox: swipe changes photo', async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'touch input through CDP');
+  test("lightbox: swipe changes photo", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "touch input through CDP");
     await openHome(page);
-    await page.locator('.gallery-item').first().tap();
-    const counter = page.locator('#lightbox-counter');
-    await expect(counter).toHaveText('Photo 1 of 6');
+    await page.locator(".gallery-item").first().tap();
+    const counter = page.locator("#lightbox-counter");
+    await expect(counter).toHaveText("Photo 1 of 6");
 
     // Real touch input (not synthetic DOM events), so the passive listeners
     // see what a phone would send.
     const cdp = await page.context().newCDPSession(page);
     const swipe = async (fromX, toX, y = 400, toY = y) => {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: fromX, y }] });
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: (fromX + toX) / 2, y: (y + toY) / 2 }] });
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: toX, y: toY }] });
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: fromX, y }] });
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: (fromX + toX) / 2, y: (y + toY) / 2 }],
+      });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: toX, y: toY }] });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     };
 
     await swipe(300, 80);
-    await expect(counter).toHaveText('Photo 2 of 6');
+    await expect(counter).toHaveText("Photo 2 of 6");
     await swipe(80, 300);
     await swipe(80, 300);
-    await expect(counter).toHaveText('Photo 6 of 6');
+    await expect(counter).toHaveText("Photo 6 of 6");
     // Mostly vertical: ignored.
     await swipe(200, 140, 200, 600);
-    await expect(counter).toHaveText('Photo 6 of 6');
-    await expect(page.locator('#lightbox')).toBeVisible();
+    await expect(counter).toHaveText("Photo 6 of 6");
+    await expect(page.locator("#lightbox")).toBeVisible();
   });
 
-  test('menu: opens, closes with Escape, a link, and on resize', async ({ page }) => {
+  test("menu: opens, closes with Escape, a link, and on resize", async ({ page }) => {
     await openHome(page);
-    const toggle = page.locator('.nav-toggle');
-    const links = page.locator('#nav-links');
+    const toggle = page.locator(".nav-toggle");
+    const links = page.locator("#nav-links");
     const bodyOverflow = () => page.evaluate(() => document.body.style.overflow);
 
     await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(links.locator('a[href="#contact"]')).toBeVisible();
-    expect(await bodyOverflow()).toBe('hidden');
+    expect(await bodyOverflow()).toBe("hidden");
 
-    await page.keyboard.press('Escape');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press("Escape");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(links).not.toHaveClass(/open/);
     await expect(toggle).toBeFocused();
-    expect(await bodyOverflow()).toBe('');
+    expect(await bodyOverflow()).toBe("");
 
     await toggle.click();
     await links.locator('a[href="#contact"]').click();
     await expect(links).not.toHaveClass(/open/);
     await expect(page).toHaveURL(/#contact$/);
-    expect(await bodyOverflow()).toBe('');
+    expect(await bodyOverflow()).toBe("");
 
     // B5 in the QA report: widening the window with the menu open left the page scroll-locked.
     await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await page.setViewportSize({ width: 1280, height: 800 });
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(links).not.toHaveClass(/open/);
-    expect(await bodyOverflow()).toBe('');
+    expect(await bodyOverflow()).toBe("");
   });
 });
 
 // ===== MIXES AND PLAYER =====
-for (const [name, use] of [['desktop', {}], ['mobile', MOBILE]]) {
+for (const [name, use] of [
+  ["desktop", {}],
+  ["mobile", MOBILE],
+]) {
   test.describe(`player (${name})`, () => {
     test.use(use);
 
-    test('mix card opens the player, which leaves the footer visible and returns focus', async ({ page }) => {
+    test("mix card opens the player, which leaves the footer visible and returns focus", async ({ page }) => {
       await openHome(page);
-      const card = page.locator('.mix-row').first();
-      const player = page.locator('#mix-player');
-      await expect(card).toHaveAccessibleName('Play Trencadisc @ Born2B');
+      const card = page.locator(".mix-row").first();
+      const player = page.locator("#mix-player");
+      await expect(card).toHaveAccessibleName("Play Trencadisc @ Born2B");
 
       await card.click();
       await expect(player).toHaveClass(/active/);
-      await expect(page.locator('#mix-player-title')).toHaveText('Trencadisc @ Born2B');
-      await expect(page.locator('#mix-player-iframe')).toHaveAttribute('src', /^https:\/\/w\.soundcloud\.com\/player\/.*tracks\/2381227773/);
+      await expect(page.locator("#mix-player-title")).toHaveText("Trencadisc @ Born2B");
+      await expect(page.locator("#mix-player-iframe")).toHaveAttribute(
+        "src",
+        /^https:\/\/w\.soundcloud\.com\/player\/.*tracks\/2381227773/
+      );
       // Let the slide-in finish so the player's box is final.
-      await player.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      await player.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
 
       // B3 in the QA report: the player covered the end of the page.
       await scrollToBottom(page);
-      await expect.poll(async () => {
-        const footer = await page.locator('footer').boundingBox();
-        const bar = await player.boundingBox();
-        return footer.y + footer.height - bar.y;
-      }).toBeLessThanOrEqual(1);
+      await expect
+        .poll(async () => {
+          const footer = await page.locator("footer").boundingBox();
+          const bar = await player.boundingBox();
+          return footer.y + footer.height - bar.y;
+        })
+        .toBeLessThanOrEqual(1);
 
-      await page.locator('#mix-player-close').focus();
-      await page.keyboard.press('Enter');
+      await page.locator("#mix-player-close").focus();
+      await page.keyboard.press("Enter");
       await expect(player).not.toHaveClass(/active/);
       await expect(card).toBeFocused();
-      await expect(page.locator('#mix-player-iframe')).toHaveAttribute('src', '');
+      await expect(page.locator("#mix-player-iframe")).toHaveAttribute("src", "");
     });
   });
 }
@@ -369,44 +407,49 @@ for (const width of [375, 768, 1280]) {
   test(`no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await openHome(page);
-    await expect(page.locator('.event-row')).toHaveCount(9);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    await expect(page.locator(".event-row")).toHaveCount(9);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
     expect(overflow).toBe(0);
   });
 }
 
 // ===== 404 =====
-test('404 page at a nested unknown path links home', async ({ page }) => {
-  const res = await page.goto('some/missing/page');
+test("404 page at a nested unknown path links home", async ({ page }) => {
+  const res = await page.goto("some/missing/page");
   expect(res.status()).toBe(404);
-  await expect(page).toHaveTitle('Page not found — JOCHI');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+  await expect(page).toHaveTitle("Page not found — JOCHI");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
   // Styled and with its logo: both resolve through <base href="/jochi-portfolio/">.
-  await expect(page.locator('.not-found-logo-img')).toHaveJSProperty('complete', true);
-  expect(await page.locator('.not-found-logo-img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
-  expect(await page.locator('.btn').evaluate(el => getComputedStyle(el).display)).not.toBe('inline');
+  await expect(page.locator(".not-found-logo-img")).toHaveJSProperty("complete", true);
+  expect(await page.locator(".not-found-logo-img").evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+  expect(await page.locator(".btn").evaluate((el) => getComputedStyle(el).display)).not.toBe("inline");
 
-  await page.getByRole('link', { name: 'Back to home' }).click();
+  await page.getByRole("link", { name: "Back to home" }).click();
   await expect(page).toHaveURL(/\/jochi-portfolio\/$/);
-  await expect(page.locator('.mix-row')).toHaveCount(4);
+  await expect(page.locator(".mix-row")).toHaveCount(4);
 });
 
 // ===== ACCESSIBILITY =====
-for (const [name, use] of [['375px', MOBILE], ['1280px', {}]]) {
+for (const [name, use] of [
+  ["375px", MOBILE],
+  ["1280px", {}],
+]) {
   test.describe(`axe at ${name}`, () => {
     test.use(use);
 
-    test('home has no violations', async ({ page }) => {
+    test("home has no violations", async ({ page }) => {
       await openHome(page);
       const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
+      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
     });
 
-    test('404 page has no violations', async ({ page }) => {
-      await page.goto('missing');
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    test("404 page has no violations", async ({ page }) => {
+      await page.goto("missing");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
+      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
     });
   });
 }

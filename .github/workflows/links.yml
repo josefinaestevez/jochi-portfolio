@@ -3,7 +3,7 @@ name: Markdown links
 # Weekly, not on PRs: other sites being down shouldn't block changes.
 on:
   schedule:
-    - cron: '0 8 * * 1'
+    - cron: "0 8 * * 1"
   workflow_dispatch:
 
 permissions:

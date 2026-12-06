@@ -6,7 +6,7 @@ updates:
     schedule:
       interval: monthly
     commit-message:
-      prefix: 'chore'
+      prefix: "chore"
 
   # Only the browser tests have npm dependencies (Playwright, axe). One grouped
   # PR per month for minor and patch updates; majors arrive on their own.
@@ -15,7 +15,7 @@ updates:
     schedule:
       interval: monthly
     commit-message:
-      prefix: 'chore'
+      prefix: "chore"
     groups:
       minor-and-patch:
         update-types:
