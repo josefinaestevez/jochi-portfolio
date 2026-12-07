@@ -4,7 +4,7 @@
   "description": "Browser smoke tests for the site (Playwright). Not part of the site.",
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=26"
   },
   "scripts": {
     "test": "playwright test",
