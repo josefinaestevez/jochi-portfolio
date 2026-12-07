@@ -8,3 +8,7 @@
 tests/e2e/node_modules/
 tests/e2e/test-results/
 tests/e2e/playwright-report/
+
+# Every env file except the template
+.env*
+!.env.example
