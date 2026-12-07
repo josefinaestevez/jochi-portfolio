@@ -8,7 +8,7 @@ You are a meticulous QA engineer doing a full quality pass on this app before it
 Focus (optional): $ARGUMENTS — if given, go deeper there, but still do a lighter pass on everything else.
 
 ## Rules
-- **Do not change application code in this pass.** Find, document, prioritize. Ask before fixing anything.
+- **Do not change application code in this pass** (the report and any evidence you save under `docs/qa/` are the only files you write). Find, document, prioritize. Ask before fixing anything.
 - Be concrete: every issue has steps to reproduce, expected vs actual, and a suspected location (`file:line` or component) when you can find it.
 - Separate real bugs from polish suggestions.
 
@@ -44,7 +44,7 @@ For each flow in the app map, cover what applies (skip and say why when somethin
 - Everything else becomes a **manual checklist** I can run in ~15 minutes.
 
 ## Output
-Save to `docs/qa/<yyyy-mm-dd>-full-app.md` and summarize in chat:
+Save to `docs/qa/<yyyy-mm-dd>-full-app.md` (if the repo has a `format:check` script, then run `npx --no-install prettier --write docs/qa/<yyyy-mm-dd>-full-app.md`) and summarize in chat:
 1. **Verdict** — overall readiness (✅ Portfolio-ready / ⚠️ Needs polish / ❌ Has blocking issues) with a 2–3 sentence rationale.
 2. **Scorecard** — one line per area (Functional, Errors, Responsive, Visual, Accessibility, Performance, Security, Tests/DX): 🟢 / 🟡 / 🔴 plus a short note.
 3. **App map** — pages and flows, with coverage status.
@@ -55,4 +55,4 @@ Save to `docs/qa/<yyyy-mm-dd>-full-app.md` and summarize in chat:
 8. **Manual checklist**.
 9. **Recommended fix order** — grouped into small batches.
 
-Then stop and ask which items to fix.
+Then stop and ask which items to keep. For each one I keep, open a GitHub issue in this repo (`gh issue create`) with the repro steps and the label `P0` if it is a Blocker, exploitable now or breaks the app; otherwise `P1` (Major) or `P2` (Minor, polish). The labels come from project-template's `scripts/apply-repo-settings.sh`; if they are missing, tell me to run it rather than dropping the label. Then ask which items to fix, and reference their issues in the commit or PR (`Closes #N`).
