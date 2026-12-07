@@ -286,7 +286,7 @@ stubbed third-party hosts (`THIRD_PARTY_HOSTS` in the spec) and Chromium's
 - no [axe](https://github.com/dequelabs/axe-core) violations on the home
   and 404 pages at 375 and 1280px.
 
-To run them locally (Node.js 22.12 or later):
+To run them locally (Node.js 26 or later):
 
 ```sh
 cd tests/e2e
