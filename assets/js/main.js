@@ -20,13 +20,11 @@ function setMenuOpen(open) {
   navLinks?.classList.toggle("open", open);
   nav.classList.toggle("menu-open", open);
   toggle?.setAttribute("aria-expanded", String(open));
-  // The menu covers the page, so Tab must not reach what is behind it. The lightbox
-  // can't be open at the same time: each makes the other's opener inert.
+  // The menu covers the page, so Tab must not reach what is behind it.
   document.querySelectorAll(".skip-link, main, footer, #mix-player").forEach((el) => {
     el.inert = open;
   });
-  // The lightbox locks scrolling too; leave it locked while that is open.
-  document.body.style.overflow = open || isLightboxOpen() ? "hidden" : "";
+  document.body.style.overflow = open ? "hidden" : "";
 }
 
 toggle?.addEventListener("click", () => setMenuOpen(!isMenuOpen()));
@@ -40,8 +38,7 @@ nav.querySelectorAll("a").forEach((link) => {
 });
 
 document.addEventListener("keydown", (e) => {
-  // While the lightbox is open, Escape is its own (see below).
-  if (e.key !== "Escape" || !isMenuOpen() || isLightboxOpen()) return;
+  if (e.key !== "Escape" || !isMenuOpen()) return;
   e.preventDefault();
   setMenuOpen(false);
   toggle?.focus();
@@ -72,7 +69,6 @@ const photos = galleryItems.map((el) => {
   return { src: img.dataset.full || img.src, alt: img.alt };
 });
 let current = 0;
-let opener = null;
 
 function photoLabel(index) {
   return `Photo ${index + 1} of ${photos.length}`;
@@ -108,62 +104,23 @@ function show(index) {
   }
 }
 
-function isLightboxOpen() {
-  return lightbox && !lightbox.hidden;
-}
-
-// Everything outside the dialog is made inert while it is open.
-// Only elements that weren't inert already are touched, and only they are restored.
-let inertedByLightbox = [];
-
-function setBackgroundInert(inert) {
-  if (inert) {
-    inertedByLightbox = Array.from(document.body.children).filter(
-      (el) => el !== lightbox && el.tagName !== "SCRIPT" && !el.inert
-    );
-    inertedByLightbox.forEach((el) => {
-      el.inert = true;
-    });
-  } else {
-    inertedByLightbox.forEach((el) => {
-      el.inert = false;
-    });
-    inertedByLightbox = [];
-  }
-}
-
+// showModal() traps focus, closes on Escape and returns focus to the photo; the
+// CSS locks the page's scrolling while it is open.
 function openLightbox(index) {
-  opener = galleryItems[index];
   show(index);
   // The photo from the last viewing is unrelated: show only the spinner.
   if (!lightboxImg.complete) lightboxImg.style.visibility = "hidden";
-  lightbox.hidden = false;
-  setBackgroundInert(true);
-  document.body.style.overflow = "hidden";
-  closeBtn?.focus();
+  lightbox.showModal();
 }
 
 function closeLightbox() {
-  lightbox.hidden = true;
-  setBackgroundInert(false);
-  document.body.style.overflow = isMenuOpen() ? "hidden" : "";
-  opener?.focus();
-  opener = null;
+  lightbox.close();
 }
 
 galleryItems.forEach((item, i) => {
-  item.setAttribute("role", "button");
-  item.setAttribute("tabindex", "0");
-  item.setAttribute("aria-haspopup", "dialog");
-  // A button hides its children, so the photo's description goes in the name too.
+  // The description goes in the name: the label replaces the button's content.
   item.setAttribute("aria-label", `Open ${photoLabel(i).toLowerCase()}: ${photos[i].alt}`);
   item.addEventListener("click", () => openLightbox(i));
-  item.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      openLightbox(i);
-    }
-  });
 });
 
 closeBtn?.addEventListener("click", closeLightbox);
@@ -237,30 +194,7 @@ lightbox?.addEventListener(
   { passive: true }
 );
 
-// Keep Tab inside the dialog while it is open.
-function trapFocus(e) {
-  const focusable = [closeBtn, prevBtn, nextBtn].filter(Boolean);
-  const first = focusable[0];
-  const last = focusable[focusable.length - 1];
-  if (!lightbox.contains(document.activeElement)) {
-    e.preventDefault();
-    (e.shiftKey ? last : first).focus();
-  } else if (e.shiftKey && document.activeElement === first) {
-    e.preventDefault();
-    last.focus();
-  } else if (!e.shiftKey && document.activeElement === last) {
-    e.preventDefault();
-    first.focus();
-  }
-}
-
-document.addEventListener("keydown", (e) => {
-  if (!isLightboxOpen()) return;
-  if (e.key === "Tab") trapFocus(e);
-  if (e.key === "Escape") {
-    e.preventDefault();
-    closeLightbox();
-  }
+lightbox?.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") {
     e.preventDefault();
     show(current - 1);

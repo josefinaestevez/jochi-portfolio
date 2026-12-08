@@ -187,7 +187,7 @@
           </p>
         </div>
         <div class="gallery-grid">
-          <div class="gallery-item" data-index="0">
+          <button type="button" class="gallery-item" aria-haspopup="dialog">
             <img
               src="assets/images/1.webp"
               srcset="assets/images/1-480.webp 480w, assets/images/1-640.webp 640w, assets/images/1.webp 1060w"
@@ -198,8 +198,8 @@
               height="1600"
               loading="lazy"
             />
-          </div>
-          <div class="gallery-item" data-index="1">
+          </button>
+          <button type="button" class="gallery-item" aria-haspopup="dialog">
             <img
               src="assets/images/8.webp"
               srcset="assets/images/8-480.webp 480w, assets/images/8-640.webp 640w, assets/images/8.webp 900w"
@@ -210,8 +210,8 @@
               height="1200"
               loading="lazy"
             />
-          </div>
-          <div class="gallery-item" data-index="2">
+          </button>
+          <button type="button" class="gallery-item" aria-haspopup="dialog">
             <img
               src="assets/images/DSC_0624.webp"
               srcset="
@@ -226,8 +226,8 @@
               height="1200"
               loading="lazy"
             />
-          </div>
-          <div class="gallery-item" data-index="3">
+          </button>
+          <button type="button" class="gallery-item" aria-haspopup="dialog">
             <img
               src="assets/images/11.webp"
               srcset="assets/images/11-480.webp 480w, assets/images/11-640.webp 640w, assets/images/11.webp 900w"
@@ -238,8 +238,8 @@
               height="1200"
               loading="lazy"
             />
-          </div>
-          <div class="gallery-item" data-index="4">
+          </button>
+          <button type="button" class="gallery-item" aria-haspopup="dialog">
             <img
               src="assets/images/DSC_0637.webp"
               srcset="
@@ -254,8 +254,8 @@
               height="1200"
               loading="lazy"
             />
-          </div>
-          <div class="gallery-item" data-index="5">
+          </button>
+          <button type="button" class="gallery-item" aria-haspopup="dialog">
             <img
               src="assets/images/DSC_0709.webp"
               srcset="
@@ -270,7 +270,7 @@
               height="1200"
               loading="lazy"
             />
-          </div>
+          </button>
         </div>
       </section>
 
@@ -331,7 +331,7 @@
     </footer>
 
     <!-- Lightbox -->
-    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+    <dialog id="lightbox" class="lightbox" aria-label="Photo viewer">
       <button type="button" class="lightbox-close" aria-label="Close photo viewer">&times;</button>
       <button type="button" class="lightbox-prev" aria-label="Previous photo">&#8592;</button>
       <button type="button" class="lightbox-next" aria-label="Next photo">&#8594;</button>
@@ -341,7 +341,7 @@
         id="lightbox-img"
       />
       <p id="lightbox-counter" class="visually-hidden" aria-live="polite"></p>
-    </div>
+    </dialog>
 
     <!-- Floating mix player -->
     <section id="mix-player" class="mix-player" aria-label="Now playing">
