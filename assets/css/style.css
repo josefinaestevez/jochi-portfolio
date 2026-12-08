@@ -94,6 +94,9 @@
   --purple-soft: #9a8cff; /* small labels, 7.3:1 on --bg */
   --purple-pale: #b3a8ff; /* links, hover and focus, 9.6:1 */
 
+  /* The smallest text size (11.2px): nothing goes below it. */
+  --text-xs: 0.7rem;
+
   --font-display: "Instrument Serif", "Times New Roman", serif;
   --font-body: "Manrope", sans-serif;
   --font-mono: "Space Mono", monospace;
@@ -180,10 +183,13 @@ a {
   padding: 12px 16px;
   background: var(--bg);
   color: var(--text);
+  /* Also transparent: overscrolling can show what sits above the viewport. */
+  opacity: 0;
   transform: translateY(-200%);
 }
 
 .skip-link:focus {
+  opacity: 1;
   transform: none;
 }
 
@@ -234,7 +240,7 @@ main:focus {
 
 .nav-links a {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: rgba(244, 242, 236, 0.9);
@@ -287,7 +293,7 @@ main:focus {
 .section-label {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.38em;
   text-transform: uppercase;
   color: var(--purple-soft);
@@ -347,12 +353,14 @@ main:focus {
 
 .hero-label {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--purple-pale);
   margin-bottom: 8px;
-  opacity: 0.8;
+  text-shadow:
+    0 0 4px var(--bg),
+    0 0 12px var(--bg);
 }
 
 .hero-title {
@@ -367,7 +375,7 @@ main:focus {
 
 .hero-sub {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: rgba(244, 242, 236, 0.6);
@@ -462,7 +470,7 @@ main:focus {
   display: inline-block;
   padding: 11px 28px;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   font-weight: 700;
@@ -534,7 +542,7 @@ main:focus {
   padding-bottom: 14px;
   border-bottom: 1px solid var(--border);
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: var(--text-xs);
   font-weight: 400;
   letter-spacing: 0.38em;
   text-transform: uppercase;
@@ -550,7 +558,7 @@ main:focus {
   padding: 22px 0;
   border-bottom: 1px solid var(--border);
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.06em;
   color: var(--text-muted);
 }
@@ -577,7 +585,7 @@ main:focus {
 
 .event-date {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.06em;
   color: rgba(244, 242, 236, 0.5);
   white-space: nowrap;
@@ -586,7 +594,7 @@ main:focus {
 
 .event-sep {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: var(--text-xs);
   color: rgba(255, 255, 255, 0.15);
   margin: 0 18px;
   user-select: none;
@@ -604,7 +612,7 @@ main:focus {
 
 .event-venue {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.1em;
   color: var(--text-dim);
   white-space: nowrap;
@@ -612,7 +620,7 @@ main:focus {
 
 .event-location {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.1em;
   color: var(--text-muted);
   white-space: nowrap;
@@ -636,7 +644,7 @@ main:focus {
 .events-status {
   padding: 48px 0 24px;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.14em;
   color: var(--text-muted);
 }
@@ -645,7 +653,7 @@ main:focus {
   display: inline-block;
   margin-top: 36px;
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -782,7 +790,7 @@ main:focus {
 
 .mix-play {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--text);
@@ -833,7 +841,7 @@ main:focus {
 
 .mix-platform {
   font-family: var(--font-mono);
-  font-size: 0.55rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--purple-soft);
@@ -848,7 +856,7 @@ main:focus {
 
 .mix-meta {
   font-family: var(--font-mono);
-  font-size: 0.56rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.08em;
   color: var(--text-muted);
 }
@@ -856,7 +864,7 @@ main:focus {
 .mixes-empty {
   padding: 48px 0 24px;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.14em;
   color: var(--text-muted);
 }
@@ -889,7 +897,7 @@ main:focus {
 
 .gallery-credit {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.15em;
   color: var(--text-muted);
   margin-top: 10px;
@@ -1112,7 +1120,7 @@ main:focus {
 
 .social-links a {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -1157,7 +1165,7 @@ footer {
 .footer-copy,
 .footer-offer {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.12em;
   color: var(--text-muted);
 }
@@ -1304,7 +1312,7 @@ html:has(.mix-player.active) {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 0.54rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.1em;
   color: var(--text-muted);
 }
