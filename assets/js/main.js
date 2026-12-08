@@ -155,7 +155,8 @@ galleryItems.forEach((item, i) => {
   item.setAttribute("role", "button");
   item.setAttribute("tabindex", "0");
   item.setAttribute("aria-haspopup", "dialog");
-  item.setAttribute("aria-label", `Open ${photoLabel(i).toLowerCase()}`);
+  // A button hides its children, so the photo's description goes in the name too.
+  item.setAttribute("aria-label", `Open ${photoLabel(i).toLowerCase()}: ${photos[i].alt}`);
   item.addEventListener("click", () => openLightbox(i));
   item.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -293,6 +294,13 @@ function span(className, text) {
   return el;
 }
 
+// Shown, but left out of the accessible name.
+function decoration(className, text) {
+  const el = span(className, text);
+  el.setAttribute("aria-hidden", "true");
+  return el;
+}
+
 function eventRow(ev, today, { eventUrl, fmtDate, isPastEvent }) {
   const venue = textOf(ev.venue);
   const loc = [textOf(ev.city), textOf(ev.country)].filter(Boolean).join(", ");
@@ -306,12 +314,12 @@ function eventRow(ev, today, { eventUrl, fmtDate, isPastEvent }) {
 
   row.append(
     span("event-date", fmtDate(ev.date)),
-    span("event-sep", "/"),
+    decoration("event-sep", "/"),
     span("event-name", textOf(ev.title) || venue || "—")
   );
-  if (venue) row.append(span("event-sep", "/"), span("event-venue", venue));
-  if (loc) row.append(span("event-sep", "/"), span("event-location", loc));
-  row.append(span("event-arrow", "↗"));
+  if (venue) row.append(decoration("event-sep", "/"), span("event-venue", venue));
+  if (loc) row.append(decoration("event-sep", "/"), span("event-location", loc));
+  row.append(decoration("event-arrow", "↗"), span("visually-hidden", "(opens Resident Advisor in a new tab)"));
   return row;
 }
 
@@ -320,6 +328,21 @@ function eventsHeading(text) {
   heading.className = "events-heading";
   heading.textContent = text;
   return heading;
+}
+
+function eventsGroup(rows) {
+  const group = document.createElement("ul");
+  group.className = "events-group";
+  // Safari drops the list role from lists without markers.
+  group.setAttribute("role", "list");
+  group.append(
+    ...rows.map((row) => {
+      const item = document.createElement("li");
+      item.append(row);
+      return item;
+    })
+  );
+  return group;
 }
 
 // Shown under "Upcoming" when nothing is booked yet. It is part of the list,
@@ -363,8 +386,8 @@ function renderEventList({ upcoming, past, hiddenPast }, toRow, list, status, ra
     return;
   }
   setEventsStatus(status, "");
-  list.append(eventsHeading("Upcoming"), ...(upcoming.length ? upcoming.map(toRow) : [noUpcomingLine()]));
-  if (past.length) list.append(eventsHeading("Past"), ...past.map(toRow));
+  list.append(eventsHeading("Upcoming"), upcoming.length ? eventsGroup(upcoming.map(toRow)) : noUpcomingLine());
+  if (past.length) list.append(eventsHeading("Past"), eventsGroup(past.map(toRow)));
 }
 
 function renderError(list, status, raLink) {

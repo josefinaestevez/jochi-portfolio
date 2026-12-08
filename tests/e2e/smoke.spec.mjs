@@ -182,6 +182,11 @@ for (const [name, use] of [
       await expect(upcoming.nth(1)).toHaveAttribute("href", "https://ra.co/dj/jochi");
       await expect(upcoming.nth(2)).toHaveAttribute("href", "https://ra.co/events/1");
 
+      // One list per section; the separators and arrow are not read out.
+      await expect(list.getByRole("list")).toHaveCount(2);
+      await expect(upcoming.first()).toHaveAccessibleName(/\(opens Resident Advisor in a new tab\)$/);
+      await expect(upcoming.first()).not.toHaveAccessibleName(/\/|↗/);
+
       const past = list.locator(".event-row.is-past");
       await expect(past).toHaveCount(6);
       await expect(past.first().locator(".event-name")).toHaveText("Last Night Session");
