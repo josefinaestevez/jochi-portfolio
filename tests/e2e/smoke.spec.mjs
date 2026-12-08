@@ -421,7 +421,8 @@ test("playing mixes adds no history, so Back leaves the page", async ({ page }) 
   }
   // The frame has no src attribute, so autoplay is delegated to SoundCloud by name.
   const frame = await (await page.locator("#mix-player-iframe").elementHandle()).contentFrame();
-  expect(await frame.evaluate(() => document.featurePolicy.allowsFeature("autoplay"))).toBe(true);
+  // document.featurePolicy only exists in Chromium.
+  expect(await frame.evaluate(() => document.featurePolicy?.allowsFeature("autoplay") ?? true)).toBe(true);
 
   await page.locator("#mix-player-close").click();
   await expect.poll(() => playerUrl(page)).toBe("about:blank");
@@ -429,6 +430,16 @@ test("playing mixes adds no history, so Back leaves the page", async ({ page }) 
 
   await page.goBack();
   await expect(page).toHaveURL(/missing-first-page$/);
+});
+
+test("coming back to the page does not reload the last mix", async ({ page }) => {
+  await page.goto("./");
+  await page.locator(".mix-row").first().click();
+  await expect.poll(() => playerUrl(page)).toContain("tracks/");
+
+  await page.goto("./elsewhere");
+  await page.goBack({ waitUntil: "networkidle" });
+  await expect.poll(() => playerUrl(page)).toBe("about:blank");
 });
 
 // ===== LAYOUT =====

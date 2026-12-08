@@ -43,6 +43,9 @@ An interviewer would notice:
 
 ### F1. Back button reloads old mixes in the hidden player
 
+**Status.** Fixed in [#77](https://github.com/josefinaestevez/jochi-portfolio/pull/77), including a restored mix
+autoplaying when coming back to the page. The text below describes the code before the fix.
+
 **Problem.** Changing `iframe.src` adds an entry to the tab's history. Measured: `history.length` grows with each
 mix after the first and once more on close. After playing three mixes and closing the player, Back does not leave
 the page: it loads the previous mix into the hidden player.
@@ -222,7 +225,7 @@ Needs a one-time `gh secret set --env events` by the owner.
 
 ## 4. Quick wins
 
-F1, F12, F16, F2, F4, F13.
+F1 (fixed), F12, F16, F2, F4, F13.
 
 ## 5. Security summary
 

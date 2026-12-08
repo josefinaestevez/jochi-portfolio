@@ -595,6 +595,10 @@ function loadPlayer(url) {
   playerIframe.contentWindow.location.replace(url);
 }
 
+// Coming back with Back can restore the frame's last mix, which would autoplay
+// in the closed player.
+loadPlayer("about:blank");
+
 function openPlayer(mix, opener) {
   playerOpener = opener;
   playerThumb.hidden = !mix.cover;
