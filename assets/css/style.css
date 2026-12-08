@@ -526,6 +526,10 @@ main:focus {
 }
 
 /* "Upcoming" / "Past" sub-headings; their bottom border is the top line of the rows below. */
+.events-group {
+  list-style: none;
+}
+
 .events-heading {
   padding-bottom: 14px;
   border-bottom: 1px solid var(--border);

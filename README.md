@@ -352,6 +352,9 @@ Reports are written to `.lighthouseci/` (git-ignored).
   mobile breakpoint. While it is open, the page behind it is `inert`.
 - A "Skip to content" link is the first Tab stop, and every control shows
   the same purple focus ring.
+- Every photo has its own description (the hero background has none). Event
+  links are grouped in lists, skip the decorative separators and say they
+  open Resident Advisor in a new tab.
 - Page content sits in `<main>`. The lightbox is outside it, so making the
   rest of the page `inert` while it is open never disables the lightbox.
 - A shared link to a section below the events (for example `#contact`)
