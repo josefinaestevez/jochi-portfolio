@@ -228,6 +228,61 @@ test.describe("events that fail to load", () => {
   });
 });
 
+test.describe("an events module that fails to load", () => {
+  test.use({
+    expectedProblem: /^(failed: .*events-view\.js .*|console\.error: Failed to load resource: .*events-view\.js\))$/,
+  });
+
+  test("says so", async ({ page }) => {
+    await page.route("**/assets/js/events-view.js", (route) => route.abort("failed"));
+    await page.goto("");
+    await expect(page.locator("#events-status")).toHaveText(/Couldn't load events/);
+  });
+});
+
+test.describe("long event names", () => {
+  test.use({
+    eventsFile: {
+      events: [
+        {
+          id: "long",
+          date: "2099-01-01",
+          title: "Studio Stereo x Bridge48 pres. IVAN POSEIDON (until 5am)",
+          venue: "La Terrrazza at Poble Espanyol de Montjuïc",
+          city: "L'Hospitalet de Llobregat",
+          country: "Spain",
+        },
+      ],
+    },
+  });
+
+  test("are shown in full, without sideways scrolling", async ({ page }) => {
+    await openHome(page);
+    const name = page.locator(".event-name");
+    for (const width of [375, 812, 1024, 1101, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await name.evaluate((el) => el.clientWidth), `title width at ${width}px`).toBeGreaterThan(150);
+      expect(await name.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test("the open player does not cover the phone menu", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await openHome(page);
+  await page.locator(".mix-row").first().click();
+  await expect(page.locator("#mix-player")).toBeInViewport({ ratio: 1 });
+  await page.locator(".nav-toggle").click();
+  const onTop = await page.locator('#nav-links a[href="#contact"]').evaluate((link) => {
+    // Hit testing skips inert elements, so lift that to see what is painted on top.
+    document.getElementById("mix-player").inert = false;
+    const box = link.getBoundingClientRect();
+    return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === link;
+  });
+  expect(onTop).toBe(true);
+});
+
 // ===== DEEP LINKS =====
 // B2 in the QA report: the browser scrolls to the #fragment before the events
 // list renders, and the rows then push the target down. The events response is

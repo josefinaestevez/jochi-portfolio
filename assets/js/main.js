@@ -9,10 +9,17 @@ const load = (module, init) => module.then(init).catch((err) => console.error(er
 const hashScroll = load(import("./hash-scroll.js"), (m) => m.initHashScroll());
 load(import("./nav.js"), (m) => m.initNav());
 load(import("./lightbox.js"), (m) => m.initLightbox());
-load(import("./events-view.js"), async (m) => {
-  await m.initEvents();
-  (await hashScroll)?.();
-});
+import("./events-view.js").then(
+  async (m) => {
+    await m.initEvents();
+    (await hashScroll)?.();
+  },
+  // events-view.js shows its own errors; this is for when it never arrives.
+  (err) => {
+    console.warn("Events failed to load:", err.message);
+    document.getElementById("events-status").textContent = "Couldn't load events. See them on Resident Advisor below.";
+  }
+);
 
 // ===== MIXES AND PLAYER =====
 function span(className, text) {
