@@ -51,7 +51,7 @@ function eventRow(ev, today, { eventUrl, fmtDate, isPastEvent }) {
 
 function eventsHeading(text) {
   const heading = document.createElement("h3");
-  heading.className = "events-heading";
+  heading.className = "events-heading mono-label";
   heading.textContent = text;
   return heading;
 }
@@ -125,7 +125,7 @@ function renderError(list, status, raLink) {
 export async function initEvents() {
   const list = document.getElementById("events-list");
   const status = document.getElementById("events-status");
-  const raLink = document.querySelector("#events .events-ra-link");
+  const raLink = document.querySelector("#events .text-link");
   try {
     const [helpers, data] = await Promise.all([import("./events.js"), fetchEvents()]);
     // One "today" for both the split and the past style, so they always agree.

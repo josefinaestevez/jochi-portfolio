@@ -81,14 +81,14 @@ function renderMixes() {
       img.loading = "lazy";
       coverWrap.append(img);
       const overlay = span("mix-cover-overlay", "");
-      overlay.append(span("mix-play", "▶ Play"));
+      overlay.append(span("mix-play mono-label", "▶ Play"));
       coverWrap.append(overlay);
 
       // The button's name comes from its text, kept short: "Play <title>". The
       // decorative parts are hidden from it, and the details become the description.
       // (An aria-label would hide visible text from the name: axe label-content-name-mismatch.)
       overlay.setAttribute("aria-hidden", "true");
-      const platform = span("mix-platform", `SoundCloud · ${m.num}`);
+      const platform = span("mix-platform mono-label", `SoundCloud · ${m.num}`);
       platform.setAttribute("aria-hidden", "true");
       const title = span("mix-title", "");
       // The space sits outside the hidden span, where it can't be dropped from the name.

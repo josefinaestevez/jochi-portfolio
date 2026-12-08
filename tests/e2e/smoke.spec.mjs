@@ -190,7 +190,7 @@ for (const [name, use] of [
       const past = list.locator(".event-row.is-past");
       await expect(past).toHaveCount(6);
       await expect(past.first().locator(".event-name")).toHaveText("Last Night Session");
-      await expect(page.locator("#events .events-ra-link")).toHaveText(/More past events on Resident Advisor/);
+      await expect(page.locator("#events .text-link")).toHaveText(/More past events on Resident Advisor/);
 
       // B1 in the QA report: titles squeezed to zero width on mobile.
       for (const title of await list.locator(".event-name").all()) {
@@ -224,7 +224,7 @@ test.describe("events that fail to load", () => {
     await page.route("**/assets/data/events.json", (route) => route.fulfill({ status: 500 }));
     await page.goto("");
     await expect(page.locator("#events-status")).toHaveText(/Couldn't load events/);
-    await expect(page.locator("#events .events-ra-link")).toHaveAttribute("href", "https://ra.co/dj/jochi");
+    await expect(page.locator("#events .text-link")).toHaveAttribute("href", "https://ra.co/dj/jochi");
   });
 });
 
