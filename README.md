@@ -373,7 +373,11 @@ Reports are written to `.lighthouseci/` (git-ignored).
 index.html                      Single page
 404.html                        Not-found page (served by Pages for unknown paths)
 assets/css/style.css            Styles
-assets/js/main.js               Navigation, gallery lightbox, mixes, events (ES module)
+assets/js/main.js               Mixes and player; loads the modules below on demand (ES module)
+assets/js/nav.js                Top bar and mobile menu
+assets/js/lightbox.js           Gallery photo viewer
+assets/js/events-view.js        Renders the events list
+assets/js/hash-scroll.js        Keeps #section links on target while events load
 assets/js/events.js             Event helpers: upcoming/past split, past cap, dates, links
 assets/data/events.json         RA events (written by the Events workflow)
 assets/images/                  Photos, logo, mix covers
