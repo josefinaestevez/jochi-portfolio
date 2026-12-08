@@ -279,7 +279,7 @@ stubbed third-party hosts (`THIRD_PARTY_HOSTS` in the spec) and Chromium's
   error state;
 - deep links to `#contact` and `#gallery` landing on the target when the
   events arrive after the browser has scrolled;
-- the lightbox: keyboard open, arrow keys, Tab trap, Escape, focus return,
+- the lightbox: keyboard open, arrow keys, modal focus, Escape, focus return,
   and swipes at phone size;
 - the mobile menu: the page behind it is inert, and Escape, a link, and
   widening the window close it;
@@ -336,9 +336,10 @@ Reports are written to `.lighthouseci/` (git-ignored).
 
 ## Accessibility notes
 
-- Gallery photos open a modal lightbox with Enter or Space. Inside it,
-  the arrow keys change photo, Escape closes it, Tab stays within its
-  buttons, and focus returns to the photo that opened it. On touch screens
+- Gallery photos are buttons that open a native modal `<dialog>`. Inside it,
+  the arrow keys change photo, Escape closes it, the page behind it can't
+  take focus (Tab can still reach the browser's toolbar), and focus returns
+  to the photo that opened it. On touch screens
   a horizontal swipe changes photo too (ignored while pinch-zoomed in or
   with two fingers). While a full-size photo loads, the previous one is
   dimmed and a spinner shows (a still ring with reduced motion); when the
@@ -358,8 +359,7 @@ Reports are written to `.lighthouseci/` (git-ignored).
 - Every photo has its own description (the hero background has none). Event
   links are grouped in lists, skip the decorative separators and say they
   open Resident Advisor in a new tab.
-- Page content sits in `<main>`. The lightbox is outside it, so making the
-  rest of the page `inert` while it is open never disables the lightbox.
+- Page content sits in `<main>`.
 - A shared link to a section below the events (for example `#contact`)
   lands on it even though the events list renders after the browser has
   scrolled: once the list is in, the page goes back to the target, unless

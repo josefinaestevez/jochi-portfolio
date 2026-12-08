@@ -267,7 +267,7 @@ for (const hash of ["contact", "gallery"]) {
 }
 
 // ===== LIGHTBOX =====
-test("lightbox: keyboard open, arrows, focus trap, Escape and focus return", async ({ page }) => {
+test("lightbox: keyboard open, arrows, modal focus, Escape and focus return", async ({ page }) => {
   await openHome(page);
   const lightbox = page.locator("#lightbox");
   const counter = page.locator("#lightbox-counter");
@@ -278,7 +278,8 @@ test("lightbox: keyboard open, arrows, focus trap, Escape and focus return", asy
   await expect(lightbox).toBeVisible();
   await expect(page.locator(".lightbox-close")).toBeFocused();
   await expect(counter).toHaveText("Photo 1 of 6");
-  await expect(page.locator("main")).toHaveJSProperty("inert", true);
+  const bodyOverflow = () => page.evaluate(() => getComputedStyle(document.body).overflowY);
+  expect(await bodyOverflow()).toBe("hidden");
   await expect(page.locator("#lightbox-img")).toHaveAttribute("src", "assets/images/1-full.webp");
 
   await page.keyboard.press("ArrowRight");
@@ -287,21 +288,25 @@ test("lightbox: keyboard open, arrows, focus trap, Escape and focus return", asy
   await page.keyboard.press("ArrowLeft");
   await expect(counter).toHaveText("Photo 6 of 6");
 
-  // Tab cycles through close, previous, next and back to close.
-  await page.keyboard.press("Tab");
-  await expect(page.locator(".lightbox-prev")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.locator(".lightbox-next")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.locator(".lightbox-close")).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
-  await expect(page.locator(".lightbox-next")).toBeFocused();
+  // The dialog is modal: the page behind it can't take focus. (Tab may still
+  // reach the browser's own toolbar, which leaves the body focused here.)
+  for (let n = 0; n < 5; n++) {
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !document.activeElement.closest("nav, main, footer"))).toBe(true);
+  }
 
   await page.keyboard.press("Escape");
   await expect(lightbox).toBeHidden();
   await expect(first).toBeFocused();
-  await expect(page.locator("main")).toHaveJSProperty("inert", false);
-  expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
+  expect(await bodyOverflow()).not.toBe("hidden");
+
+  // The close button and the area around the photo close it too.
+  await first.click();
+  await page.locator(".lightbox-close").click();
+  await expect(lightbox).toBeHidden();
+  await first.click();
+  await lightbox.click({ position: { x: 5, y: 300 } });
+  await expect(lightbox).toBeHidden();
 });
 
 test.describe("mobile", () => {
