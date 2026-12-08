@@ -78,7 +78,8 @@ no `package.json`, nothing to install):
 External links are not checked on pull requests. `links.yml` checks the links
 in the Markdown files every Monday, so another site being down never blocks a
 change. Dependabot opens monthly PRs for the GitHub Actions and the test
-dependencies.
+dependencies. Version updates wait until a release is 7 days old; security
+updates don't.
 
 ### Browser smoke tests
 
