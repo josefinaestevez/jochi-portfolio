@@ -281,6 +281,7 @@ stubbed third-party hosts (`THIRD_PARTY_HOSTS` in the spec) and Chromium's
 - the mobile menu: Escape, a link, and widening the window close it;
 - a mix card opening the player, the footer staying visible above it, and
   focus returning to the card on close (375 and 1280px);
+- playing mixes adding no browser history, so Back leaves the page;
 - no horizontal overflow at 375, 768 and 1280px;
 - the 404 page at a nested unknown path, styled, with a working home link;
 - no [axe](https://github.com/dequelabs/axe-core) violations on the home

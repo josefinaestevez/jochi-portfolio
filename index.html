@@ -346,8 +346,15 @@
       </div>
       <div class="mix-player-embed">
         <!-- scrolling is deprecated but still the only way to stop scrollbars in a cross-origin iframe -->
+        <!-- main.js navigates this frame without a src attribute, so autoplay has to name the origin. -->
         <!-- html-validate-disable-next no-deprecated-attr -->
-        <iframe id="mix-player-iframe" title="SoundCloud player" scrolling="no" allow="autoplay" height="166"></iframe>
+        <iframe
+          id="mix-player-iframe"
+          title="SoundCloud player"
+          scrolling="no"
+          allow="autoplay https://w.soundcloud.com"
+          height="166"
+        ></iframe>
       </div>
     </section>
 
