@@ -168,6 +168,8 @@ Photos are WebP files in `assets/images/`. The browser picks a size from
 - **Hero:** `hero-960`, `hero-1280`, `hero-1600`, `hero-1920` and
   `hero-2400.webp`. `sizes` is `max(100vw, 66svh, 424px)`, the width the photo
   is drawn at (it covers the full-height hero, aspect ratio 1280×1933).
+- **About:** reuses the gallery's `8` files. The photo is cropped from 3:4 to
+  2:3, so `sizes` is 1.125 times the width of its box.
 - **Gallery:** each photo has a thumbnail (`NAME.webp`, 795 to 1060 px wide),
   two smaller copies (`NAME-480.webp`, `NAME-640.webp`) and a large version for
   the lightbox (`NAME-full.webp`, read from `data-full`). `sizes` matches the
