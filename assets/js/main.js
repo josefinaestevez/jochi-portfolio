@@ -589,6 +589,16 @@ const playerMeta = document.getElementById("mix-player-meta");
 const playerClose = document.getElementById("mix-player-close");
 let playerOpener = null;
 
+// Setting iframe.src adds a history entry, so Back would step through earlier
+// mixes in the player. replace() navigates the frame without one.
+function loadPlayer(url) {
+  playerIframe.contentWindow.location.replace(url);
+}
+
+// Coming back with Back can restore the frame's last mix, which would autoplay
+// in the closed player.
+loadPlayer("about:blank");
+
 function openPlayer(mix, opener) {
   playerOpener = opener;
   playerThumb.hidden = !mix.cover;
@@ -596,7 +606,9 @@ function openPlayer(mix, opener) {
   playerThumb.alt = "";
   playerTitle.textContent = mix.title;
   playerMeta.textContent = mixDetails(mix);
-  playerIframe.src = `https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/${mix.trackId}&color=%23664eff&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false&show_artwork=false`;
+  loadPlayer(
+    `https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/${mix.trackId}&color=%23664eff&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false&show_artwork=false`
+  );
   playerBar.classList.add("active");
 }
 
@@ -606,7 +618,7 @@ playerClose?.addEventListener("click", () => {
   if (playerBar.contains(document.activeElement)) playerOpener?.focus();
   setTimeout(() => {
     // Skip if another mix was opened in the meantime.
-    if (!playerBar.classList.contains("active")) playerIframe.src = "";
+    if (!playerBar.classList.contains("active")) loadPlayer("about:blank");
   }, 350);
 });
 

@@ -125,6 +125,13 @@ async function openHome(page, path = "") {
   return res;
 }
 
+// What the player's iframe is showing. The page navigates the frame itself,
+// so its src attribute says nothing.
+async function playerUrl(page) {
+  const frame = await (await page.locator("#mix-player-iframe").elementHandle()).contentFrame();
+  return frame.url();
+}
+
 async function scrollToBottom(page) {
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
 }
@@ -376,10 +383,7 @@ for (const [name, use] of [
       await card.click();
       await expect(player).toHaveClass(/active/);
       await expect(page.locator("#mix-player-title")).toHaveText("Trencadisc @ Born2B");
-      await expect(page.locator("#mix-player-iframe")).toHaveAttribute(
-        "src",
-        /^https:\/\/w\.soundcloud\.com\/player\/.*tracks\/2381227773/
-      );
+      await expect.poll(() => playerUrl(page)).toMatch(/^https:\/\/w\.soundcloud\.com\/player\/.*tracks\/2381227773/);
       // Let the slide-in finish so the player's box is final.
       await player.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
 
@@ -397,10 +401,47 @@ for (const [name, use] of [
       await page.keyboard.press("Enter");
       await expect(player).not.toHaveClass(/active/);
       await expect(card).toBeFocused();
-      await expect(page.locator("#mix-player-iframe")).toHaveAttribute("src", "");
+      await expect.poll(() => playerUrl(page)).toBe("about:blank");
     });
   });
 }
+
+// Navigating the iframe used to add history entries, so Back reloaded an
+// earlier mix in the closed player instead of leaving the page.
+test("playing mixes adds no history, so Back leaves the page", async ({ page }) => {
+  await page.goto("missing-first-page");
+  await openHome(page);
+  const length = () => page.evaluate(() => history.length);
+  const before = await length();
+  const cards = page.locator(".mix-row");
+
+  for (const [index, trackId] of ["2381227773", "2245589858", "2152516557"].entries()) {
+    await cards.nth(index).click();
+    await expect.poll(() => playerUrl(page)).toContain(`tracks/${trackId}`);
+  }
+  // The frame has no src attribute, so autoplay is delegated to SoundCloud by name.
+  const frame = await (await page.locator("#mix-player-iframe").elementHandle()).contentFrame();
+  await expect(page.locator("#mix-player-iframe")).toHaveAttribute("allow", "autoplay https://w.soundcloud.com");
+  // document.featurePolicy only exists in Chromium.
+  expect(await frame.evaluate(() => document.featurePolicy?.allowsFeature("autoplay") ?? true)).toBe(true);
+
+  await page.locator("#mix-player-close").click();
+  await expect.poll(() => playerUrl(page)).toBe("about:blank");
+  expect(await length()).toBe(before);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/missing-first-page$/);
+});
+
+test("coming back to the page does not reload the last mix", async ({ page }) => {
+  await page.goto("./");
+  await page.locator(".mix-row").first().click();
+  await expect.poll(() => playerUrl(page)).toContain("tracks/");
+
+  await page.goto("./elsewhere");
+  await page.goBack({ waitUntil: "networkidle" });
+  await expect.poll(() => playerUrl(page)).toBe("about:blank");
+});
 
 // ===== LAYOUT =====
 for (const width of [375, 768, 1280]) {
