@@ -421,6 +421,7 @@ test("playing mixes adds no history, so Back leaves the page", async ({ page }) 
   }
   // The frame has no src attribute, so autoplay is delegated to SoundCloud by name.
   const frame = await (await page.locator("#mix-player-iframe").elementHandle()).contentFrame();
+  await expect(page.locator("#mix-player-iframe")).toHaveAttribute("allow", "autoplay https://w.soundcloud.com");
   // document.featurePolicy only exists in Chromium.
   expect(await frame.evaluate(() => document.featurePolicy?.allowsFeature("autoplay") ?? true)).toBe(true);
 

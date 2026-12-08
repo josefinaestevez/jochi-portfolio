@@ -215,7 +215,8 @@ Needs a one-time `gh secret set --env events` by the owner.
 
 **Problem.** The code has Safari-specific paths and the audience is largely on iPhones, yet WebKit is never run.
 
-**Fix.** Add `webkit` and `firefox` projects in CI (the swipe test already skips non-Chromium).
+**Fix.** Add `webkit` and `firefox` projects in CI (the swipe test already skips non-Chromium). Firefox also needs
+per-browser handling: Playwright has no `isMobile` there, and the console fixture ignores a Chromium-only error.
 
 ### F16. The About photo has no `srcset`
 
