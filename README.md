@@ -278,7 +278,9 @@ stubbed third-party hosts (`THIRD_PARTY_HOSTS` in the spec) and Chromium's
   events arrive after the browser has scrolled;
 - the lightbox: keyboard open, arrow keys, Tab trap, Escape, focus return,
   and swipes at phone size;
-- the mobile menu: Escape, a link, and widening the window close it;
+- the mobile menu: the page behind it is inert, and Escape, a link, and
+  widening the window close it;
+- the skip link being the first Tab stop and moving focus past the nav;
 - a mix card opening the player, the footer staying visible above it, and
   focus returning to the card on close (375 and 1280px);
 - playing mixes adding no browser history, so Back leaves the page;
@@ -347,7 +349,9 @@ Reports are written to `.lighthouseci/` (git-ignored).
   to the card that opened it.
 - The mobile menu closes with Escape (focus returns to the menu button),
   when a link or the logo is used, and when the window gets wider than the
-  mobile breakpoint.
+  mobile breakpoint. While it is open, the page behind it is `inert`.
+- A "Skip to content" link is the first Tab stop, and every control shows
+  the same purple focus ring.
 - Page content sits in `<main>`. The lightbox is outside it, so making the
   rest of the page `inert` while it is open never disables the lightbox.
 - A shared link to a section below the events (for example `#contact`)
