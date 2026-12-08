@@ -277,6 +277,8 @@ stubbed third-party hosts (`THIRD_PARTY_HOSTS` in the spec) and Chromium's
 - events under "Upcoming" and "Past" (order, the past cap, `ra.co`-only
   links, titles visible at 375 and 1280px), the "booking open" line and the
   error state;
+- long event names shown in full, and a failed events module saying so;
+- the open player not covering the phone menu;
 - deep links to `#contact` and `#gallery` landing on the target when the
   events arrive after the browser has scrolled;
 - the lightbox: keyboard open, arrow keys, modal focus, Escape, focus return,

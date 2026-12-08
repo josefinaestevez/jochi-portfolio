@@ -1,5 +1,5 @@
-// Pure helpers for the RA events list: no DOM, so the page (main.js) and the
-// unit tests (tests/events.test.mjs) import the same code.
+// Pure helpers for the RA events list: no DOM, so the page (events-view.js)
+// and the unit tests (tests/events.test.mjs) import the same code.
 //
 // Events come from a static file that a scheduled GitHub Actions workflow
 // updates once a day from Resident Advisor (.github/workflows/events.yml).

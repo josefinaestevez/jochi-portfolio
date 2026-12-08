@@ -585,9 +585,8 @@ main:focus {
   font-size: 1.25rem;
   font-weight: 400;
   flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* A long venue or city wraps rather than squeezing the title. */
+  min-width: 240px;
 }
 
 .event-venue {
@@ -595,7 +594,6 @@ main:focus {
   font-size: var(--text-xs);
   letter-spacing: 0.1em;
   color: var(--text-dim);
-  white-space: nowrap;
 }
 
 .event-location {
@@ -603,7 +601,6 @@ main:focus {
   font-size: var(--text-xs);
   letter-spacing: 0.1em;
   color: var(--text-muted);
-  white-space: nowrap;
 }
 
 /* Past rows are dimmed with colour and an italic name, not opacity, so their text keeps 4.5:1 contrast. */
@@ -646,7 +643,8 @@ main:focus {
 }
 
 /* Below 769px the desktop row leaves the title too little room, so it gets its own line. */
-@media (max-width: 768px) {
+/* Below this the one-line row has no room for the title. */
+@media (max-width: 1100px) {
   .event-row {
     flex-wrap: wrap;
     gap: 4px 0;
@@ -663,9 +661,8 @@ main:focus {
      The 30px left over is for the arrow; overflow: visible keeps italic overhangs. */
   .event-name {
     flex: 1 1 calc(100% - 30px);
+    min-width: 0;
     font-size: 1rem;
-    white-space: normal;
-    overflow: visible;
     overflow-wrap: anywhere;
   }
   /* Venue and location go after the arrow, so the arrow stays on the title line. */
@@ -1213,7 +1210,8 @@ html:has(.mix-player.active) {
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-top: 1px solid var(--border-purple);
-  z-index: 150;
+  /* Below #nav (100), so the phone menu covers it. */
+  z-index: 90;
   transform: translateY(100%);
   /* Hidden (and out of the tab order) while closed; visibility waits for the slide-out. */
   visibility: hidden;
