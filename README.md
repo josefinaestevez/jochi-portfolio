@@ -36,11 +36,12 @@ head of `main` and retries, up to three times.
 `main` has a ruleset that requires PRs and passing checks. The workflow
 bypasses it with a fine-grained personal access token (repository
 `jochi-portfolio` only, permission **Contents: Read and write**) saved as the
-repo secret `EVENTS_PUSH_TOKEN`; the repo admin role is allowed to bypass the
+secret `EVENTS_PUSH_TOKEN` of the `events` environment, which only `main` can
+use; the repo admin role is allowed to bypass the
 ruleset. GitHub does not let `GITHUB_TOKEN` bypass rulesets on a personal
 repo. **The token expires (at most a year):** when it does, the workflow fails
 and the events stop updating until you create a new token and run
-`gh secret set EVENTS_PUSH_TOKEN` (the run fails early with a message when the
+`gh secret set EVENTS_PUSH_TOKEN --env events` (the run fails early with a message when the
 secret is missing). The token is only handed to the push step, not stored in
 the checkout while the fetch script runs.
 

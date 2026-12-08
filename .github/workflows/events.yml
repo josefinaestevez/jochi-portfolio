@@ -18,6 +18,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Holds EVENTS_PUSH_TOKEN, and only runs on main can read it.
+    environment: events
     # The push uses the EVENTS_PUSH_TOKEN secret (a fine-grained token with
     # Contents: read and write on this repo), not GITHUB_TOKEN: the ruleset on
     # main requires PRs and passing checks, and only the repo admin role (which
@@ -38,7 +40,7 @@ jobs:
           PUSH_TOKEN: ${{ secrets.EVENTS_PUSH_TOKEN }}
         run: |
           if [ -z "$PUSH_TOKEN" ]; then
-            echo "::error::The EVENTS_PUSH_TOKEN secret is missing or empty. Create a new fine-grained token (Contents: Read and write) and run: gh secret set EVENTS_PUSH_TOKEN"
+            echo "::error::The EVENTS_PUSH_TOKEN secret is missing or empty. Create a new fine-grained token (Contents: Read and write) and run: gh secret set EVENTS_PUSH_TOKEN --env events"
             exit 1
           fi
 
