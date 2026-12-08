@@ -333,6 +333,18 @@ test.describe("mobile", () => {
     await expect(page.locator("#lightbox")).toBeVisible();
   });
 
+  test("skip link: first Tab stop, moves focus past the nav", async ({ page }) => {
+    await openHome(page);
+    const skip = page.locator(".skip-link");
+
+    await page.keyboard.press("Tab");
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main")).toBeFocused();
+  });
+
   test("menu: opens, closes with Escape, a link, and on resize", async ({ page }) => {
     await openHome(page);
     const toggle = page.locator(".nav-toggle");
@@ -343,8 +355,13 @@ test.describe("mobile", () => {
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(links.locator('a[href="#contact"]')).toBeVisible();
     expect(await bodyOverflow()).toBe("hidden");
+    // Nothing behind the menu can take focus.
+    for (const behind of [".skip-link", "main", "footer", "#mix-player"]) {
+      await expect(page.locator(behind)).toHaveJSProperty("inert", true);
+    }
 
     await page.keyboard.press("Escape");
+    await expect(page.locator("main")).toHaveJSProperty("inert", false);
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(links).not.toHaveClass(/open/);
     await expect(toggle).toBeFocused();

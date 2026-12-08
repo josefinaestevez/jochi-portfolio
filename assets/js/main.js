@@ -20,6 +20,11 @@ function setMenuOpen(open) {
   navLinks?.classList.toggle("open", open);
   nav.classList.toggle("menu-open", open);
   toggle?.setAttribute("aria-expanded", String(open));
+  // The menu covers the page, so Tab must not reach what is behind it. The lightbox
+  // can't be open at the same time: each makes the other's opener inert.
+  document.querySelectorAll(".skip-link, main, footer, #mix-player").forEach((el) => {
+    el.inert = open;
+  });
   // The lightbox locks scrolling too; leave it locked while that is open.
   document.body.style.overflow = open || isLightboxOpen() ? "hidden" : "";
 }

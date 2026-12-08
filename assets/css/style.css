@@ -171,6 +171,32 @@ a {
 }
 
 /* ===== NAV ===== */
+/* Off screen until it gets keyboard focus. */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 101;
+  padding: 12px 16px;
+  background: var(--bg);
+  color: var(--text);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Focused only as the skip link's target; a ring around the whole page says nothing. */
+main:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--purple-pale);
+  outline-offset: 2px;
+}
+
 #nav {
   position: fixed;
   top: 0;
@@ -1034,7 +1060,6 @@ a {
 .lightbox-prev:focus-visible,
 .lightbox-next:focus-visible,
 .gallery-item:focus-visible {
-  outline: 2px solid var(--purple-pale);
   outline-offset: -2px;
 }
 
