@@ -770,14 +770,6 @@ main:focus {
     filter 0.4s;
 }
 
-.mix-thumb-placeholder {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-
 .mix-cover-overlay {
   position: absolute;
   inset: 0;
@@ -858,14 +850,6 @@ main:focus {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: 0.08em;
-  color: var(--text-muted);
-}
-
-.mixes-empty {
-  padding: 48px 0 24px;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.14em;
   color: var(--text-muted);
 }
 
