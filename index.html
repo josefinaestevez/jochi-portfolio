@@ -14,9 +14,11 @@
     <link rel="canonical" href="https://josefinaestevez.github.io/jochi-portfolio/" />
     <meta name="theme-color" content="#070707" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="JOCHI — DJ & Producer" />
+    <meta property="og:site_name" content="JOCHI" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="JOCHI — DJ &amp; Producer in Barcelona · Minimal Deep Tech" />
     <meta property="og:description" content="Minimal · Deep Tech · Underground Tech House — Barcelona" />
-    <!-- The og:, twitter: image and canonical URLs must be absolute. Update them if the site moves to a custom domain. -->
+    <!-- The og:, twitter: image, canonical and JSON-LD URLs must be absolute. Update them if the site moves to a custom domain. -->
     <meta property="og:url" content="https://josefinaestevez.github.io/jochi-portfolio/" />
     <meta property="og:image" content="https://josefinaestevez.github.io/jochi-portfolio/assets/images/og-image.png" />
     <meta property="og:image:type" content="image/png" />
@@ -24,15 +26,47 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="JOCHI, DJ and producer, in purple lettering on a black background" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="JOCHI — DJ & Producer" />
+    <meta name="twitter:title" content="JOCHI — DJ &amp; Producer in Barcelona · Minimal Deep Tech" />
     <meta name="twitter:description" content="Minimal · Deep Tech · Underground Tech House — Barcelona" />
     <meta name="twitter:image" content="https://josefinaestevez.github.io/jochi-portfolio/assets/images/og-image.png" />
     <meta name="twitter:image:alt" content="JOCHI, DJ and producer, in purple lettering on a black background" />
-    <title>JOCHI — DJ &amp; Producer</title>
+    <title>JOCHI — DJ &amp; Producer in Barcelona · Minimal Deep Tech</title>
     <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="assets/images/favicon.ico" sizes="16x16 32x32" />
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
     <link rel="stylesheet" href="assets/css/style.css" />
+    <!-- Who JOCHI is, for search engines. Keep sameAs in sync with the social links in #contact.
+       events-view.js adds the upcoming events as MusicEvent data with this artist as performer. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://josefinaestevez.github.io/jochi-portfolio/#website",
+            "url": "https://josefinaestevez.github.io/jochi-portfolio/",
+            "name": "JOCHI",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "MusicGroup",
+            "@id": "https://josefinaestevez.github.io/jochi-portfolio/#artist",
+            "name": "JOCHI",
+            "url": "https://josefinaestevez.github.io/jochi-portfolio/",
+            "description": "Argentinian DJ and emerging producer based in Barcelona. Minimal deep tech and underground tech house.",
+            "genre": ["Minimal deep tech", "Tech house"],
+            "image": "https://josefinaestevez.github.io/jochi-portfolio/assets/images/1-full.webp",
+            "logo": "https://josefinaestevez.github.io/jochi-portfolio/assets/images/og-image.png",
+            "location": { "@type": "Place", "name": "Barcelona, Spain" },
+            "sameAs": [
+              "https://www.instagram.com/jochimusica/",
+              "https://soundcloud.com/jochimusica",
+              "https://ra.co/dj/jochi"
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>

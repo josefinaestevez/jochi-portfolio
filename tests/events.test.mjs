@@ -10,6 +10,7 @@ import {
   isPastEvent,
   splitEvents,
   todayInEventZone,
+  upcomingEventsJsonLd,
   validEvents,
 } from "../assets/js/events.js";
 
@@ -191,5 +192,56 @@ describe("eventUrl", () => {
     ]) {
       assert.equal(eventUrl(value), RA_PROFILE, String(value));
     }
+  });
+});
+
+describe("upcoming events JSON-LD", () => {
+  const ARTIST = "https://example.com/#artist";
+
+  test("is null when nothing is upcoming", () => {
+    assert.equal(upcomingEventsJsonLd([], ARTIST), null);
+  });
+
+  test("describes each event as a MusicEvent performed by the artist", () => {
+    const data = upcomingEventsJsonLd(
+      [
+        {
+          id: "1",
+          date: "2026-06-20",
+          title: "Night",
+          venue: "Bridge 48",
+          city: "Barcelona",
+          country: "Spain",
+          url: "https://ra.co/events/1",
+        },
+      ],
+      ARTIST
+    );
+    assert.equal(data["@context"], "https://schema.org");
+    assert.deepEqual(data["@graph"], [
+      {
+        "@type": "MusicEvent",
+        name: "Night",
+        startDate: "2026-06-20",
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        eventStatus: "https://schema.org/EventScheduled",
+        location: {
+          "@type": "Place",
+          name: "Bridge 48",
+          address: { "@type": "PostalAddress", addressLocality: "Barcelona", addressCountry: "Spain" },
+        },
+        url: "https://ra.co/events/1",
+        performer: { "@id": ARTIST },
+      },
+    ]);
+  });
+
+  test("falls back for missing fields and keeps links on ra.co", () => {
+    const [event] = upcomingEventsJsonLd([{ id: "2", date: "2026-06-21", url: "https://evil.example/x" }], ARTIST)[
+      "@graph"
+    ];
+    assert.equal(event.name, "JOCHI");
+    assert.deepEqual(event.location, { "@type": "Place", name: "TBA", address: { "@type": "PostalAddress" } });
+    assert.equal(event.url, RA_PROFILE);
   });
 });

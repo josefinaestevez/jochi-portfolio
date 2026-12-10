@@ -68,3 +68,34 @@ export function eventUrl(value) {
     return RA_PROFILE;
   }
 }
+
+function text(value) {
+  return typeof value === "string" ? value : "";
+}
+
+// schema.org MusicEvent data for the upcoming events, so search engines can list
+// the gigs. performerId is the @id of the artist in index.html's JSON-LD. RA gives
+// no street address, so the address holds only the city and country. Returns
+// null when nothing is upcoming.
+export function upcomingEventsJsonLd(upcoming, performerId) {
+  if (!upcoming.length) return null;
+  return {
+    "@context": "https://schema.org",
+    "@graph": upcoming.map((ev) => {
+      const venue = text(ev.venue);
+      const address = { "@type": "PostalAddress" };
+      if (text(ev.city)) address.addressLocality = ev.city;
+      if (text(ev.country)) address.addressCountry = ev.country;
+      return {
+        "@type": "MusicEvent",
+        name: text(ev.title) || venue || "JOCHI",
+        startDate: ev.date,
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        eventStatus: "https://schema.org/EventScheduled",
+        location: { "@type": "Place", name: venue || text(ev.city) || "TBA", address },
+        url: eventUrl(ev.url),
+        performer: { "@id": performerId },
+      };
+    }),
+  };
+}

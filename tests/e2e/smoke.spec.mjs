@@ -201,6 +201,27 @@ for (const [name, use] of [
   });
 }
 
+test.describe("structured data", () => {
+  const ARTIST = "https://josefinaestevez.github.io/jochi-portfolio/#artist";
+
+  test("describes the artist and the upcoming events", async ({ page }) => {
+    await openHome(page);
+    const artist = JSON.parse(await page.locator('head script[type="application/ld+json"]').first().textContent());
+    expect(artist["@graph"].find((node) => node["@type"] === "MusicGroup")["@id"]).toBe(ARTIST);
+
+    const events = JSON.parse(await page.locator("#events-jsonld").textContent());
+    expect(events["@graph"].map((ev) => ev.name)).toEqual([
+      "Tonight at Bridge",
+      "Solstice Warm-up",
+      "Summer Opening Night",
+    ]);
+    for (const ev of events["@graph"]) {
+      expect(ev["@type"]).toBe("MusicEvent");
+      expect(ev.performer).toEqual({ "@id": ARTIST });
+    }
+  });
+});
+
 test.describe("events with nothing upcoming", () => {
   test.use({ eventsFile: { events: EVENTS.filter((ev) => ev.date < "2026-06-15") } });
 
@@ -209,6 +230,7 @@ test.describe("events with nothing upcoming", () => {
     await expect(page.locator(".events-none")).toHaveText("No upcoming dates — booking open");
     await expect(page.locator(".events-none a")).toHaveAttribute("href", "#contact");
     await expect(page.locator("#events-list .events-heading")).toHaveText(["Upcoming", "Past"]);
+    await expect(page.locator("#events-jsonld")).toHaveCount(0);
   });
 });
 

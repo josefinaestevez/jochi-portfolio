@@ -121,6 +121,21 @@ function renderError(list, status, raLink) {
   setEventsStatus(status, "Couldn't load events. See them on Resident Advisor below.");
 }
 
+// Puts the upcoming events in the page's structured data (a JSON data block,
+// never executed, so the CSP doesn't apply). The artist's @id is built from the
+// canonical link, so it matches the JSON-LD in index.html.
+function setEventsJsonLd(upcoming, { upcomingEventsJsonLd }) {
+  document.getElementById("events-jsonld")?.remove();
+  const canonical = document.querySelector('link[rel="canonical"]');
+  const data = canonical && upcomingEventsJsonLd(upcoming, `${canonical.href}#artist`);
+  if (!data) return;
+  const script = document.createElement("script");
+  script.type = "application/ld+json";
+  script.id = "events-jsonld";
+  script.textContent = JSON.stringify(data);
+  document.head.append(script);
+}
+
 // Resolves once the list (or its error message) is on the page.
 export async function initEvents() {
   const list = document.getElementById("events-list");
@@ -132,6 +147,7 @@ export async function initEvents() {
     const today = helpers.todayInEventZone();
     const split = helpers.splitEvents(helpers.validEvents(data), today);
     renderEventList(split, (ev) => eventRow(ev, today, helpers), list, status, raLink);
+    setEventsJsonLd(split.upcoming, helpers);
   } catch (err) {
     console.warn("Events failed to load:", err.message);
     renderError(list, status, raLink);
