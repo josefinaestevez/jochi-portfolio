@@ -219,6 +219,12 @@ test.describe("structured data", () => {
       expect(ev["@type"]).toBe("MusicEvent");
       expect(ev.performer).toEqual({ "@id": ARTIST });
     }
+    // Only ra.co event pages are linked.
+    expect(events["@graph"].map((ev) => ev.url)).toEqual([
+      "https://ra.co/events/2",
+      undefined,
+      "https://ra.co/events/1",
+    ]);
   });
 });
 

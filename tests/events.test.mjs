@@ -197,31 +197,29 @@ describe("eventUrl", () => {
 
 describe("upcoming events JSON-LD", () => {
   const ARTIST = "https://example.com/#artist";
+  const NOW = new Date("2026-06-15T10:00:00Z");
+  const gig = (id, date, extra = {}) => ({
+    id,
+    date,
+    title: `Night ${id}`,
+    venue: "Bridge 48",
+    city: "Barcelona",
+    country: "Spain",
+    url: `https://ra.co/events/${id}`,
+    ...extra,
+  });
 
   test("is null when nothing is upcoming", () => {
-    assert.equal(upcomingEventsJsonLd([], ARTIST), null);
+    assert.equal(upcomingEventsJsonLd([], ARTIST, NOW), null);
   });
 
   test("describes each event as a MusicEvent performed by the artist", () => {
-    const data = upcomingEventsJsonLd(
-      [
-        {
-          id: "1",
-          date: "2026-06-20",
-          title: "Night",
-          venue: "Bridge 48",
-          city: "Barcelona",
-          country: "Spain",
-          url: "https://ra.co/events/1",
-        },
-      ],
-      ARTIST
-    );
+    const data = upcomingEventsJsonLd([gig("1", "2026-06-20")], ARTIST, NOW);
     assert.equal(data["@context"], "https://schema.org");
     assert.deepEqual(data["@graph"], [
       {
         "@type": "MusicEvent",
-        name: "Night",
+        name: "Night 1",
         startDate: "2026-06-20",
         eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
         eventStatus: "https://schema.org/EventScheduled",
@@ -230,18 +228,39 @@ describe("upcoming events JSON-LD", () => {
           name: "Bridge 48",
           address: { "@type": "PostalAddress", addressLocality: "Barcelona", addressCountry: "Spain" },
         },
-        url: "https://ra.co/events/1",
         performer: { "@id": ARTIST },
+        url: "https://ra.co/events/1",
       },
     ]);
   });
 
-  test("falls back for missing fields and keeps links on ra.co", () => {
-    const [event] = upcomingEventsJsonLd([{ id: "2", date: "2026-06-21", url: "https://evil.example/x" }], ARTIST)[
+  test("leaves out events whose UTC day has passed, even if the list still shows them", () => {
+    const data = upcomingEventsJsonLd([gig("1", "2026-06-14"), gig("2", "2026-06-15")], ARTIST, NOW);
+    assert.deepEqual(
+      data["@graph"].map((ev) => ev.startDate),
+      ["2026-06-15"]
+    );
+    assert.equal(upcomingEventsJsonLd([gig("1", "2026-06-14")], ARTIST, NOW), null);
+  });
+
+  test("leaves out events without a city or country", () => {
+    const data = upcomingEventsJsonLd(
+      [gig("1", "2026-06-20", { city: "", country: undefined }), gig("2", "2026-06-21", { venue: "", city: "" })],
+      ARTIST,
+      NOW
+    );
+    assert.equal(data["@graph"].length, 1);
+    assert.deepEqual(data["@graph"][0].location, {
+      "@type": "Place",
+      name: "Spain",
+      address: { "@type": "PostalAddress", addressCountry: "Spain" },
+    });
+  });
+
+  test("has no url when the event has no ra.co page", () => {
+    const [event] = upcomingEventsJsonLd([gig("1", "2026-06-20", { url: "https://evil.example/x" })], ARTIST, NOW)[
       "@graph"
     ];
-    assert.equal(event.name, "JOCHI");
-    assert.deepEqual(event.location, { "@type": "Place", name: "TBA", address: { "@type": "PostalAddress" } });
-    assert.equal(event.url, RA_PROFILE);
+    assert.equal("url" in event, false);
   });
 });

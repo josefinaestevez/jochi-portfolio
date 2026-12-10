@@ -123,17 +123,22 @@ function renderError(list, status, raLink) {
 
 // Puts the upcoming events in the page's structured data (a JSON data block,
 // never executed, so the CSP doesn't apply). The artist's @id is built from the
-// canonical link, so it matches the JSON-LD in index.html.
+// canonical link, so it matches the JSON-LD in index.html. A failure here only
+// loses the structured data, never the list that is already on the page.
 function setEventsJsonLd(upcoming, { upcomingEventsJsonLd }) {
-  document.getElementById("events-jsonld")?.remove();
-  const canonical = document.querySelector('link[rel="canonical"]');
-  const data = canonical && upcomingEventsJsonLd(upcoming, `${canonical.href}#artist`);
-  if (!data) return;
-  const script = document.createElement("script");
-  script.type = "application/ld+json";
-  script.id = "events-jsonld";
-  script.textContent = JSON.stringify(data);
-  document.head.append(script);
+  try {
+    document.getElementById("events-jsonld")?.remove();
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const data = canonical && upcomingEventsJsonLd(upcoming, `${canonical.href}#artist`);
+    if (!data) return;
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.id = "events-jsonld";
+    script.textContent = JSON.stringify(data);
+    document.head.append(script);
+  } catch (err) {
+    console.warn("Events structured data failed:", err.message);
+  }
 }
 
 // Resolves once the list (or its error message) is on the page.
