@@ -90,7 +90,7 @@ with Chromium. It is the only part of the repo with a `package.json` (pinned
 itself still has no build step or dependencies. Playwright starts
 `tests/e2e/server.mjs`, a small Node server (no dependencies) that serves the
 site like Pages does: under `/jochi-portfolio/`, only the published files
-(`index.html`, `404.html`, `assets/`), and `404.html` with status 404 for any
+(`index.html`, `404.html`, `google61820f80819df595.html`, `assets/`), and `404.html` with status 404 for any
 other path.
 
 Every test runs at a fixed date (15 June 2026) with a stubbed
@@ -170,6 +170,7 @@ Reports are written to `.lighthouseci/` (git-ignored).
 ```
 index.html                      Single page
 404.html                        Not-found page (served by Pages for unknown paths)
+google61820f80819df595.html     Google Search Console ownership file (keep byte for byte)
 assets/css/style.css            Styles
 assets/js/main.js               Mixes and player; loads the modules below on demand (ES module)
 assets/js/nav.js                Top bar and mobile menu

@@ -27,6 +27,7 @@ Portfolio and booking site for JOCHI (DJ and producer). Live at https://josefina
 ```
 index.html                      Single page, sections linked by #anchors
 404.html                        Not-found page, styled with style.css (paths resolved by its <base>)
+google61820f80819df595.html     Google Search Console ownership file (keep byte for byte)
 assets/css/style.css            All styles
 assets/js/main.js               Mixes and player; imports the feature modules (loaded as `type="module"`)
 assets/js/nav.js                Top bar and mobile menu
