@@ -116,7 +116,7 @@ const test = base.extend({
 
 const MOBILE = { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true };
 
-// The page is ready when the mixes and the events list are in.
+// The page is ready when the mixes and the events list are in (the mixes are in the HTML).
 async function openHome(page, path = "") {
   const res = await page.goto(path);
   expect(res.status()).toBe(200);
@@ -493,6 +493,7 @@ for (const [name, use] of [
       await card.click();
       await expect(player).toHaveClass(/active/);
       await expect(page.locator("#mix-player-title")).toHaveText("Trencadisc @ Born2B");
+      await expect(page.locator("#mix-player-meta")).toHaveText("Born2B · Jun '26");
       await expect.poll(() => playerUrl(page)).toMatch(/^https:\/\/w\.soundcloud\.com\/player\/.*tracks\/2381227773/);
       // Let the slide-in finish so the player's box is final.
       await player.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
@@ -515,6 +516,23 @@ for (const [name, use] of [
     });
   });
 }
+
+// Issue #99: crawlers that don't run JavaScript still see the mixes.
+test.describe("mixes without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("are in the HTML with their names and details", async ({ page }) => {
+    await page.goto("./");
+    const cards = page.locator("#mixes-list .mix-row");
+    await expect(cards).toHaveCount(4);
+    await expect(cards.first()).toHaveAccessibleName("Play Trencadisc @ Born2B");
+    await expect(cards.first()).toHaveAccessibleDescription("Born2B · Jun '26");
+    await expect(cards.nth(2)).toHaveAccessibleName("Play Moonrise Sessions Vol. 2");
+    await expect(cards.nth(2)).toHaveAccessibleDescription("1h");
+    // Nothing would happen on click, so they don't offer it.
+    for (const card of await cards.all()) await expect(card).toBeDisabled();
+  });
+});
 
 // Navigating the iframe used to add history entries, so Back reloaded an
 // earlier mix in the closed player instead of leaving the page.

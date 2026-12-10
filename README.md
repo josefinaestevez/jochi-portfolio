@@ -117,6 +117,8 @@ stubbed third-party hosts (`THIRD_PARTY_HOSTS` in the spec) and Chromium's
 - the skip link being the first Tab stop and moving focus past the nav;
 - a mix card opening the player, the footer staying visible above it, and
   focus returning to the card on close (375 and 1280px);
+- the mix cards, with their names and details, being in the HTML without
+  JavaScript, and disabled there (issue #99);
 - playing mixes adding no browser history, so Back leaves the page;
 - coming back to the page not reloading the last mix;
 - no horizontal overflow at 375, 768 and 1280px;
@@ -203,9 +205,10 @@ lighthouserc.json               Lighthouse CI settings and minimum scores
   site keeps the last good list. Trade-off: data can be a day old, and pushing
   to the protected `main` needs a personal token that expires.
 - **Feature modules load on demand.** Static imports are fetched at high
-  priority and can compete with the hero image. The mixes stay in `main.js`,
-  because cards rendered later pushed `#section` links off target. Trade-off:
-  the menu and gallery wait for one more request.
+  priority and can compete with the hero image. The mix cards are plain HTML,
+  so search engines and link previews see them without JavaScript, and
+  `main.js` only opens the player. Trade-off: the menu and gallery wait for one
+  more request.
 - **Browser features over custom code.** The lightbox is a `<dialog>`, the page
   behind the menu is `inert`, and the layout reacts to the open player with
   `:has()`. Trade-off: it needs a recent browser (Safari 15.4 or later).

@@ -716,6 +716,12 @@ main:focus {
   position: relative;
 }
 
+/* Until main.js enables them (never without JavaScript), the cards are just a list. */
+.mix-row:disabled {
+  cursor: default;
+  pointer-events: none;
+}
+
 /* The ring is drawn on the cover, like the gallery photos (.gallery-item:focus-visible). */
 .mix-row:focus-visible {
   outline: none;
