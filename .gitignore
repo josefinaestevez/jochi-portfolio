@@ -1,7 +1,10 @@
 .DS_Store
 
+*.log
+
 # Claude Code (local settings only; .claude/commands/ is committed)
 .claude/settings.local.json
+.claude/worktrees/
 .lighthouseci/
 
 # Browser smoke tests (tests/e2e)
