@@ -284,9 +284,11 @@ points to the RA profile link right below the list.
 
 `.github/workflows/deploy.yml` publishes the site to GitHub Pages with the
 official actions (`configure-pages`, `upload-pages-artifact`,
-`deploy-pages`). It copies only the site files (`index.html`, `404.html` and
-`assets/`) into the artifact, so the workflows, docs, scripts and config in the repo are
-not published.
+`deploy-pages`). It copies only the site files (`index.html`, `404.html`,
+`google61820f80819df595.html` and `assets/`) into the artifact, so the workflows, docs, scripts and config in the repo are
+not published. `google61820f80819df595.html` is Google's ownership file for the Search Console property
+`https://josefinaestevez.github.io/jochi-portfolio/`: keep it byte for byte (it is in `.prettierignore`), or the
+property loses its verification.
 
 It runs:
 

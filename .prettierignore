@@ -2,6 +2,7 @@
 .claude/
 
 # Generated or machine-managed
+google*.html
 node_modules/
 .lighthouseci/
 package-lock.json

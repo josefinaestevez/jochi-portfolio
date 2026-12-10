@@ -567,6 +567,12 @@ for (const width of [375, 768, 1280]) {
 }
 
 // ===== 404 =====
+test("the Search Console ownership file is published unchanged", async ({ request }) => {
+  const res = await request.get("google61820f80819df595.html");
+  expect(res.status()).toBe(200);
+  expect(await res.text()).toBe("google-site-verification: google61820f80819df595.html");
+});
+
 test("404 page at a nested unknown path links home", async ({ page }) => {
   const res = await page.goto("some/missing/page");
   expect(res.status()).toBe(404);
