@@ -21,11 +21,11 @@ import("./events-view.js").then(
 
 // ===== MIXES AND PLAYER =====
 // The mix cards are in index.html, so crawlers see them without JavaScript.
-// Each one names its SoundCloud track in data-track-id.
+// Each one names its SoundCloud track in data-track-id and is disabled until here.
 function mixFromCard(card) {
   return {
-    title: card.querySelector(".mix-title-text").textContent,
-    details: card.querySelector(".mix-meta")?.textContent ?? "",
+    title: card.querySelector(".mix-title-text").textContent.trim(),
+    details: card.querySelector(".mix-meta")?.textContent.trim() ?? "",
     cover: card.querySelector(".mix-thumb").getAttribute("src"),
     trackId: card.dataset.trackId,
   };
@@ -34,6 +34,7 @@ function mixFromCard(card) {
 function initMixes() {
   for (const card of document.querySelectorAll("#mixes-list .mix-row")) {
     card.addEventListener("click", () => openPlayer(mixFromCard(card), card));
+    card.disabled = false;
   }
 }
 

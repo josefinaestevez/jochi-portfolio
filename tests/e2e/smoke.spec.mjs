@@ -529,6 +529,8 @@ test.describe("mixes without JavaScript", () => {
     await expect(cards.first()).toHaveAccessibleDescription("Born2B · Jun '26");
     await expect(cards.nth(2)).toHaveAccessibleName("Play Moonrise Sessions Vol. 2");
     await expect(cards.nth(2)).toHaveAccessibleDescription("1h");
+    // Nothing would happen on click, so they don't offer it.
+    for (const card of await cards.all()) await expect(card).toBeDisabled();
   });
 });
 

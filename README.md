@@ -117,6 +117,8 @@ stubbed third-party hosts (`THIRD_PARTY_HOSTS` in the spec) and Chromium's
 - the skip link being the first Tab stop and moving focus past the nav;
 - a mix card opening the player, the footer staying visible above it, and
   focus returning to the card on close (375 and 1280px);
+- the mix cards, with their names and details, being in the HTML without
+  JavaScript, and disabled there (issue #99);
 - playing mixes adding no browser history, so Back leaves the page;
 - coming back to the page not reloading the last mix;
 - no horizontal overflow at 375, 768 and 1280px;

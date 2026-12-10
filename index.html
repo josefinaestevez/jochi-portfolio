@@ -191,17 +191,12 @@
           <span class="section-label mono-label">Mixes &amp; Sets</span>
           <h2 class="section-title">Listen</h2>
           <!-- Mix cards are in the HTML so crawlers see them without JavaScript; main.js
-            opens the SoundCloud player for data-track-id. A card's name is "Play <title>"
+            opens the SoundCloud player for data-track-id and enables the cards, which stay
+            disabled without JavaScript (the SoundCloud link below still works). A card's name is "Play <title>"
             (no aria-label) and its details ("venue · date · length", any part optional)
             are its description. Newest first. -->
           <div class="mixes-list" id="mixes-list">
-            <button
-              type="button"
-              class="mix-row"
-              data-mix="04"
-              data-track-id="2381227773"
-              aria-describedby="mix-meta-04"
-            >
+            <button type="button" class="mix-row" disabled data-track-id="2381227773" aria-describedby="mix-meta-04">
               <span class="mix-cover-wrap"
                 ><img
                   class="mix-thumb"
@@ -222,13 +217,7 @@
                 ><span class="mix-meta" id="mix-meta-04" aria-hidden="true">Born2B · Jun '26</span></span
               >
             </button>
-            <button
-              type="button"
-              class="mix-row"
-              data-mix="03"
-              data-track-id="2245589858"
-              aria-describedby="mix-meta-03"
-            >
+            <button type="button" class="mix-row" disabled data-track-id="2245589858" aria-describedby="mix-meta-03">
               <span class="mix-cover-wrap"
                 ><img
                   class="mix-thumb"
@@ -249,13 +238,7 @@
                 ><span class="mix-meta" id="mix-meta-03" aria-hidden="true">Macarena · Jan '25 · 1h30</span></span
               >
             </button>
-            <button
-              type="button"
-              class="mix-row"
-              data-mix="02"
-              data-track-id="2152516557"
-              aria-describedby="mix-meta-02"
-            >
+            <button type="button" class="mix-row" disabled data-track-id="2152516557" aria-describedby="mix-meta-02">
               <span class="mix-cover-wrap"
                 ><img
                   class="mix-thumb"
@@ -276,13 +259,7 @@
                 ><span class="mix-meta" id="mix-meta-02" aria-hidden="true">1h</span></span
               >
             </button>
-            <button
-              type="button"
-              class="mix-row"
-              data-mix="01"
-              data-track-id="2113815915"
-              aria-describedby="mix-meta-01"
-            >
+            <button type="button" class="mix-row" disabled data-track-id="2113815915" aria-describedby="mix-meta-01">
               <span class="mix-cover-wrap"
                 ><img
                   class="mix-thumb"
