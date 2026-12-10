@@ -203,9 +203,10 @@ lighthouserc.json               Lighthouse CI settings and minimum scores
   site keeps the last good list. Trade-off: data can be a day old, and pushing
   to the protected `main` needs a personal token that expires.
 - **Feature modules load on demand.** Static imports are fetched at high
-  priority and can compete with the hero image. The mixes stay in `main.js`,
-  because cards rendered later pushed `#section` links off target. Trade-off:
-  the menu and gallery wait for one more request.
+  priority and can compete with the hero image. The mix cards are plain HTML,
+  so search engines and link previews see them without JavaScript, and
+  `main.js` only opens the player. Trade-off: the menu and gallery wait for one
+  more request.
 - **Browser features over custom code.** The lightbox is a `<dialog>`, the page
   behind the menu is `inert`, and the layout reacts to the open player with
   `:has()`. Trade-off: it needs a recent browser (Safari 15.4 or later).

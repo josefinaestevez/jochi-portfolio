@@ -190,7 +190,120 @@
         <div class="container">
           <span class="section-label mono-label">Mixes &amp; Sets</span>
           <h2 class="section-title">Listen</h2>
-          <div class="mixes-list" id="mixes-list"></div>
+          <!-- Mix cards are in the HTML so crawlers see them without JavaScript; main.js
+            opens the SoundCloud player for data-track-id. A card's name is "Play <title>"
+            (no aria-label) and its details ("venue · date · length", any part optional)
+            are its description. Newest first. -->
+          <div class="mixes-list" id="mixes-list">
+            <button
+              type="button"
+              class="mix-row"
+              data-mix="04"
+              data-track-id="2381227773"
+              aria-describedby="mix-meta-04"
+            >
+              <span class="mix-cover-wrap"
+                ><img
+                  class="mix-thumb"
+                  src="assets/images/trencadisc-born2b.webp"
+                  alt=""
+                  width="500"
+                  height="500"
+                  loading="lazy"
+                /><span class="mix-cover-overlay" aria-hidden="true"
+                  ><span class="mix-play mono-label">▶ Play</span></span
+                ></span
+              >
+              <span class="mix-info"
+                ><span class="mix-platform mono-label" aria-hidden="true">SoundCloud · 04</span
+                ><span class="mix-title"
+                  ><span class="visually-hidden">Play</span>
+                  <span class="mix-title-text">Trencadisc @ Born2B</span></span
+                ><span class="mix-meta" id="mix-meta-04" aria-hidden="true">Born2B · Jun '26</span></span
+              >
+            </button>
+            <button
+              type="button"
+              class="mix-row"
+              data-mix="03"
+              data-track-id="2245589858"
+              aria-describedby="mix-meta-03"
+            >
+              <span class="mix-cover-wrap"
+                ><img
+                  class="mix-thumb"
+                  src="assets/images/moonrise-3.webp"
+                  alt=""
+                  width="500"
+                  height="500"
+                  loading="lazy"
+                /><span class="mix-cover-overlay" aria-hidden="true"
+                  ><span class="mix-play mono-label">▶ Play</span></span
+                ></span
+              >
+              <span class="mix-info"
+                ><span class="mix-platform mono-label" aria-hidden="true">SoundCloud · 03</span
+                ><span class="mix-title"
+                  ><span class="visually-hidden">Play</span>
+                  <span class="mix-title-text">Moonrise Sessions Vol. 3</span></span
+                ><span class="mix-meta" id="mix-meta-03" aria-hidden="true">Macarena · Jan '25 · 1h30</span></span
+              >
+            </button>
+            <button
+              type="button"
+              class="mix-row"
+              data-mix="02"
+              data-track-id="2152516557"
+              aria-describedby="mix-meta-02"
+            >
+              <span class="mix-cover-wrap"
+                ><img
+                  class="mix-thumb"
+                  src="assets/images/moonrise-2.webp"
+                  alt=""
+                  width="500"
+                  height="500"
+                  loading="lazy"
+                /><span class="mix-cover-overlay" aria-hidden="true"
+                  ><span class="mix-play mono-label">▶ Play</span></span
+                ></span
+              >
+              <span class="mix-info"
+                ><span class="mix-platform mono-label" aria-hidden="true">SoundCloud · 02</span
+                ><span class="mix-title"
+                  ><span class="visually-hidden">Play</span>
+                  <span class="mix-title-text">Moonrise Sessions Vol. 2</span></span
+                ><span class="mix-meta" id="mix-meta-02" aria-hidden="true">1h</span></span
+              >
+            </button>
+            <button
+              type="button"
+              class="mix-row"
+              data-mix="01"
+              data-track-id="2113815915"
+              aria-describedby="mix-meta-01"
+            >
+              <span class="mix-cover-wrap"
+                ><img
+                  class="mix-thumb"
+                  src="assets/images/moonrise-1.webp"
+                  alt=""
+                  width="500"
+                  height="500"
+                  loading="lazy"
+                /><span class="mix-cover-overlay" aria-hidden="true"
+                  ><span class="mix-play mono-label">▶ Play</span></span
+                ></span
+              >
+              <span class="mix-info"
+                ><span class="mix-platform mono-label" aria-hidden="true">SoundCloud · 01</span
+                ><span class="mix-title"
+                  ><span class="visually-hidden">Play</span>
+                  <span class="mix-title-text">Moonrise Sessions Vol. 1</span></span
+                ><span class="mix-meta" id="mix-meta-01" aria-hidden="true">Sin Sync @ Rouge Cocktail Club</span></span
+              >
+            </button>
+          </div>
           <a href="https://soundcloud.com/jochimusica" target="_blank" rel="noopener" class="text-link mono-label">
             All mixes on SoundCloud &rarr;
           </a>
