@@ -93,8 +93,9 @@ exception) does not block it. Match the visible content and keep `sameAs` in syn
         "url": "https://josefinaestevez.github.io/jochi-portfolio/",
         "description": "Argentinian DJ and emerging producer based in Barcelona.",
         "genre": ["Minimal deep tech", "Tech house"],
-        "image": "https://josefinaestevez.github.io/jochi-portfolio/assets/images/og-image.png",
-        "foundingLocation": { "@type": "Place", "name": "Barcelona, Spain" },
+        "image": "https://josefinaestevez.github.io/jochi-portfolio/assets/images/1-full.webp",
+        "logo": "https://josefinaestevez.github.io/jochi-portfolio/assets/images/og-image.png",
+        "location": { "@type": "Place", "name": "Barcelona, Spain" },
         "sameAs": [
           "https://www.instagram.com/jochimusica/",
           "https://soundcloud.com/jochimusica",
@@ -106,14 +107,16 @@ exception) does not block it. Match the visible content and keep `sameAs` in syn
 </script>
 ```
 
-`MusicGroup` is schema.org's type for music acts, solo artists included; `Person` (with `jobTitle: "DJ"`) is the
+`image` is a photo of the artist and `logo` the lettering card used for sharing; `location` is where the act is
+based (`foundingLocation` would claim it was founded there, which the bio doesn't say). `MusicGroup` is schema.org's type for music acts, solo artists included; `Person` (with `jobTitle: "DJ"`) is the
 alternative if the page should describe Josefina herself. The absolute URLs join the list of URLs to change on a move
 (see S2); note it in the `index.html:19` comment and in `CLAUDE.md`.
 
 ### S2. Free-host subpath and no Search Console verification
 
-**Problem.** The site lives at `josefinaestevez.github.io/jochi-portfolio/`. The host belongs to GitHub, so a
-`robots.txt` or a DNS TXT record can't be added for it, and nothing in `index.html` verifies the site in Google Search
+**Problem.** The site lives at `josefinaestevez.github.io/jochi-portfolio/`. The host belongs to GitHub, so a DNS
+TXT record can't be added for it, a host-root `robots.txt` needs a separate user-site repo
+(`josefinaestevez.github.io`), and nothing in `index.html` verifies the site in Google Search
 Console.
 
 **Why it matters.** Without Search Console there is no view of whether the page is indexed, for which queries it
@@ -135,7 +138,10 @@ flyers, is fully owned (it survives a GitHub username or repo rename), and allow
 2. Later, if a domain is bought: set it in Settings > Pages (GitHub adds a `CNAME`), update the absolute URLs in
    `index.html:14-30` and the JSON-LD, change `<base href>` in `404.html:14` to `/`, verify a Domain property by DNS,
    and add `robots.txt` (with a `Sitemap:` line) and a one-URL `sitemap.xml` to the published files in `deploy.yml`.
-   GitHub redirects the old `github.io` URL to the custom domain, so links already shared keep working.
+   The tests and CI assume the subpath too: update `BASE` in `tests/e2e/server.mjs`, `baseURL`/`url` in
+   `tests/e2e/playwright.config.mjs`, the 404 assertions in `tests/e2e/smoke.spec.mjs`, the lychee `--root-dir` step
+   for `404.html` in `ci.yml`, and the notes in `CLAUDE.md` and `README.md` that name `/jochi-portfolio/`. GitHub
+   redirects the old `github.io` URL to the custom domain, so links already shared keep working.
 
 ### S3. Title lacks location and genre; no `og:site_name`/`og:locale`
 
@@ -165,8 +171,9 @@ Add the two missing Open Graph tags next to `og:type` (`index.html:16`):
 HTML holds only "Loading events…" and an empty `#mixes-list`.
 
 **Why it matters.** Google renders JavaScript, usually with a delay, so it will likely see them; Bing, social previews
-and AI crawlers often don't. The venue names (Bridge 48, Macarena, Studio Stereo, …) are strong local signals that
-are currently invisible to them.
+and AI crawlers often don't. Bridge 48, Macarena, City Hall and Rouge Cocktail Club are already in the static
+`#about` bio, but the venues only the JS adds (Studio Stereo, Choko, Nobu Hotel, Born2B) and the mix titles are local
+signals those crawlers miss.
 
 **Fix.** Two options, smallest first:
 
@@ -175,7 +182,8 @@ are currently invisible to them.
 - Emit `MusicEvent` JSON-LD for upcoming events from `events-view.js`, built with DOM APIs (`textContent` on a
   `<script type="application/ld+json">`, never `innerHTML`), with `performer` pointing to the `#artist` node from S1.
   Google reads JSON-LD inserted by JS. Each event needs `name`, `startDate`, `location` (`Place` with `name` and
-  `address`) and `url` (the RA link).
+  `address`) and `url` (the RA link). `events.json` has no street address, so the address is a `PostalAddress`
+  with only `addressLocality` (city) and `addressCountry`; a full address would need more fields from the RA script.
 
 Pre-rendering the lists into `index.html` from the Events workflow would also work, but adds a build-like step the
 project deliberately avoids; not recommended.
@@ -187,9 +195,10 @@ project deliberately avoids; not recommended.
 screen.
 
 **Fix.** Low priority. If added, publish `assets/site.webmanifest` with `name`, `short_name`, `icons` (192 and 512 px
-PNGs), `theme_color: "#070707"`, `background_color`, `start_url: "./"` and `display: "standalone"`, and link it with
+PNGs), `theme_color: "#070707"`, `background_color`, `start_url: "../"`, `scope: "../"` and `display: "standalone"`, and link it with
 `<link rel="manifest" href="assets/site.webmanifest" />`. CSP `default-src 'self'` already allows it
-(`manifest-src` falls back to it).
+(`manifest-src` falls back to it). `start_url`, `scope` and icon `src` paths resolve against the manifest's URL,
+not the page's, hence `../` from `assets/`.
 
 ### Page experience (no finding)
 
@@ -222,7 +231,7 @@ conventions.
 - A real 404 status at any depth with a styled, `noindex` page and a link home, and a single 301 for the
   no-slash URL.
 - One `h1` (the logo, with `alt="JOCHI"`), then `h2` per section in order; descriptive link text ("Full profile on
-  Resident Advisor"); a specific `alt` on every photo.
+  Resident Advisor"); a specific `alt` on every photo except the decorative hero.
 - Lighthouse SEO 100 and accessibility 100, CLS near zero, and a CI gate that keeps SEO at 95 or more.
 - Self-hosted fonts, WebP with `srcset`, `width`/`height` on every image, and `fetchpriority` on the LCP image.
 
