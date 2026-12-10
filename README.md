@@ -314,8 +314,9 @@ no custom headers or redirects (Pages doesn't support them). No `.nojekyll`
 file is needed: Jekyll only runs when Pages builds from a branch, not when a
 workflow uploads the files.
 
-The Open Graph and Twitter images, `og:url` and the canonical link in
-`index.html` have to be absolute URLs; change them if the site moves to a custom domain. The preview
+The Open Graph and Twitter images, `og:url`, the canonical link and the JSON-LD
+structured data in `index.html` have to be absolute URLs; change them if the site moves to a custom domain
+(`events-view.js` adds the upcoming events as `MusicEvent` data, with the artist `@id` built from the canonical link). The preview
 image is `assets/images/og-image.png` (1200×630, the wordmark from the brand
 kit on black). Everything else uses
 relative paths, except that `404.html` sets `<base href="/jochi-portfolio/">`:

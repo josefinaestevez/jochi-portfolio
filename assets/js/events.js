@@ -68,3 +68,39 @@ export function eventUrl(value) {
     return RA_PROFILE;
   }
 }
+
+function text(value) {
+  return typeof value === "string" ? value : "";
+}
+
+// schema.org MusicEvent data for the upcoming events, so search engines can list
+// the gigs. performerId is the @id of the artist in index.html's JSON-LD.
+// The list's "upcoming" keeps an event for up to a day after it ends (UTC-12),
+// so only events on or after today's UTC date are kept here: RA's venues are in
+// Europe, so a past gig is never announced as scheduled. Events without a city
+// or country are left out (an address is required), as is the url when the
+// event has no ra.co page of its own. Returns null when nothing is left.
+export function upcomingEventsJsonLd(upcoming, performerId, now = new Date()) {
+  const today = now.toISOString().slice(0, 10);
+  const graph = upcoming
+    .filter((ev) => ev.date >= today && (text(ev.city) || text(ev.country)))
+    .map((ev) => {
+      const address = { "@type": "PostalAddress" };
+      if (text(ev.city)) address.addressLocality = ev.city;
+      if (text(ev.country)) address.addressCountry = ev.country;
+      const venue = text(ev.venue) || text(ev.city) || text(ev.country);
+      const event = {
+        "@type": "MusicEvent",
+        name: text(ev.title) || venue,
+        startDate: ev.date,
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        eventStatus: "https://schema.org/EventScheduled",
+        location: { "@type": "Place", name: venue, address },
+        performer: { "@id": performerId },
+      };
+      const url = eventUrl(ev.url);
+      if (url !== RA_PROFILE) event.url = url;
+      return event;
+    });
+  return graph.length ? { "@context": "https://schema.org", "@graph": graph } : null;
+}
