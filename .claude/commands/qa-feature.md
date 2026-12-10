@@ -42,7 +42,7 @@ Build a checklist scoped to the change. Skip categories that don't apply, and sa
 - Mark the rest as **manual**, with clear steps I can follow in a few minutes.
 
 ## Output
-Save the plan and results to `docs/qa/<yyyy-mm-dd>-<feature-slug>.md` (if the repo has a `format:check` script, then run `npx --no-install prettier --write docs/qa/<yyyy-mm-dd>-<feature-slug>.md`) and summarize in chat:
+Save the plan and results to `docs/qa/<yyyy-mm-dd>-<feature-slug>.md`, then, if the repo checks formatting with Prettier (a `format:check` script or a Prettier step in CI), format it with the same Prettier so CI passes: `npx --no-install prettier --write docs/qa/<yyyy-mm-dd>-<feature-slug>.md` when the root `package.json` lists Prettier (install the dependencies first with the repo's package manager if needed), otherwise `npx --yes prettier@<version> --write docs/qa/<yyyy-mm-dd>-<feature-slug>.md` with the version CI runs (`3` if CI doesn't pin one), and summarize in chat:
 1. **Verdict**: ✅ Ready to deploy / ⚠️ Deploy with known issues / ❌ Not ready, with one-line reason.
 2. **Automated checks** results.
 3. **Test cases table**: `ID | Scenario | Priority | Type (auto/manual) | Status (pass/fail/not run)`.

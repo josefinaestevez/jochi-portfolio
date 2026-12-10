@@ -9,11 +9,13 @@ on:
 permissions:
   contents: read
 
-# A new push to a PR cancels its older run. Runs on main always finish, so
-# every commit there (merges and the Events workflow's pushes) gets a result.
+# A new push to a PR cancels its older run. Other runs (pushes to main,
+# including the Events workflow's, and manual runs) get a group of their own,
+# so none is cancelled or replaced while queued and every commit there gets a
+# result.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   # The job name `check` is a required status check (project-template's

@@ -27,4 +27,4 @@ In this order, skipping a section that doesn't apply (say which and why):
 9. **Licence**, if the repo has one.
 
 ## Output
-Write `README.md`, then, if the repo has a `format:check` script, run `npx --no-install prettier --write README.md` so CI passes. Summarize in chat: what changed and why, the `TODO:` lines left for me (screenshots, demo link, ...), and anything in the code that contradicted the old README. Then stop; I'll review the diff.
+Write `README.md`, then, if the repo checks formatting with Prettier (a `format:check` script or a Prettier step in CI), format it with the same Prettier so CI passes: `npx --no-install prettier --write README.md` when the root `package.json` lists Prettier (install the dependencies first with the repo's package manager if needed), otherwise `npx --yes prettier@<version> --write README.md` with the version CI runs (`3` if CI doesn't pin one). Summarize in chat: what changed and why, the `TODO:` lines left for me (screenshots, demo link, ...), and anything in the code that contradicted the old README. Then stop; I'll review the diff.

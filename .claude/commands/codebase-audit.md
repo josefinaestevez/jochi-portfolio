@@ -35,7 +35,7 @@ Scope: $ARGUMENTS (if empty, review the whole project).
 12. **Scalability**: what breaks first as data, users or features grow: data fetching and caching, unbounded lists without pagination, work done on every request or render that could be cached or moved to build time, bundle growth (heavy dependencies loaded up front), state and modules that will be hard to extend. Only what this project could realistically hit; say so if nothing applies.
 
 ## Output
-Write the report to `docs/codebase-audit.md` (create the folder if needed), then, if the repo has a `format:check` script, format it with `npx --no-install prettier --write docs/codebase-audit.md` so CI passes, and give me a short summary in chat.
+Write the report to `docs/codebase-audit.md` (create the folder if needed), then, if the repo checks formatting with Prettier (a `format:check` script or a Prettier step in CI), format it with the same Prettier so CI passes: `npx --no-install prettier --write docs/codebase-audit.md` when the root `package.json` lists Prettier (install the dependencies first with the repo's package manager if needed), otherwise `npx --yes prettier@<version> --write docs/codebase-audit.md` with the version CI runs (`3` if CI doesn't pin one), and give me a short summary in chat.
 
 Structure the report as:
 1. **Snapshot**: stack, size, overall impression in 3–5 sentences, and the top 3 things an interviewer would notice (good and bad).
