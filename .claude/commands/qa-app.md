@@ -44,7 +44,7 @@ For each flow in the app map, cover what applies (skip and say why when somethin
 - Everything else becomes a **manual checklist** I can run in ~15 minutes.
 
 ## Output
-Save to `docs/qa/<yyyy-mm-dd>-full-app.md` (if the repo has a `format:check` script, then run `npx --no-install prettier --write docs/qa/<yyyy-mm-dd>-full-app.md`) and summarize in chat:
+Save to `docs/qa/<yyyy-mm-dd>-full-app.md`, then, if the repo checks formatting with Prettier (a `format:check` script or a Prettier step in CI), format it with the same Prettier so CI passes: `npx --no-install prettier --write docs/qa/<yyyy-mm-dd>-full-app.md` when the root `package.json` lists Prettier (install the dependencies first with the repo's package manager if needed), otherwise `npx --yes prettier@<version> --write docs/qa/<yyyy-mm-dd>-full-app.md` with the version CI runs (`3` if CI doesn't pin one), and summarize in chat:
 1. **Verdict** — overall readiness (✅ Portfolio-ready / ⚠️ Needs polish / ❌ Has blocking issues) with a 2–3 sentence rationale.
 2. **Scorecard** — one line per area (Functional, Errors, Responsive, Visual, Accessibility, Performance, Security, Tests/DX): 🟢 / 🟡 / 🔴 plus a short note.
 3. **App map** — pages and flows, with coverage status.
