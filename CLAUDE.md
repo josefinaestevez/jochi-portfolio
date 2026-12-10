@@ -13,7 +13,7 @@ Portfolio and booking site for JOCHI (DJ and producer). Live at https://josefina
 ## Run, test, build
 
 - Run: any static server, e.g. `python3 -m http.server`. Events come from the committed JSON. `node .github/scripts/ra-events.mjs` refreshes `assets/data/events.json` locally (Node.js 18+).
-- Node: `.nvmrc` holds the major version (26); CI reads it through `setup-node`'s `node-version-file`. Nothing bumps it for you (Dependabot doesn't track it): update it by hand when Node 26 nears end of life (April 2029), and the docs below that name a Node version with it.
+- Node: `.nvmrc` holds the major version (26); CI reads it through `setup-node`'s `node-version-file`. Nothing bumps it for you (Dependabot doesn't track it): update it by hand when Node 26 nears end of life (April 2029), together with `engines.node` (`26.x`) in `tests/e2e/package.json` and its lockfile, and the docs below that name a Node version with it.
 - Test: CI (`.github/workflows/ci.yml`) runs on PRs and pushes to `main`: `html-validate` on `index.html` and `404.html` (config in `.htmlvalidate.json`), an offline `lychee` check of internal links, `#anchors` and CSS asset paths, a check that `assets/` paths in `index.html`, `404.html` and `assets/js/*.js` and relative imports in `assets/js/*.js` exist, and the unit tests. Run locally with `node --test 'tests/*.test.mjs'` (Node from `.nvmrc`, built-ins only: `node:test`, `node:assert`, `mock`), `npx html-validate@11.25.0 index.html 404.html`, `lychee --offline --include-fragments index.html assets/css/style.css`, `lychee --offline --include-fragments --root-dir "$PWD/.." 404.html` (resolves the 404 page's `<base>`; the checkout folder must be named `jochi-portfolio`, as in CI) and `scripts/check-assets.sh`.
 - Formatting: the shared Prettier config from `project-template` (`.prettierrc`: double quotes, semicolons, es5 trailing commas, 120 columns). CI runs `npx prettier@3.10.2 --check .`; format with `npx prettier@3.10.2 --write .` (HTML `doctype-style` is off in `.htmlvalidate.json` because Prettier writes `<!doctype html>`). The formatting commit is listed in `.git-blame-ignore-revs` (GitHub uses it automatically; locally run `git config blame.ignoreRevsFile .git-blame-ignore-revs`).
 - Unit tests live in `tests/` (not deployed). `tests/ra-events.test.mjs` imports `main` and `sanitizeEvents` from `ra-events.mjs`, fakes `fetch` with `mock.method(globalThis, 'fetch', ...)` and writes to a temp dir via `main({ output })`; the script only runs `main()` when executed directly. `tests/events.test.mjs` imports `assets/js/events.js`.
@@ -63,13 +63,15 @@ lighthouserc.json               Lighthouse CI settings and minimum scores
 
 ## Workflow
 
-Claude Code commands live in `.claude/commands/`:
+Claude Code commands live in `.claude/commands/`, except `/code-review`, which is built into Claude Code:
 
 - `/qa-feature <description>`: run before every deploy.
 - `/qa-app`: full QA pass before releases or sharing the project.
 - `/codebase-audit [path]`: periodic review of code quality, security and scalability.
 - `/readme [focus]`: check the README against the code and rewrite it.
+- `/seo-audit [pages]`: check crawlability, metadata, canonical URLs and structured data; run it again when pages or routes change.
+- `/code-review high <PR>`: run after opening a PR, and fix what it finds before calling the PR ready.
 
-Reports are saved in `docs/codebase-audit.md` and `docs/qa/`.
+Reports are saved in `docs/codebase-audit.md`, `docs/seo-audit.md` and `docs/qa/`.
 
-Findings we keep from these commands become GitHub issues labelled `P0` (exploitable now or breaks the app), `P1` or `P2`; fixes close them (`Closes #N`).
+Findings we keep from the other commands become GitHub issues labelled `P0` (exploitable now or breaks the app), `P1` or `P2`; fixes close them (`Closes #N`). `/code-review` findings are fixed in the PR itself, not filed as issues.
