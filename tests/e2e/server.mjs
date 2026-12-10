@@ -1,7 +1,7 @@
 // Static server for the browser smoke tests (no dependencies).
 //
 // Serves the site the way GitHub Pages does: under /jochi-portfolio/, only the
-// files deploy.yml publishes (index.html, 404.html and assets/), and 404.html
+// files deploy.yml publishes (index.html, 404.html, the Search Console file and assets/), and 404.html
 // with status 404 for anything else, at any depth. /jochi-portfolio redirects
 // to /jochi-portfolio/, like Pages.
 //
@@ -16,6 +16,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const BASE = "/jochi-portfolio/";
+// Google Search Console ownership file, published as is by deploy.yml.
+const SEARCH_CONSOLE_FILE = "google61820f80819df595.html";
 const PORT = Number(process.env.E2E_PORT) || 8828;
 const HOST = "127.0.0.1";
 
@@ -44,7 +46,7 @@ const TYPES = {
 
 // Same set of files as the Pages artifact in deploy.yml.
 function isPublished(rel) {
-  return rel === "index.html" || rel === "404.html" || rel.startsWith("assets/");
+  return rel === "index.html" || rel === "404.html" || rel === SEARCH_CONSOLE_FILE || rel.startsWith("assets/");
 }
 
 async function fileFor(pathname) {
