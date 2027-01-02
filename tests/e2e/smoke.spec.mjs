@@ -120,7 +120,7 @@ const MOBILE = { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch
 async function openHome(page, path = "") {
   const res = await page.goto(path);
   expect(res.status()).toBe(200);
-  await expect(page.locator(".mix-row")).toHaveCount(4);
+  await expect(page.locator(".mix-row")).toHaveCount(5);
   await expect(page.locator("#events-list .events-heading").first()).toBeVisible();
   return res;
 }
@@ -488,13 +488,13 @@ for (const [name, use] of [
       await openHome(page);
       const card = page.locator(".mix-row").first();
       const player = page.locator("#mix-player");
-      await expect(card).toHaveAccessibleName("Play Trencadisc @ Born2B");
+      await expect(card).toHaveAccessibleName("Play Moonrise Sessions Vol. 4");
 
       await card.click();
       await expect(player).toHaveClass(/active/);
-      await expect(page.locator("#mix-player-title")).toHaveText("Trencadisc @ Born2B");
-      await expect(page.locator("#mix-player-meta")).toHaveText("Born2B · Jun '26");
-      await expect.poll(() => playerUrl(page)).toMatch(/^https:\/\/w\.soundcloud\.com\/player\/.*tracks\/2381227773/);
+      await expect(page.locator("#mix-player-title")).toHaveText("Moonrise Sessions Vol. 4");
+      await expect(page.locator("#mix-player-meta")).toHaveText("Jan '27 · 1h03");
+      await expect.poll(() => playerUrl(page)).toMatch(/^https:\/\/w\.soundcloud\.com\/player\/.*tracks\/2468673249/);
       // Let the slide-in finish so the player's box is final.
       await player.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
 
@@ -524,11 +524,11 @@ test.describe("mixes without JavaScript", () => {
   test("are in the HTML with their names and details", async ({ page }) => {
     await page.goto("./");
     const cards = page.locator("#mixes-list .mix-row");
-    await expect(cards).toHaveCount(4);
-    await expect(cards.first()).toHaveAccessibleName("Play Trencadisc @ Born2B");
-    await expect(cards.first()).toHaveAccessibleDescription("Born2B · Jun '26");
-    await expect(cards.nth(2)).toHaveAccessibleName("Play Moonrise Sessions Vol. 2");
-    await expect(cards.nth(2)).toHaveAccessibleDescription("1h");
+    await expect(cards).toHaveCount(5);
+    await expect(cards.first()).toHaveAccessibleName("Play Moonrise Sessions Vol. 4");
+    await expect(cards.first()).toHaveAccessibleDescription("Jan '27 · 1h03");
+    await expect(cards.nth(3)).toHaveAccessibleName("Play Moonrise Sessions Vol. 2");
+    await expect(cards.nth(3)).toHaveAccessibleDescription("1h");
     // Nothing would happen on click, so they don't offer it.
     for (const card of await cards.all()) await expect(card).toBeDisabled();
   });
@@ -543,7 +543,7 @@ test("playing mixes adds no history, so Back leaves the page", async ({ page }) 
   const before = await length();
   const cards = page.locator(".mix-row");
 
-  for (const [index, trackId] of ["2381227773", "2245589858", "2152516557"].entries()) {
+  for (const [index, trackId] of ["2468673249", "2381227773", "2245589858"].entries()) {
     await cards.nth(index).click();
     await expect.poll(() => playerUrl(page)).toContain(`tracks/${trackId}`);
   }
@@ -604,7 +604,7 @@ test("404 page at a nested unknown path links home", async ({ page }) => {
 
   await page.getByRole("link", { name: "Back to home" }).click();
   await expect(page).toHaveURL(/\/jochi-portfolio\/$/);
-  await expect(page.locator(".mix-row")).toHaveCount(4);
+  await expect(page.locator(".mix-row")).toHaveCount(5);
 });
 
 // ===== ACCESSIBILITY =====
