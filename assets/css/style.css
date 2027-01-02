@@ -692,11 +692,11 @@ main:focus {
   margin-bottom: 40px;
 }
 
-/* Sized for the current 4 mixes: one row of 4 on wide screens, 2x2 on tablets, 1 column on
+/* Sized for the current 5 mixes: one row of 5 on wide screens, 3 + 2 on tablets, 1 column on
    phones. Revisit the column counts if the number of mixes changes. */
 .mixes-list {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 24px;
 }
 
@@ -817,9 +817,9 @@ main:focus {
   margin-top: 28px;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1100px) {
   .mixes-list {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
